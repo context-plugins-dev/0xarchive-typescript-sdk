@@ -1,0 +1,61 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { breadthCountsInternalSchema, breadthCountsSchema, type BreadthCounts } from "./breadth-counts.js";
+import {
+  breadthNamespaceCountsInternalSchema,
+  breadthNamespaceCountsSchema,
+  type BreadthNamespaceCounts,
+} from "./breadth-namespace-counts.js";
+
+/**
+ * Aggregate percentage of eligible HIP-3 instruments trading above their current UTC-session VWAP.
+ * Per-symbol VWAPs are not served.
+ */
+export type BreadthSnapshot = {
+  /** UTC session date. */
+  sessionDate: string;
+  /** Timestamp when this snapshot was calculated. */
+  calculatedAt: Date;
+  /** 100 times above divided by eligible; null when eligible is zero. */
+  valuePct: number | null;
+  /** Eligible divided by candidates, constrained to the range 0..1. */
+  coverageRatio: number;
+  /** Auditable counts behind an aggregate HIP-3 breadth snapshot. */
+  counts: BreadthCounts;
+  /** Per-builder-namespace count breakdowns keyed by namespace. */
+  namespaces: BreadthNamespaceCounts;
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+const breadthSnapshotProperties: s.Shape<BreadthSnapshot> = {
+  sessionDate: s.dateOnly(),
+  calculatedAt: s.dateTime(),
+  valuePct: s.nullable(s.float64()),
+  coverageRatio: s.float64(),
+  counts: breadthCountsInternalSchema,
+  namespaces: breadthNamespaceCountsInternalSchema,
+  _keysMap: {
+    sessionDate: "session_date",
+    calculatedAt: "calculated_at",
+    valuePct: "value_pct",
+    coverageRatio: "coverage_ratio",
+  },
+};
+
+export const breadthSnapshotInternalSchema: Schema<BreadthSnapshot> = s.object<BreadthSnapshot>(
+  breadthSnapshotProperties,
+  { additionalProperties: s.json() },
+);
+
+export const breadthSnapshotSchema: Schema<BreadthSnapshot> = s.lazySchema(() =>
+  s.object<BreadthSnapshot>(
+    {
+      ...breadthSnapshotProperties,
+      coverageRatio: s.float64().check(s.gte(0), s.lte(1)),
+      counts: breadthCountsSchema,
+      namespaces: breadthNamespaceCountsSchema,
+    },
+    { additionalProperties: s.json() },
+  ),
+);

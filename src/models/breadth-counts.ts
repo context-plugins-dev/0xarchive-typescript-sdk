@@ -1,0 +1,57 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+
+/** Auditable counts behind an aggregate HIP-3 breadth snapshot. */
+export type BreadthCounts = {
+  /** Candidate instruments considered for the snapshot. */
+  candidates: number;
+  /** Eligible instruments included in the headline percentage. */
+  eligible: number;
+  /** Eligible instruments trading above their current UTC-session VWAP. */
+  above: number;
+  /** Eligible instruments at their current UTC-session VWAP. */
+  at: number;
+  /** Eligible instruments trading below their current UTC-session VWAP. */
+  below: number;
+  /** Candidates excluded because the current UTC session has no qualifying volume. */
+  excludedNoSessionVolume: number;
+  /** Candidates excluded because their price was stale. */
+  excludedStalePrice: number;
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+const breadthCountsProperties: s.Shape<BreadthCounts> = {
+  candidates: s.int(),
+  eligible: s.int(),
+  above: s.int(),
+  at: s.int(),
+  below: s.int(),
+  excludedNoSessionVolume: s.int(),
+  excludedStalePrice: s.int(),
+  _keysMap: {
+    excludedNoSessionVolume: "excluded_no_session_volume",
+    excludedStalePrice: "excluded_stale_price",
+  },
+};
+
+export const breadthCountsInternalSchema: Schema<BreadthCounts> = s.object<BreadthCounts>(
+  breadthCountsProperties,
+  { additionalProperties: s.json() },
+);
+
+export const breadthCountsSchema: Schema<BreadthCounts> = s.lazySchema(() =>
+  s.object<BreadthCounts>(
+    {
+      ...breadthCountsProperties,
+      candidates: s.int().check(s.gte(0)),
+      eligible: s.int().check(s.gte(0)),
+      above: s.int().check(s.gte(0)),
+      at: s.int().check(s.gte(0)),
+      below: s.int().check(s.gte(0)),
+      excludedNoSessionVolume: s.int().check(s.gte(0)),
+      excludedStalePrice: s.int().check(s.gte(0)),
+    },
+    { additionalProperties: s.json() },
+  ),
+);
