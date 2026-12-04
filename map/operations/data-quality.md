@@ -155,7 +155,7 @@ Accessor: `client.dataQuality` · Source: `src/resources/data-quality.ts` · 8 o
 
 | Field | Channel | Type | Req | Default |
 | --- | --- | --- | --- | --- |
-| `status` | `query` | `Status3` | no | — |
+| `status` | `query` | `StatusOpen` | no | — |
 | `exchange` | `query` | `string` | no | — |
 | `since` | `query` | `number` | no | — |
 | `limit` | `query` | `number` | no | `20` |
@@ -163,7 +163,7 @@ Accessor: `client.dataQuality` · Source: `src/resources/data-quality.ts` · 8 o
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Status3` | `status3Schema` | `src/models/status3.ts` |
+| `StatusOpen` | `statusOpenSchema` | `src/models/status-open.ts` |
 | `IncidentsResponse` | `incidentsResponseSchema` | `src/models/incidents-response.ts` |
 | `Error` | `errorSchema` | `src/models/error.ts` |
 

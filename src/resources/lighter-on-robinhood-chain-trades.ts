@@ -11,10 +11,7 @@ import {
   type ApiResponseLighterTradeArray,
 } from "../models/api-response-lighter-trade-array.js";
 import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
-import {
-  side10XArchiveLighterOnRobinhoodChainTradesApiSchema,
-  type Side10XArchiveLighterOnRobinhoodChainTradesApi,
-} from "../models/side10-xarchive-lighter-on-robinhood-chain-trades-api.js";
+import { sideBuySchema, type SideBuy } from "../models/side-buy.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
@@ -64,11 +61,7 @@ export class LighterOnRobinhoodChainTrades {
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
-          {
-            name: "side",
-            value: request.side,
-            schema: s.optional(s.lazy(() => side10XArchiveLighterOnRobinhoodChainTradesApiSchema)),
-          },
+          { name: "side", value: request.side, schema: s.optional(s.lazy(() => sideBuySchema)) },
         ],
         headers: [
           {
@@ -122,11 +115,7 @@ export class LighterOnRobinhoodChainTrades {
         query: [
           { name: "start", value: request.start, schema: s.optional(s.lazy(() => timeInputSchema)) },
           { name: "end", value: request.end, schema: s.optional(s.lazy(() => timeInputSchema)) },
-          {
-            name: "side",
-            value: request.side,
-            schema: s.optional(s.lazy(() => side10XArchiveLighterOnRobinhoodChainTradesApiSchema)),
-          },
+          { name: "side", value: request.side, schema: s.optional(s.lazy(() => sideBuySchema)) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
         ],
@@ -164,7 +153,7 @@ export namespace LighterOnRobinhoodChainTrades {
      * the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and
      * `valid_values`.
      */
-    side?: Side10XArchiveLighterOnRobinhoodChainTradesApi;
+    side?: SideBuy;
     /**
      * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
      * selects the same shapes. Without the header every response keeps its existing shape. With it:
@@ -197,7 +186,7 @@ export namespace LighterOnRobinhoodChainTrades {
       s.object<GetRhLighterRecentTradesRequest>({
         symbol: s.string(),
         limit: s.defaulted(s.int().check(s.gte(1), s.lte(50000)), 100),
-        side: s.optional(s.lazy(() => side10XArchiveLighterOnRobinhoodChainTradesApiSchema)),
+        side: s.optional(s.lazy(() => sideBuySchema)),
         XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
       }),
   );
@@ -239,7 +228,7 @@ export namespace LighterOnRobinhoodChainTrades {
      * the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and
      * `valid_values`.
      */
-    side?: Side10XArchiveLighterOnRobinhoodChainTradesApi;
+    side?: SideBuy;
     /**
      * Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the
      * same filters. Omit it for the first page.
@@ -279,7 +268,7 @@ export namespace LighterOnRobinhoodChainTrades {
       symbol: s.string(),
       start: s.optional(s.lazy(() => timeInputSchema)),
       end: s.optional(s.lazy(() => timeInputSchema)),
-      side: s.optional(s.lazy(() => side10XArchiveLighterOnRobinhoodChainTradesApiSchema)),
+      side: s.optional(s.lazy(() => sideBuySchema)),
       cursor: s.optional(s.string()),
       limit: s.defaulted(s.int().check(s.gte(1), s.lte(50000)), 100),
       XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),

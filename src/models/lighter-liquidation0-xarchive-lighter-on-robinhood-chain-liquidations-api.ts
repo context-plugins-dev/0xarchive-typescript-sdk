@@ -1,6 +1,9 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import { timestamp1Schema, type Timestamp1 } from "./unions/timestamp1.js";
+import {
+  timestampLighterLiquidationSchema,
+  type TimestampLighterLiquidation,
+} from "./unions/timestamp-lighter-liquidation.js";
 
 /**
  * Native Lighter liquidation event. Raw ask/bid account fields are preserved instead of a derived
@@ -16,7 +19,7 @@ export type LighterLiquidation0XArchiveLighterOnRobinhoodChainLiquidationsApi = 
    * 2026-10-01` an RFC 3339 UTC string with millisecond precision, and the integer moves to
    * `timestamp_ms`.
    */
-  timestamp: Timestamp1;
+  timestamp: TimestampLighterLiquidation;
   /** With `0xArchive-Version: 2026-10-01` only: `timestamp` as Unix milliseconds. */
   timestampMs?: number;
   /** Intra-block transaction time in microseconds */
@@ -91,7 +94,7 @@ export const lighterLiquidation0XArchiveLighterOnRobinhoodChainLiquidationsApiSc
   s.object<LighterLiquidation0XArchiveLighterOnRobinhoodChainLiquidationsApi>(
     {
       symbol: s.string(),
-      timestamp: timestamp1Schema,
+      timestamp: timestampLighterLiquidationSchema,
       timestampMs: s.optional(s.int()),
       transactionTimeUs: s.int(),
       tradeId: s.int(),

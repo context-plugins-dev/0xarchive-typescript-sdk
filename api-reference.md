@@ -660,7 +660,7 @@ if (result.ok) {
 
 | Name | Type | Description |
 | --- | --- | --- |
-| <code>status?</code> | <code>[Status3](src/models/status3.ts)</code> | Filter by incident status |
+| <code>status?</code> | <code>[StatusOpen](src/models/status-open.ts)</code> | Filter by incident status |
 | <code>exchange?</code> | <code>string</code> | Filter by exchange |
 | <code>since?</code> | <code>number</code> | Only show incidents starting after this timestamp (Unix ms) |
 | <code>limit?</code> | <code>number</code> | Maximum results per page (default: 20, max: 100)<br>**Default**: 20 |
@@ -1032,7 +1032,7 @@ if (result.ok) {
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol with builder prefix. Case-sensitive. |
 | <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults depend on the route family. |
 | <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>interval?</code> | <code>[Interval1](src/models/interval1.ts)</code> | Aggregation interval. Supported public buckets are 1h, 4h, 1d, and 1w.<br>**Default**: "1h" |
+| <code>interval?</code> | <code>[IntervalGetHip3Cvd](src/models/interval-get-hip3-cvd.ts)</code> | Aggregation interval. Supported public buckets are 1h, 4h, 1d, and 1w.<br>**Default**: "1h" |
 
 </dd>
 </dl>
@@ -3536,7 +3536,7 @@ if (result.ok) {
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol in `dex:COIN` form (e.g. xyz:TSLA). |
 | <code>hour?</code> | <code>number</code> | Committed hourly snapshot to read, as an exact UTC hour in Unix milliseconds. Echoed as `meta.snapshot_ts`. Defaults to the latest live snapshot. |
-| <code>side?</code> | <code>[Side2](src/models/side2.ts)</code> | Only long or only short positions. |
+| <code>side?</code> | <code>[SideLong](src/models/side-long.ts)</code> | Only long or only short positions. |
 | <code>minValue?</code> | <code>number</code> | Only positions worth at least this much in USD. |
 | <code>limit?</code> | <code>number</code> | Maximum rows per page (default 100, max 2000).<br>**Default**: 100 |
 | <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. Keep every other parameter unchanged. |
@@ -7375,7 +7375,7 @@ if (result.ok) {
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH) |
 | <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults depend on the route family. |
 | <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>interval?</code> | <code>[Interval1](src/models/interval1.ts)</code> | Aggregation interval. Supported public buckets are 1h, 4h, 1d, and 1w.<br>**Default**: "1h" |
+| <code>interval?</code> | <code>[IntervalGetHyperliquidCvd](src/models/interval-get-hyperliquid-cvd.ts)</code> | Aggregation interval. Supported public buckets are 1h, 4h, 1d, and 1w.<br>**Default**: "1h" |
 
 </dd>
 </dl>
@@ -8921,7 +8921,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getHyperliquidLiquidations(request: HyperliquidLiquidations.GetHyperliquidLiquidationsRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi, HyperliquidLiquidations.GetHyperliquidLiquidationsError&gt;</code></summary>
+<summary><code>getHyperliquidLiquidations(request: HyperliquidLiquidations.GetHyperliquidLiquidationsRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLiquidationArray, HyperliquidLiquidations.GetHyperliquidLiquidationsError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -8944,7 +8944,7 @@ Get historical liquidation events for a coin. The observed global floor is July 
 ```ts
 try {
   const response = await client.hyperliquidLiquidations.getHyperliquidLiquidations({ symbol: "BTC" });
-  // TODO: Handle 'response' of type ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi
+  // TODO: Handle 'response' of type ApiResponseLiquidationArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidLiquidations.GetHyperliquidLiquidationsError, discriminated with 'err.payload.kind'
 }
@@ -8964,7 +8964,7 @@ const result = await client.hyperliquidLiquidations
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi
+  // TODO: Use 'result.value' of type ApiResponseLiquidationArray
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -8996,12 +8996,12 @@ if (result.ok) {
 
 **Direct**: `await client.hyperliquidLiquidations.getHyperliquidLiquidations(request)`
 
-- **OnSuccess**: <code>[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi](src/models/api-response-liquidation-array0-xarchive-hyperliquid-liquidations-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseLiquidationArray](src/models/api-response-liquidation-array.ts)</code>
 - **OnError**: throws <code>[HyperliquidLiquidations.GetHyperliquidLiquidationsError](src/resources/hyperliquid-liquidations.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.hyperliquidLiquidations.getHyperliquidLiquidations(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi, HyperliquidLiquidations.GetHyperliquidLiquidationsError&gt;</code>, with `result.value` of type <code>[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi](src/models/api-response-liquidation-array0-xarchive-hyperliquid-liquidations-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLiquidationArray, HyperliquidLiquidations.GetHyperliquidLiquidationsError&gt;</code>, with `result.value` of type <code>[ApiResponseLiquidationArray](src/models/api-response-liquidation-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -9015,7 +9015,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getHyperliquidLiquidationsByUser(request: HyperliquidLiquidations.GetHyperliquidLiquidationsByUserRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi, HyperliquidLiquidations.GetHyperliquidLiquidationsByUserError&gt;</code></summary>
+<summary><code>getHyperliquidLiquidationsByUser(request: HyperliquidLiquidations.GetHyperliquidLiquidationsByUserRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLiquidationArray, HyperliquidLiquidations.GetHyperliquidLiquidationsByUserError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -9040,7 +9040,7 @@ try {
   const response = await client.hyperliquidLiquidations.getHyperliquidLiquidationsByUser({
     user: "0x84eec0068b37919cc8f13d7454073ac167374cc0",
   });
-  // TODO: Handle 'response' of type ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi
+  // TODO: Handle 'response' of type ApiResponseLiquidationArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidLiquidations.GetHyperliquidLiquidationsByUserError, discriminated with 'err.payload.kind'
 }
@@ -9060,7 +9060,7 @@ const result = await client.hyperliquidLiquidations
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi
+  // TODO: Use 'result.value' of type ApiResponseLiquidationArray
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -9093,12 +9093,12 @@ if (result.ok) {
 
 **Direct**: `await client.hyperliquidLiquidations.getHyperliquidLiquidationsByUser(request)`
 
-- **OnSuccess**: <code>[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi](src/models/api-response-liquidation-array0-xarchive-hyperliquid-liquidations-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseLiquidationArray](src/models/api-response-liquidation-array.ts)</code>
 - **OnError**: throws <code>[HyperliquidLiquidations.GetHyperliquidLiquidationsByUserError](src/resources/hyperliquid-liquidations.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.hyperliquidLiquidations.getHyperliquidLiquidationsByUser(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi, HyperliquidLiquidations.GetHyperliquidLiquidationsByUserError&gt;</code>, with `result.value` of type <code>[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi](src/models/api-response-liquidation-array0-xarchive-hyperliquid-liquidations-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLiquidationArray, HyperliquidLiquidations.GetHyperliquidLiquidationsByUserError&gt;</code>, with `result.value` of type <code>[ApiResponseLiquidationArray](src/models/api-response-liquidation-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -10159,7 +10159,7 @@ if (result.ok) {
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Hyperliquid perpetual symbol (e.g. BTC). |
 | <code>hour?</code> | <code>number</code> | Committed hourly snapshot to read, as an exact UTC hour in Unix milliseconds. Echoed as `meta.snapshot_ts`. Defaults to the latest live snapshot. |
-| <code>side?</code> | <code>[Side2](src/models/side2.ts)</code> | Only long or only short positions. |
+| <code>side?</code> | <code>[SideLong](src/models/side-long.ts)</code> | Only long or only short positions. |
 | <code>minValue?</code> | <code>number</code> | Only positions worth at least this much in USD. |
 | <code>limit?</code> | <code>number</code> | Maximum rows per page (default 100, max 2000).<br>**Default**: 100 |
 | <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. Keep every other parameter unchanged. |
@@ -16418,7 +16418,7 @@ if (result.ok) {
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Perpetual symbol on Lighter on Robinhood Chain (e.g. BTC). Spot pairs have no positions. Pass it exactly as the instruments route lists it, in uppercase. |
 | <code>hour?</code> | <code>number</code> | Committed hourly snapshot to read, as an exact UTC hour in Unix milliseconds. Echoed as `meta.snapshot_ts`. Defaults to the latest live snapshot. |
-| <code>side?</code> | <code>[Side2](src/models/side2.ts)</code> | Only long or only short positions. |
+| <code>side?</code> | <code>[SideLong](src/models/side-long.ts)</code> | Only long or only short positions. |
 | <code>minValue?</code> | <code>number</code> | Only positions worth at least this much in USD. |
 | <code>includeSystem?</code> | <code>boolean</code> | Include settlement, insurance, and other system accounts (excluded by default).<br>**Default**: false |
 | <code>limit?</code> | <code>number</code> | Maximum rows per page (default 100, max 2000).<br>**Default**: 100 |
@@ -16621,7 +16621,7 @@ if (result.ok) {
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Market symbol on Lighter on Robinhood Chain. Perpetuals use the uppercase base symbol (BTC); spot pairs are dashed and USDG-quoted (AAPL-USDG). List markets with GET /v1/rh-lighter/instruments. |
 | <code>limit?</code> | <code>number</code> | Maximum number of trades (default: 100, max: 50000).<br>**Default**: 100 |
-| <code>side?</code> | <code>[Side10XArchiveLighterOnRobinhoodChainTradesApi](src/models/side10-xarchive-lighter-on-robinhood-chain-trades-api.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
+| <code>side?</code> | <code>[SideBuy](src/models/side-buy.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
 | <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
@@ -16720,7 +16720,7 @@ if (result.ok) {
 | <code>symbol</code> | <code>string</code> | Market symbol on Lighter on Robinhood Chain. Perpetuals use the uppercase base symbol (BTC); spot pairs are dashed and USDG-quoted (AAPL-USDG). List markets with GET /v1/rh-lighter/instruments. |
 | <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
-| <code>side?</code> | <code>[Side10XArchiveLighterOnRobinhoodChainTradesApi](src/models/side10-xarchive-lighter-on-robinhood-chain-trades-api.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
+| <code>side?</code> | <code>[SideBuy](src/models/side-buy.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
 | <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of trades (default: 100, max: 50000).<br>**Default**: 100 |
 | <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
@@ -17900,7 +17900,7 @@ if (result.ok) {
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Lighter perpetual symbol (e.g. BTC). Spot markets have no positions. Pass it exactly as the instruments route lists it, in uppercase. |
 | <code>hour?</code> | <code>number</code> | Committed hourly snapshot to read, as an exact UTC hour in Unix milliseconds. Echoed as `meta.snapshot_ts`. Defaults to the latest live snapshot. |
-| <code>side?</code> | <code>[Side2](src/models/side2.ts)</code> | Only long or only short positions. |
+| <code>side?</code> | <code>[SideLong](src/models/side-long.ts)</code> | Only long or only short positions. |
 | <code>minValue?</code> | <code>number</code> | Only positions worth at least this much in USD. |
 | <code>includeSystem?</code> | <code>boolean</code> | Include settlement, insurance, and other system accounts (excluded by default).<br>**Default**: false |
 | <code>limit?</code> | <code>number</code> | Maximum rows per page (default 100, max 2000).<br>**Default**: 100 |

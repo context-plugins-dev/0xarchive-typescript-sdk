@@ -100,7 +100,7 @@ Accessor: `client.web3Authentication` · Source: `src/resources/web3-authenticat
 - **SDK-sent**: `header Idempotency-Key` (minted per call)
 - **Returns**: `Web3SubscribeResponse`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Web3Authentication.Web3SubscribeError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"v1Web3Subscribe402Error1"` [402] `V1Web3Subscribe402Error1` · `"web3ErrorResponse"` [403] `Web3ErrorResponse` · `"error"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"v1Web3Subscribe402ErrorWeb3Subscribe"` [402] `V1Web3Subscribe402ErrorWeb3Subscribe` · `"web3ErrorResponse"` [403] `Web3ErrorResponse` · `"error"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `Web3Authentication.Web3SubscribeRequestParams` (2):
 
@@ -113,7 +113,7 @@ Accessor: `client.web3Authentication` · Source: `src/resources/web3-authenticat
 | --- | --- | --- |
 | `Web3SubscribeRequest` | `web3SubscribeRequestSchema` | `src/models/web3-subscribe-request.ts` |
 | `Web3SubscribeResponse` | `web3SubscribeResponseSchema` | `src/models/web3-subscribe-response.ts` |
-| `V1Web3Subscribe402Error1` | `v1Web3Subscribe402Error1Schema` | `src/models/v1-web3-subscribe402-error1.ts` |
+| `V1Web3Subscribe402ErrorWeb3Subscribe` | `v1Web3Subscribe402ErrorWeb3SubscribeSchema` | `src/models/v1-web3-subscribe402-error-web3-subscribe.ts` |
 | `Web3ErrorResponse` | `web3ErrorResponseSchema` | `src/models/web3-error-response.ts` |
 | `Error` | `errorSchema` | `src/models/error.ts` |
 

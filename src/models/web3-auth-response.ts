@@ -9,8 +9,8 @@ import { web3UserInfoSchema, type Web3UserInfo } from "./web3-user-info.js";
 export type Web3AuthResponse = {
   success: boolean;
   user: Web3UserInfo;
-  /** Always false. SIWE verification does not create wallet accounts. @default "False" */
-  isNewUser?: "False";
+  /** Always false. SIWE verification does not create wallet accounts. @default false */
+  isNewUser?: false;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -19,7 +19,7 @@ export const web3AuthResponseSchema: Schema<Web3AuthResponse> = s.object<Web3Aut
   {
     success: s.boolean(),
     user: web3UserInfoSchema,
-    isNewUser: s.defaulted(s.literal("False"), "False"),
+    isNewUser: s.defaulted(s.literal(false), false),
     _keysMap: {
       isNewUser: "is_new_user",
     },

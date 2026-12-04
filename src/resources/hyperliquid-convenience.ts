@@ -27,8 +27,11 @@ import {
   type ApiResponsePriceSnapshotArray,
 } from "../models/api-response-price-snapshot-array.js";
 import { errorSchema, type Error } from "../models/error.js";
+import {
+  IntervalGetHyperliquidCvd,
+  intervalGetHyperliquidCvdSchema,
+} from "../models/interval-get-hyperliquid-cvd.js";
 import { intervalSchema, type Interval } from "../models/interval.js";
-import { Interval1, interval1Schema } from "../models/interval1.js";
 import type { Servers } from "../servers.js";
 
 /**
@@ -75,7 +78,11 @@ export class HyperliquidConvenience {
         query: [
           { name: "start", value: request.start, schema: s.optional(s.int()) },
           { name: "end", value: request.end, schema: s.optional(s.int()) },
-          { name: "interval", value: request.interval, schema: s.defaulted(interval1Schema, Interval1._1H) },
+          {
+            name: "interval",
+            value: request.interval,
+            schema: s.defaulted(intervalGetHyperliquidCvdSchema, IntervalGetHyperliquidCvd._1H),
+          },
         ],
         headers: [],
         body: { kind: "empty" },
@@ -266,9 +273,9 @@ export namespace HyperliquidConvenience {
     /**
      * Aggregation interval. Supported public buckets are 1h, 4h, 1d, and 1w.
      *
-     * @default Interval1._1H
+     * @default IntervalGetHyperliquidCvd._1H
      */
-    interval?: Interval1;
+    interval?: IntervalGetHyperliquidCvd;
   };
 
   export class GetHyperliquidCvdError extends ApiError {

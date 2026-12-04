@@ -1,6 +1,6 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import { side2Schema, type Side2 } from "./side2.js";
+import { sideLongSchema, type SideLong } from "./side-long.js";
 
 /**
  * One open position in a market-wide listing (`/positions/{symbol}` and bulk `/positions`). A lean
@@ -23,7 +23,7 @@ export type MarketPosition = {
   dex?: string;
   /** Signed position size in base units. */
   size: string;
-  side: Side2;
+  side: SideLong;
   /** Average entry price. */
   entryPrice: string | null;
   /** Mark price. */
@@ -60,7 +60,7 @@ export const marketPositionSchema: Schema<MarketPosition> = s.object<MarketPosit
     coin: s.string(),
     dex: s.optional(s.string()),
     size: s.string(),
-    side: side2Schema,
+    side: sideLongSchema,
     entryPrice: s.nullable(s.string()),
     markPrice: s.nullable(s.string()),
     positionValue: s.nullable(s.string()),

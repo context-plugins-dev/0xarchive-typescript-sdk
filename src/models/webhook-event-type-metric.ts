@@ -1,6 +1,9 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import { type1Schema, type Type1 } from "./type1.js";
+import {
+  typeWebhookEventTypeMetricSchema,
+  type TypeWebhookEventTypeMetric,
+} from "./type-webhook-event-type-metric.js";
 
 /**
  * A metric an event carries, and therefore a metric a subscription condition may be written
@@ -11,7 +14,7 @@ export type WebhookEventTypeMetric = {
    * Value type of the metric. It decides which operators a condition on this metric may use. An
    * `enum` metric lists its accepted values in `values`.
    */
-  type?: Type1;
+  type?: TypeWebhookEventTypeMetric;
   /** Unit the metric is expressed in, when it has one. */
   unit?: string;
   /** Accepted values of an `enum` metric. Conditions are checked against this list. */
@@ -24,7 +27,7 @@ export type WebhookEventTypeMetric = {
 
 export const webhookEventTypeMetricSchema: Schema<WebhookEventTypeMetric> = s.object<WebhookEventTypeMetric>(
   {
-    type: s.optional(s.lazy(() => type1Schema)),
+    type: s.optional(s.lazy(() => typeWebhookEventTypeMetricSchema)),
     unit: s.optional(s.string()),
     values: s.optional(s.array(s.string())),
     description: s.optional(s.string()),

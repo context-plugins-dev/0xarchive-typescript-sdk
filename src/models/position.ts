@@ -5,10 +5,7 @@ import {
   type PositionCumulativeFunding,
 } from "./position-cumulative-funding.js";
 import { positionLeverageSchema, type PositionLeverage } from "./position-leverage.js";
-import {
-  side10XArchiveHip3BuilderPerpsPositionsApiSchema,
-  type Side10XArchiveHip3BuilderPerpsPositionsApi,
-} from "./side10-xarchive-hip3-builder-perps-positions-api.js";
+import { sidePositionSchema, type SidePosition } from "./side-position.js";
 
 /**
  * One open position. Numbers are decimal strings (sizes to the market size precision, prices to the
@@ -37,7 +34,7 @@ export type Position = {
   /** Signed position size in base units (negative is short). */
   size: string;
   /** Position side. */
-  side: Side10XArchiveHip3BuilderPerpsPositionsApi;
+  side: SidePosition;
   /** Average entry price. */
   entryPrice: string | null;
   /** Mark price used for value and PnL. Null when no mark is available. */
@@ -109,7 +106,7 @@ export const positionSchema: Schema<Position> = s.object<Position>(
     coin: s.string(),
     dex: s.optional(s.string()),
     size: s.string(),
-    side: side10XArchiveHip3BuilderPerpsPositionsApiSchema,
+    side: sidePositionSchema,
     entryPrice: s.nullable(s.string()),
     markPrice: s.nullable(s.string()),
     markTime: s.nullable(s.dateTime()),

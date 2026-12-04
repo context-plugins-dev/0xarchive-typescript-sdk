@@ -13,8 +13,8 @@ import { suggestionSchema, type Suggestion } from "./suggestion.js";
  * `route_not_found`.
  */
 export type ErrorResponse = {
-  /** Always `false` on an error. @default "False" */
-  success?: "False";
+  /** Always `false` on an error. @default false */
+  success?: false;
   /** HTTP status code. */
   code: number;
   /**
@@ -110,7 +110,7 @@ export type ErrorResponse = {
 
 export const errorResponseSchema: Schema<ErrorResponse> = s.object<ErrorResponse>(
   {
-    success: s.defaulted(s.literal("False"), "False"),
+    success: s.defaulted(s.literal(false), false),
     code: s.int(),
     errorCode: errorCodeSchema,
     error: s.string(),

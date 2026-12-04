@@ -7,9 +7,9 @@ import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
 import {
-  apiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApiSchema,
-  type ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi,
-} from "../models/api-response-liquidation-array0-xarchive-hyperliquid-liquidations-api.js";
+  apiResponseLiquidationArraySchema,
+  type ApiResponseLiquidationArray,
+} from "../models/api-response-liquidation-array.js";
 import {
   apiResponseLiquidationLevelsHistorySchema,
   type ApiResponseLiquidationLevelsHistory,
@@ -168,10 +168,7 @@ export class HyperliquidLiquidations {
   getHyperliquidLiquidations(
     request: HyperliquidLiquidations.GetHyperliquidLiquidationsRequest,
     options?: RequestOptions,
-  ): ApiPromise<
-    ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi,
-    HyperliquidLiquidations.GetHyperliquidLiquidationsError
-  > {
+  ): ApiPromise<ApiResponseLiquidationArray, HyperliquidLiquidations.GetHyperliquidLiquidationsError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -188,10 +185,7 @@ export class HyperliquidLiquidations {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApiSchema,
-        },
+        success: { kind: "json", schema: apiResponseLiquidationArraySchema },
         errorFactory: HyperliquidLiquidations.GetHyperliquidLiquidationsError,
       },
       options,
@@ -218,10 +212,7 @@ export class HyperliquidLiquidations {
   getHyperliquidLiquidationsByUser(
     request: HyperliquidLiquidations.GetHyperliquidLiquidationsByUserRequest,
     options?: RequestOptions,
-  ): ApiPromise<
-    ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi,
-    HyperliquidLiquidations.GetHyperliquidLiquidationsByUserError
-  > {
+  ): ApiPromise<ApiResponseLiquidationArray, HyperliquidLiquidations.GetHyperliquidLiquidationsByUserError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -239,10 +230,7 @@ export class HyperliquidLiquidations {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApiSchema,
-        },
+        success: { kind: "json", schema: apiResponseLiquidationArraySchema },
         errorFactory: HyperliquidLiquidations.GetHyperliquidLiquidationsByUserError,
       },
       options,

@@ -1,13 +1,13 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { severitySchema, type Severity } from "./severity.js";
-import { status3Schema, type Status3 } from "./status3.js";
+import { statusOpenSchema, type StatusOpen } from "./status-open.js";
 
 /** Data quality incident */
 export type Incident = {
   /** Unique incident ID */
   id?: string;
-  status?: Status3;
+  status?: StatusOpen;
   severity?: Severity;
   /** Affected exchange */
   exchange?: string | null;
@@ -31,7 +31,7 @@ export type Incident = {
 export const incidentSchema: Schema<Incident> = s.object<Incident>(
   {
     id: s.optional(s.string()),
-    status: s.optional(s.lazy(() => status3Schema)),
+    status: s.optional(s.lazy(() => statusOpenSchema)),
     severity: s.optional(s.lazy(() => severitySchema)),
     exchange: s.optionalNullable(s.string()),
     dataTypes: s.optional(s.array(s.string())),

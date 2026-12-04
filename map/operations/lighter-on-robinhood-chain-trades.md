@@ -22,12 +22,12 @@ Accessor: `client.lighterOnRobinhoodChainTrades` · Source: `src/resources/light
 | --- | --- | --- | --- | --- | --- |
 | `symbol` | `path` | — | `string` | yes | — |
 | `limit` | `query` | — | `number` | no | `100` |
-| `side` | `query` | — | `Side10XArchiveLighterOnRobinhoodChainTradesApi` | no | — |
+| `side` | `query` | — | `SideBuy` | no | — |
 | `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Side10XArchiveLighterOnRobinhoodChainTradesApi` | `side10XArchiveLighterOnRobinhoodChainTradesApiSchema` | `src/models/side10-xarchive-lighter-on-robinhood-chain-trades-api.ts` |
+| `SideBuy` | `sideBuySchema` | `src/models/side-buy.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseLighterTradeArray` | `apiResponseLighterTradeArraySchema` | `src/models/api-response-lighter-trade-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
@@ -49,7 +49,7 @@ Accessor: `client.lighterOnRobinhoodChainTrades` · Source: `src/resources/light
 | `symbol` | `path` | — | `string` | yes | — |
 | `start` | `query` | — | `TimeInput` | no | — |
 | `end` | `query` | — | `TimeInput` | no | — |
-| `side` | `query` | — | `Side10XArchiveLighterOnRobinhoodChainTradesApi` | no | — |
+| `side` | `query` | — | `SideBuy` | no | — |
 | `cursor` | `query` | — | `string` | no | — |
 | `limit` | `query` | — | `number` | no | `100` |
 | `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
@@ -57,7 +57,7 @@ Accessor: `client.lighterOnRobinhoodChainTrades` · Source: `src/resources/light
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
-| `Side10XArchiveLighterOnRobinhoodChainTradesApi` | `side10XArchiveLighterOnRobinhoodChainTradesApiSchema` | `src/models/side10-xarchive-lighter-on-robinhood-chain-trades-api.ts` |
+| `SideBuy` | `sideBuySchema` | `src/models/side-buy.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseLighterTradeArray` | `apiResponseLighterTradeArraySchema` | `src/models/api-response-lighter-trade-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |

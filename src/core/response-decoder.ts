@@ -308,9 +308,8 @@ async function decodeEmpty(
   uri: string,
   signal: AbortSignal,
 ): Promise<undefined> {
-  let bytes: ArrayBuffer;
   try {
-    bytes = await response.arrayBuffer();
+    await response.arrayBuffer();
   } catch (err) {
     if (err instanceof CoreError || (signal.aborted && err === signal.reason)) throw err;
     throw new DecodeError(`${method} ${uri} failed: Response body could not be read.`, {
@@ -321,13 +320,6 @@ async function decodeEmpty(
       headers: response.headers,
     });
   }
-  if (bytes.byteLength > 0)
-    throw new DecodeError(`${method} ${uri} failed: Expected an empty response body.`, {
-      method,
-      uri,
-      status: response.status,
-      headers: response.headers,
-    });
   return undefined;
 }
 

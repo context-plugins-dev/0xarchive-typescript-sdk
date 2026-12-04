@@ -12,13 +12,13 @@ export type WebhookEventTypeParam = {
   /** Unit the value is expressed in, when it has one. */
   unit?: string;
   /** Value used when the parameter is not supplied. */
-  default?: Record<string, unknown>;
+  default?: unknown;
   /** Lowest accepted value, when the parameter is bounded below. */
   min?: number;
   /** Highest accepted value, when the parameter is bounded above. */
   max?: number;
   /** Accepted values, when the parameter is a fixed choice. */
-  enum?: Record<string, unknown>[];
+  enum?: unknown[];
   /** What the parameter changes. */
   description?: string;
   /** Properties the service sent or accepts beyond those declared. */
@@ -29,10 +29,10 @@ export const webhookEventTypeParamSchema: Schema<WebhookEventTypeParam> = s.obje
   {
     type: s.optional(s.lazy(() => typeSchema)),
     unit: s.optional(s.string()),
-    default: s.optional(s.record(s.string(), s.unknown())),
+    default: s.optional(s.unknown()),
     min: s.optional(s.float64()),
     max: s.optional(s.float64()),
-    enum: s.optional(s.array(s.record(s.string(), s.unknown()))),
+    enum: s.optional(s.array(s.unknown())),
     description: s.optional(s.string()),
   },
   { additionalProperties: s.json() },

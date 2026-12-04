@@ -2,15 +2,15 @@ import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { lighterLiquidationSchema, type LighterLiquidation } from "./lighter-liquidation.js";
 import {
-  meta10XArchiveLighterLiquidationsApiSchema,
-  type Meta10XArchiveLighterLiquidationsApi,
-} from "./meta10-xarchive-lighter-liquidations-api.js";
+  metaApiResponseLighterLiquidationArraySchema,
+  type MetaApiResponseLighterLiquidationArray,
+} from "./meta-api-response-lighter-liquidation-array.js";
 
 /** API response containing an array of native Lighter liquidation events */
 export type ApiResponseLighterLiquidationArray = {
   success?: boolean;
   data?: LighterLiquidation[];
-  meta?: Meta10XArchiveLighterLiquidationsApi;
+  meta?: MetaApiResponseLighterLiquidationArray;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -20,7 +20,7 @@ export const apiResponseLighterLiquidationArraySchema: Schema<ApiResponseLighter
     {
       success: s.optional(s.boolean()),
       data: s.optional(s.array(s.lazy(() => lighterLiquidationSchema))),
-      meta: s.optional(s.lazy(() => meta10XArchiveLighterLiquidationsApiSchema)),
+      meta: s.optional(s.lazy(() => metaApiResponseLighterLiquidationArraySchema)),
     },
     { additionalProperties: s.json() },
   );

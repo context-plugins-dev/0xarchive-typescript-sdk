@@ -23,8 +23,8 @@ import {
   type ApiResponsePriceSnapshotArray,
 } from "../models/api-response-price-snapshot-array.js";
 import { errorSchema, type Error } from "../models/error.js";
+import { IntervalGetHip3Cvd, intervalGetHip3CvdSchema } from "../models/interval-get-hip3-cvd.js";
 import { intervalSchema, type Interval } from "../models/interval.js";
-import { Interval1, interval1Schema } from "../models/interval1.js";
 import type { Servers } from "../servers.js";
 
 /**
@@ -71,7 +71,11 @@ export class Hip3BuilderPerpsConvenience {
         query: [
           { name: "start", value: request.start, schema: s.optional(s.int()) },
           { name: "end", value: request.end, schema: s.optional(s.int()) },
-          { name: "interval", value: request.interval, schema: s.defaulted(interval1Schema, Interval1._1H) },
+          {
+            name: "interval",
+            value: request.interval,
+            schema: s.defaulted(intervalGetHip3CvdSchema, IntervalGetHip3Cvd._1H),
+          },
         ],
         headers: [],
         body: { kind: "empty" },
@@ -216,9 +220,9 @@ export namespace Hip3BuilderPerpsConvenience {
     /**
      * Aggregation interval. Supported public buckets are 1h, 4h, 1d, and 1w.
      *
-     * @default Interval1._1H
+     * @default IntervalGetHip3Cvd._1H
      */
-    interval?: Interval1;
+    interval?: IntervalGetHip3Cvd;
   };
 
   export class GetHip3CvdError extends ApiError {

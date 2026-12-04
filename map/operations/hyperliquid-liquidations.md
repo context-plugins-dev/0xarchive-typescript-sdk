@@ -64,11 +64,11 @@ Accessor: `client.hyperliquidLiquidations` · Source: `src/resources/hyperliquid
 
 ### getHyperliquidLiquidations
 
-- **Signature**: `getHyperliquidLiquidations(request: HyperliquidLiquidations.GetHyperliquidLiquidationsRequest, options?: RequestOptions): ApiPromise<ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi, HyperliquidLiquidations.GetHyperliquidLiquidationsError>`
+- **Signature**: `getHyperliquidLiquidations(request: HyperliquidLiquidations.GetHyperliquidLiquidationsRequest, options?: RequestOptions): ApiPromise<ApiResponseLiquidationArray, HyperliquidLiquidations.GetHyperliquidLiquidationsError>`
 - **Wire**: `GET /v1/hyperliquid/liquidations/{symbol}`
 - **Auth**: `apiKeyAuth`
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi`
+- **Returns**: `ApiResponseLiquidationArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidLiquidations.GetHyperliquidLiquidationsError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -84,16 +84,16 @@ Accessor: `client.hyperliquidLiquidations` · Source: `src/resources/hyperliquid
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi` | `apiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApiSchema` | `src/models/api-response-liquidation-array0-xarchive-hyperliquid-liquidations-api.ts` |
+| `ApiResponseLiquidationArray` | `apiResponseLiquidationArraySchema` | `src/models/api-response-liquidation-array.ts` |
 | `Error` | `errorSchema` | `src/models/error.ts` |
 
 ### getHyperliquidLiquidationsByUser
 
-- **Signature**: `getHyperliquidLiquidationsByUser(request: HyperliquidLiquidations.GetHyperliquidLiquidationsByUserRequest, options?: RequestOptions): ApiPromise<ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi, HyperliquidLiquidations.GetHyperliquidLiquidationsByUserError>`
+- **Signature**: `getHyperliquidLiquidationsByUser(request: HyperliquidLiquidations.GetHyperliquidLiquidationsByUserRequest, options?: RequestOptions): ApiPromise<ApiResponseLiquidationArray, HyperliquidLiquidations.GetHyperliquidLiquidationsByUserError>`
 - **Wire**: `GET /v1/hyperliquid/liquidations/user/{user}`
 - **Auth**: `apiKeyAuth`
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi`
+- **Returns**: `ApiResponseLiquidationArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidLiquidations.GetHyperliquidLiquidationsByUserError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"error"` [401] `Error` · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -110,6 +110,6 @@ Accessor: `client.hyperliquidLiquidations` · Source: `src/resources/hyperliquid
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi` | `apiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApiSchema` | `src/models/api-response-liquidation-array0-xarchive-hyperliquid-liquidations-api.ts` |
+| `ApiResponseLiquidationArray` | `apiResponseLiquidationArraySchema` | `src/models/api-response-liquidation-array.ts` |
 | `Error` | `errorSchema` | `src/models/error.ts` |
 

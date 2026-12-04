@@ -187,7 +187,7 @@ Accessor: `client.lighterOnRobinhoodChainPositions` · Source: `src/resources/li
 | --- | --- | --- | --- | --- | --- |
 | `symbol` | `path` | — | `string` | yes | — |
 | `hour` | `query` | — | `number` | no | — |
-| `side` | `query` | — | `Side2` | no | — |
+| `side` | `query` | — | `SideLong` | no | — |
 | `minValue` | `query` | `min_value` | `number` | no | — |
 | `includeSystem` | `query` | `include_system` | `boolean` | no | `false` |
 | `limit` | `query` | — | `number` | no | `100` |
@@ -196,7 +196,7 @@ Accessor: `client.lighterOnRobinhoodChainPositions` · Source: `src/resources/li
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Side2` | `side2Schema` | `src/models/side2.ts` |
+| `SideLong` | `sideLongSchema` | `src/models/side-long.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseMarketPositionArray` | `apiResponseMarketPositionArraySchema` | `src/models/api-response-market-position-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |

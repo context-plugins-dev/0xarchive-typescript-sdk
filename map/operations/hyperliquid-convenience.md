@@ -23,11 +23,11 @@ Accessor: `client.hyperliquidConvenience` · Source: `src/resources/hyperliquid-
 | `symbol` | `path` | `string` | yes | — |
 | `start` | `query` | `number` | no | — |
 | `end` | `query` | `number` | no | — |
-| `interval` | `query` | `Interval1` | no | `Interval1._1H` |
+| `interval` | `query` | `IntervalGetHyperliquidCvd` | no | `IntervalGetHyperliquidCvd._1H` |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Interval1` | `interval1Schema` | `src/models/interval1.ts` |
+| `IntervalGetHyperliquidCvd` | `intervalGetHyperliquidCvdSchema` | `src/models/interval-get-hyperliquid-cvd.ts` |
 | `ApiResponseCvdBucketArray` | `apiResponseCvdBucketArraySchema` | `src/models/api-response-cvd-bucket-array.ts` |
 | `Error` | `errorSchema` | `src/models/error.ts` |
 

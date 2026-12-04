@@ -1,6 +1,6 @@
 import * as s from "../../core/validation/index.js";
 import type { Schema } from "../../core/validation/schema.js";
 
-export type Start = number | Date;
+export type Start = Date | number;
 
-export const startSchema: Schema<Start> = s.of<Start>(s.union([s.int(), s.dateTime()]));
+export const startSchema: Schema<Start> = s.of<Start>(s.union([s.dateTime(), s.int()]));

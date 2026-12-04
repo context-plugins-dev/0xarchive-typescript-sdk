@@ -8,9 +8,9 @@ import { uuid } from "../core/uuid.js";
 import * as s from "../core/validation/index.js";
 import { errorSchema, type Error } from "../models/error.js";
 import {
-  v1Web3Subscribe402Error1Schema,
-  type V1Web3Subscribe402Error1,
-} from "../models/v1-web3-subscribe402-error1.js";
+  v1Web3Subscribe402ErrorWeb3SubscribeSchema,
+  type V1Web3Subscribe402ErrorWeb3Subscribe,
+} from "../models/v1-web3-subscribe402-error-web3-subscribe.js";
 import { web3AuthResponseSchema, type Web3AuthResponse } from "../models/web3-auth-response.js";
 import { web3ChallengeRequestSchema, type Web3ChallengeRequest } from "../models/web3-challenge-request.js";
 import {
@@ -352,7 +352,7 @@ export namespace Web3Authentication {
 
   export class Web3SubscribeError extends ApiError {
     declare readonly payload:
-      | Declared<"v1Web3Subscribe402Error1", V1Web3Subscribe402Error1>
+      | Declared<"v1Web3Subscribe402ErrorWeb3Subscribe", V1Web3Subscribe402ErrorWeb3Subscribe>
       | Declared<"web3ErrorResponse", Web3ErrorResponse>
       | Declared<"error", Error>
       | Undeclared;
@@ -360,8 +360,8 @@ export namespace Web3Authentication {
     static readonly errors: ErrorDecoders<Web3SubscribeError> = [
       {
         on: 402,
-        kind: "v1Web3Subscribe402Error1",
-        decode: { kind: "json", schema: v1Web3Subscribe402Error1Schema },
+        kind: "v1Web3Subscribe402ErrorWeb3Subscribe",
+        decode: { kind: "json", schema: v1Web3Subscribe402ErrorWeb3SubscribeSchema },
       },
       { on: 403, kind: "web3ErrorResponse", decode: { kind: "json", schema: web3ErrorResponseSchema } },
       { on: 429, kind: "error", decode: { kind: "json", schema: errorSchema } },

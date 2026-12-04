@@ -1,7 +1,7 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { diffTypeSchema, type DiffType } from "./diff-type.js";
-import { side1Schema, type Side1 } from "./side1.js";
+import { sideDatumSchema, type SideDatum } from "./side-datum.js";
 
 /** A single L4 order book diff event. */
 export type Datum = {
@@ -17,7 +17,7 @@ export type Datum = {
   userAddress?: string;
   coin?: string;
   /** B = bid, A = ask. */
-  side?: Side1;
+  side?: SideDatum;
   price?: number;
   /** new = order joined the book, update = resting size changed, remove = filled or canceled. */
   diffType?: DiffType;
@@ -41,7 +41,7 @@ export const datumSchema: Schema<Datum> = s.object<Datum>(
     oid: s.optional(s.int()),
     userAddress: s.optional(s.string()),
     coin: s.optional(s.string()),
-    side: s.optional(s.lazy(() => side1Schema)),
+    side: s.optional(s.lazy(() => sideDatumSchema)),
     price: s.optional(s.float64()),
     diffType: s.optional(s.lazy(() => diffTypeSchema)),
     newSize: s.optionalNullable(s.float64()),

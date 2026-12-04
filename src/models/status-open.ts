@@ -1,13 +1,13 @@
 import * as s from "../core/validation/index.js";
 import type { EnumSchema } from "../core/validation/schema.js";
 
-export const Status3 = {
+export const StatusOpen = {
   Open: "open",
   Investigating: "investigating",
   Identified: "identified",
   Monitoring: "monitoring",
   Resolved: "resolved",
 } as const;
-export type Status3 = (typeof Status3)[keyof typeof Status3] | (string & {});
+export type StatusOpen = (typeof StatusOpen)[keyof typeof StatusOpen] | (string & {});
 
-export const status3Schema: EnumSchema<Status3> = s.enumOf<Status3>(Status3);
+export const statusOpenSchema: EnumSchema<StatusOpen> = s.enumOf<StatusOpen>(StatusOpen);

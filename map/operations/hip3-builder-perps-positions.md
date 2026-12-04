@@ -49,7 +49,7 @@ Accessor: `client.hip3BuilderPerpsPositions` · Source: `src/resources/hip3-buil
 | --- | --- | --- | --- | --- | --- |
 | `symbol` | `path` | — | `string` | yes | — |
 | `hour` | `query` | — | `number` | no | — |
-| `side` | `query` | — | `Side2` | no | — |
+| `side` | `query` | — | `SideLong` | no | — |
 | `minValue` | `query` | `min_value` | `number` | no | — |
 | `limit` | `query` | — | `number` | no | `100` |
 | `cursor` | `query` | — | `string` | no | — |
@@ -57,7 +57,7 @@ Accessor: `client.hip3BuilderPerpsPositions` · Source: `src/resources/hip3-buil
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Side2` | `side2Schema` | `src/models/side2.ts` |
+| `SideLong` | `sideLongSchema` | `src/models/side-long.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseMarketPositionArray` | `apiResponseMarketPositionArraySchema` | `src/models/api-response-market-position-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |

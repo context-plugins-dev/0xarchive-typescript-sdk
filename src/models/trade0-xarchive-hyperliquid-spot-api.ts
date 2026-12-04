@@ -1,9 +1,6 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import {
-  side10XArchiveHyperliquidSpotApiSchema,
-  type Side10XArchiveHyperliquidSpotApi,
-} from "./side10-xarchive-hyperliquid-spot-api.js";
+import { sideTradeSchema, type SideTrade } from "./side-trade.js";
 
 /** Trade/fill record with full execution details */
 export type Trade0XArchiveHyperliquidSpotApi = {
@@ -16,7 +13,7 @@ export type Trade0XArchiveHyperliquidSpotApi = {
    */
   coin: string;
   /** Trade side: 'B' (buy) or 'A' (sell/ask) */
-  side: Side10XArchiveHyperliquidSpotApi;
+  side: SideTrade;
   /** Execution price */
   price: string;
   /** Trade size */
@@ -81,7 +78,7 @@ export const trade0XArchiveHyperliquidSpotApiSchema: Schema<Trade0XArchiveHyperl
     {
       symbol: s.string(),
       coin: s.string(),
-      side: side10XArchiveHyperliquidSpotApiSchema,
+      side: sideTradeSchema,
       price: s.string(),
       size: s.string(),
       timestamp: s.dateTime(),

@@ -6,11 +6,14 @@ import type { EnumSchema } from "../core/validation/schema.js";
  * incoming-webhook URL becomes `slack`, anything else `json`. Case-insensitive. Telegram endpoints
  * are created by connecting a chat, not here.
  */
-export const Format2 = {
+export const FormatWebhookEndpointCreateRequest = {
   Json: "json",
   Discord: "discord",
   Slack: "slack",
 } as const;
-export type Format2 = (typeof Format2)[keyof typeof Format2] | (string & {});
+export type FormatWebhookEndpointCreateRequest =
+  | (typeof FormatWebhookEndpointCreateRequest)[keyof typeof FormatWebhookEndpointCreateRequest]
+  | (string & {});
 
-export const format2Schema: EnumSchema<Format2> = s.enumOf<Format2>(Format2);
+export const formatWebhookEndpointCreateRequestSchema: EnumSchema<FormatWebhookEndpointCreateRequest> =
+  s.enumOf<FormatWebhookEndpointCreateRequest>(FormatWebhookEndpointCreateRequest);

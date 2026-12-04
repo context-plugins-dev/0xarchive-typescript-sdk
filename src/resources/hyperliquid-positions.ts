@@ -32,7 +32,7 @@ import {
 } from "../models/api-response-wallet-positions.js";
 import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
 import { formatSchema, type Format } from "../models/format.js";
-import { side2Schema, type Side2 } from "../models/side2.js";
+import { sideLongSchema, type SideLong } from "../models/side-long.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
@@ -133,7 +133,7 @@ export class HyperliquidPositions {
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
           { name: "hour", value: request.hour, schema: s.optional(s.int()) },
-          { name: "side", value: request.side, schema: s.optional(s.lazy(() => side2Schema)) },
+          { name: "side", value: request.side, schema: s.optional(s.lazy(() => sideLongSchema)) },
           { name: "min_value", value: request.minValue, schema: s.optional(s.float64()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
@@ -558,7 +558,7 @@ export namespace HyperliquidPositions {
      */
     hour?: number;
     /** Only long or only short positions. */
-    side?: Side2;
+    side?: SideLong;
     /** Only positions worth at least this much in USD. */
     minValue?: number;
     /** Maximum rows per page (default 100, max 2000). @default 100 */
@@ -600,7 +600,7 @@ export namespace HyperliquidPositions {
       s.object<GetHyperliquidMarketPositionsRequest>({
         symbol: s.string(),
         hour: s.optional(s.int()),
-        side: s.optional(s.lazy(() => side2Schema)),
+        side: s.optional(s.lazy(() => sideLongSchema)),
         minValue: s.optional(s.float64().check(s.gte(0))),
         limit: s.defaulted(s.int().check(s.gte(1), s.lte(2000)), 100),
         cursor: s.optional(s.string()),

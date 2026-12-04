@@ -1,7 +1,7 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 
-export type Meta1 = {
+export type MetaApiResponseLiquidationArray = {
   /** Number of records returned */
   count?: number;
   /** Cursor for pagination (format: timestamp_tradeId) */
@@ -10,13 +10,14 @@ export type Meta1 = {
   additionalProperties?: Record<string, JsonValue>;
 };
 
-export const meta1Schema: Schema<Meta1> = s.object<Meta1>(
-  {
-    count: s.optional(s.int()),
-    nextCursor: s.optionalNullable(s.string()),
-    _keysMap: {
-      nextCursor: "next_cursor",
+export const metaApiResponseLiquidationArraySchema: Schema<MetaApiResponseLiquidationArray> =
+  s.object<MetaApiResponseLiquidationArray>(
+    {
+      count: s.optional(s.int()),
+      nextCursor: s.optionalNullable(s.string()),
+      _keysMap: {
+        nextCursor: "next_cursor",
+      },
     },
-  },
-  { additionalProperties: s.json() },
-);
+    { additionalProperties: s.json() },
+  );

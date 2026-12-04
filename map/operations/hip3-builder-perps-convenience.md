@@ -23,11 +23,11 @@ Accessor: `client.hip3BuilderPerpsConvenience` · Source: `src/resources/hip3-bu
 | `symbol` | `path` | `string` | yes | — |
 | `start` | `query` | `number` | no | — |
 | `end` | `query` | `number` | no | — |
-| `interval` | `query` | `Interval1` | no | `Interval1._1H` |
+| `interval` | `query` | `IntervalGetHip3Cvd` | no | `IntervalGetHip3Cvd._1H` |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Interval1` | `interval1Schema` | `src/models/interval1.ts` |
+| `IntervalGetHip3Cvd` | `intervalGetHip3CvdSchema` | `src/models/interval-get-hip3-cvd.ts` |
 | `ApiResponseCvdBucketArray` | `apiResponseCvdBucketArraySchema` | `src/models/api-response-cvd-bucket-array.ts` |
 | `Error` | `errorSchema` | `src/models/error.ts` |
 

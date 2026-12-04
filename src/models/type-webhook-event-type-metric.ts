@@ -5,7 +5,7 @@ import type { EnumSchema } from "../core/validation/schema.js";
  * Value type of the metric. It decides which operators a condition on this metric may use. An
  * `enum` metric lists its accepted values in `values`.
  */
-export const Type1 = {
+export const TypeWebhookEventTypeMetric = {
   Number: "number",
   Integer: "integer",
   String: "string",
@@ -13,6 +13,9 @@ export const Type1 = {
   Timestamp: "timestamp",
   Enum: "enum",
 } as const;
-export type Type1 = (typeof Type1)[keyof typeof Type1] | (string & {});
+export type TypeWebhookEventTypeMetric =
+  | (typeof TypeWebhookEventTypeMetric)[keyof typeof TypeWebhookEventTypeMetric]
+  | (string & {});
 
-export const type1Schema: EnumSchema<Type1> = s.enumOf<Type1>(Type1);
+export const typeWebhookEventTypeMetricSchema: EnumSchema<TypeWebhookEventTypeMetric> =
+  s.enumOf<TypeWebhookEventTypeMetric>(TypeWebhookEventTypeMetric);

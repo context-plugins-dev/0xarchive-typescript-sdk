@@ -1,6 +1,9 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import { format2Schema, type Format2 } from "./format2.js";
+import {
+  formatWebhookEndpointCreateRequestSchema,
+  type FormatWebhookEndpointCreateRequest,
+} from "./format-webhook-endpoint-create-request.js";
 
 /** A new delivery destination. */
 export type WebhookEndpointCreateRequest = {
@@ -16,7 +19,7 @@ export type WebhookEndpointCreateRequest = {
    * Slack incoming-webhook URL becomes `slack`, anything else `json`. Case-insensitive. Telegram
    * endpoints are created by connecting a chat, not here.
    */
-  format?: Format2;
+  format?: FormatWebhookEndpointCreateRequest;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -24,7 +27,7 @@ export type WebhookEndpointCreateRequest = {
 const webhookEndpointCreateRequestProperties: s.Shape<WebhookEndpointCreateRequest> = {
   url: s.string(),
   description: s.optional(s.string()),
-  format: s.optional(s.lazy(() => format2Schema)),
+  format: s.optional(s.lazy(() => formatWebhookEndpointCreateRequestSchema)),
 };
 
 export const webhookEndpointCreateRequestInternalSchema: Schema<WebhookEndpointCreateRequest> =

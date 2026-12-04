@@ -17,8 +17,8 @@ import { incidentSchema, type Incident } from "../models/incident.js";
 import { incidentsResponseSchema, type IncidentsResponse } from "../models/incidents-response.js";
 import { latencyResponseSchema, type LatencyResponse } from "../models/latency-response.js";
 import { slaResponseSchema, type SlaResponse } from "../models/sla-response.js";
+import { statusOpenSchema, type StatusOpen } from "../models/status-open.js";
 import { statusResponseSchema, type StatusResponse } from "../models/status-response.js";
-import { status3Schema, type Status3 } from "../models/status3.js";
 import {
   symbolCoverageResponseSchema,
   type SymbolCoverageResponse,
@@ -339,7 +339,7 @@ export class DataQuality {
         auth: this.#auth.apiKeyAuth,
         pathParams: [],
         query: [
-          { name: "status", value: request.status, schema: s.optional(s.lazy(() => status3Schema)) },
+          { name: "status", value: request.status, schema: s.optional(s.lazy(() => statusOpenSchema)) },
           { name: "exchange", value: request.exchange, schema: s.optional(s.string()) },
           { name: "since", value: request.since, schema: s.optional(s.int()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 20) },
@@ -459,7 +459,7 @@ export namespace DataQuality {
 
   export type ListIncidentsRequest = {
     /** Filter by incident status */
-    status?: Status3;
+    status?: StatusOpen;
     /** Filter by exchange */
     exchange?: string;
     /** Only show incidents starting after this timestamp (Unix ms) */
@@ -472,7 +472,7 @@ export namespace DataQuality {
 
   export const listIncidentsRequestSchema: Schema<ListIncidentsRequest> = s.lazySchema(() =>
     s.object<ListIncidentsRequest>({
-      status: s.optional(s.lazy(() => status3Schema)),
+      status: s.optional(s.lazy(() => statusOpenSchema)),
       exchange: s.optional(s.string()),
       since: s.optional(s.int()),
       limit: s.defaulted(s.int().check(s.lte(100)), 20),

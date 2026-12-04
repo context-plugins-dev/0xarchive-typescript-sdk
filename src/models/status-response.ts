@@ -2,12 +2,12 @@ import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { dataTypeStatusSchema, type DataTypeStatus } from "./data-type-status.js";
 import { exchangeStatusSchema, type ExchangeStatus } from "./exchange-status.js";
-import { status2Schema, type Status2 } from "./status2.js";
+import { statusStatusResponseSchema, type StatusStatusResponse } from "./status-status-response.js";
 
 /** Overall system status */
 export type StatusResponse = {
   /** Overall system status */
-  status?: Status2;
+  status?: StatusStatusResponse;
   /** When this status was computed */
   updatedAt?: Date;
   /** Per-exchange status */
@@ -22,7 +22,7 @@ export type StatusResponse = {
 
 export const statusResponseSchema: Schema<StatusResponse> = s.object<StatusResponse>(
   {
-    status: s.optional(s.lazy(() => status2Schema)),
+    status: s.optional(s.lazy(() => statusStatusResponseSchema)),
     updatedAt: s.optional(s.dateTime()),
     exchanges: s.optional(
       s.record(
