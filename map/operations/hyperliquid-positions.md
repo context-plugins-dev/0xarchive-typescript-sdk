@@ -2,7 +2,7 @@
 
 # HyperliquidPositions — operations
 
-Accessor: `client.hyperliquidPositions` · Source: `src/resources/hyperliquid-positions.ts` · 8 operations · Request and error types: namespace `HyperliquidPositions`
+Accessor: `client.hyperliquidPositions` · Source: `src/resources/hyperliquid-positions.ts` · 9 operations · Request and error types: namespace `HyperliquidPositions`
 
 **Type sources**: every type an operation names, with the file that declares it and the schema value exported beside it. Import every name from `0xarchive`; the `Source` path is where to **read** the shape, never what to import. `ApiError`, the runtime error family and the file vocabulary are excluded — see sdk-map.md.
 
@@ -49,7 +49,7 @@ Accessor: `client.hyperliquidPositions` · Source: `src/resources/hyperliquid-po
 | --- | --- | --- | --- | --- | --- |
 | `symbol` | `path` | — | `string` | yes | — |
 | `hour` | `query` | — | `number` | no | — |
-| `side` | `query` | — | `SideLong` | no | — |
+| `side` | `query` | — | `Side0XarchiveHip3BuilderPerpsPositionsApi` | no | — |
 | `minValue` | `query` | `min_value` | `number` | no | — |
 | `limit` | `query` | — | `number` | no | `100` |
 | `cursor` | `query` | — | `string` | no | — |
@@ -57,7 +57,7 @@ Accessor: `client.hyperliquidPositions` · Source: `src/resources/hyperliquid-po
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `SideLong` | `sideLongSchema` | `src/models/side-long.ts` |
+| `Side0XarchiveHip3BuilderPerpsPositionsApi` | `side0XarchiveHip3BuilderPerpsPositionsApiSchema` | `src/models/side0-xarchive-hip3-builder-perps-positions-api.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseMarketPositionArray` | `apiResponseMarketPositionArraySchema` | `src/models/api-response-market-position-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
@@ -139,6 +139,35 @@ Accessor: `client.hyperliquidPositions` · Source: `src/resources/hyperliquid-po
 | `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseAccountSummaryArray` | `apiResponseAccountSummaryArraySchema` | `src/models/api-response-account-summary-array.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
+
+### getHyperliquidWalletFunding
+
+- **Signature**: `getHyperliquidWalletFunding(request: HyperliquidPositions.GetHyperliquidWalletFundingRequest, options?: RequestOptions): ApiPromise<ApiResponseFundingPaymentArray, HyperliquidPositions.GetHyperliquidWalletFundingError>`
+- **Wire**: `GET /v1/hyperliquid/wallets/{address}/funding`
+- **Auth**: `apiKeyAuth`
+- **Request body**: none — no `Content-Type` header is sent
+- **Returns**: `ApiResponseFundingPaymentArray`
+- **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidPositions.GetHyperliquidWalletFundingError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [404] `ErrorResponse` · `"errorResponse5"` [429] `ErrorResponse` · `"errorResponse6"` [503] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+
+**Fields** — `HyperliquidPositions.GetHyperliquidWalletFundingRequest` (7):
+
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `address` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `symbol` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `500` |
+| `cursor` | `query` | — | `string` | no | — |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
+
+| Type | Schema value | Source |
+| --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
+| `ApiResponseFundingPaymentArray` | `apiResponseFundingPaymentArraySchema` | `src/models/api-response-funding-payment-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidWalletPositionChanges

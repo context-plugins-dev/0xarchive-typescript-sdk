@@ -8,21 +8,31 @@ import {
 } from "./breadth-namespace-counts.js";
 
 /**
- * Aggregate percentage of eligible HIP-3 instruments trading above their current UTC-session VWAP.
- * Per-symbol VWAPs are not served.
+ * Aggregate percentage of eligible Hyperliquid core perpetual or HIP-3 instruments trading above
+ * their current UTC-session VWAP. The same validated snapshot shape is used for both families;
+ * per-symbol VWAPs are not served.
  */
 export type BreadthSnapshot = {
   /** UTC session date. */
   sessionDate: string;
-  /** Timestamp when this snapshot was calculated. */
+  /**
+   * UTC calculation cutoff for this validated snapshot. It identifies the cutoff used for included
+   * candle data and is not a source-freshness guarantee.
+   */
   calculatedAt: Date;
-  /** 100 times above divided by eligible; null when eligible is zero. */
+  /**
+   * 100 times above divided by eligible; null when eligible is zero and never interpret null as 0%.
+   */
   valuePct: number | null;
   /** Eligible divided by candidates, constrained to the range 0..1. */
   coverageRatio: number;
-  /** Auditable counts behind an aggregate HIP-3 breadth snapshot. */
+  /** Auditable counts behind an aggregate Hyperliquid core perpetual or HIP-3 breadth snapshot. */
   counts: BreadthCounts;
-  /** Per-builder-namespace count breakdowns keyed by namespace. */
+  /**
+   * Per-namespace count breakdowns for the shared core and HIP-3 breadth shape. Core perpetual
+   * responses always return empty maps. HIP-3 responses use builder namespace keys where counts are
+   * nonzero, so an individual map may be empty.
+   */
   namespaces: BreadthNamespaceCounts;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;

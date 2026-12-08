@@ -14,7 +14,11 @@ export type WalletClassifyMetrics = {
   uniqueCoinsTraded?: number;
   usesTpsl?: boolean;
   usesBuilder?: boolean;
-  topBuilder?: string | null;
+  /**
+   * Builder address this wallet routed the most orders through. Omitted when the wallet used no
+   * builder.
+   */
+  topBuilder?: string;
   avgOrderSizeUsd?: number;
   maxOrderSizeUsd?: number;
   medianCancelSpeedMs?: number;
@@ -51,7 +55,7 @@ export const walletClassifyMetricsSchema: Schema<WalletClassifyMetrics> = s.obje
   uniqueCoinsTraded: s.optional(s.int()),
   usesTpsl: s.optional(s.boolean()),
   usesBuilder: s.optional(s.boolean()),
-  topBuilder: s.optionalNullable(s.string()),
+  topBuilder: s.optional(s.string()),
   avgOrderSizeUsd: s.optional(s.float64()),
   maxOrderSizeUsd: s.optional(s.float64()),
   medianCancelSpeedMs: s.optional(s.float64()),

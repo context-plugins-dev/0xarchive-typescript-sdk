@@ -18,7 +18,7 @@ import {
   apiResponseWebhookWatchedAddressSchema,
   type ApiResponseWebhookWatchedAddress,
 } from "../models/api-response-webhook-watched-address.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import {
   webhookWatchedAddressCreateRequestSchema,
   type WebhookWatchedAddressCreateRequest,
@@ -222,9 +222,9 @@ export namespace WebhooksWatchedAddresses {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<AddWebhookWatchedAddressError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -266,9 +266,9 @@ export namespace WebhooksWatchedAddresses {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<DeleteWebhookWatchedAddressError> = [
-      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -307,8 +307,8 @@ export namespace WebhooksWatchedAddresses {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<ListWebhookWatchedAddressesError> = [
-      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

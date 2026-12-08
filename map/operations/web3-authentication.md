@@ -15,19 +15,21 @@ Accessor: `client.web3Authentication` · Source: `src/resources/web3-authenticat
 - **SDK-sent**: `header Idempotency-Key` (minted per call)
 - **Returns**: `Web3ChallengeResponse`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Web3Authentication.Web3ChallengeError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Web3Authentication.Web3ChallengeRequestParams` (1):
+**Fields** — `Web3Authentication.Web3ChallengeRequestParams` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `body` | `body` | `Web3ChallengeRequest` | yes |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
+| `body` | `body` | — | `Web3ChallengeRequest` | yes |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `Web3ChallengeRequest` | `web3ChallengeRequestSchema` | `src/models/web3-challenge-request.ts` |
 | `Web3ChallengeResponse` | `web3ChallengeResponseSchema` | `src/models/web3-challenge-response.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### web3ListKeys
 
@@ -38,19 +40,21 @@ Accessor: `client.web3Authentication` · Source: `src/resources/web3-authenticat
 - **SDK-sent**: `header Idempotency-Key` (minted per call)
 - **Returns**: `Web3KeysResponse`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Web3Authentication.Web3ListKeysError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [401] `Error` · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [401] `ErrorResponse` · `"errorResponse2"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Web3Authentication.Web3ListKeysRequest` (1):
+**Fields** — `Web3Authentication.Web3ListKeysRequest` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `body` | `body` | `Web3KeysRequest` | yes |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
+| `body` | `body` | — | `Web3KeysRequest` | yes |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `Web3KeysRequest` | `web3KeysRequestSchema` | `src/models/web3-keys-request.ts` |
 | `Web3KeysResponse` | `web3KeysResponseSchema` | `src/models/web3-keys-response.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### web3RevokeKey
 
@@ -61,23 +65,25 @@ Accessor: `client.web3Authentication` · Source: `src/resources/web3-authenticat
 - **SDK-sent**: `header Idempotency-Key` (minted per call)
 - **Returns**: `Web3RevokeResponse`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Web3Authentication.Web3RevokeKeyError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [401] `Error` · `"error2"` [404] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [401] `ErrorResponse` · `"errorResponse2"` [404] `ErrorResponse` · `"errorResponse3"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Web3Authentication.Web3RevokeKeyRequest` (1):
+**Fields** — `Web3Authentication.Web3RevokeKeyRequest` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `body` | `body` | `Web3RevokeRequest` | yes |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
+| `body` | `body` | — | `Web3RevokeRequest` | yes |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `Web3RevokeRequest` | `web3RevokeRequestSchema` | `src/models/web3-revoke-request.ts` |
 | `Web3RevokeResponse` | `web3RevokeResponseSchema` | `src/models/web3-revoke-response.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### web3Signup
 
-- **Signature**: `web3Signup(options?: RequestOptions): ApiPromise<undefined, Web3Authentication.Web3SignupError>`
+- **Signature**: `web3Signup(request?: Web3Authentication.Web3SignupRequest, options?: RequestOptions): ApiPromise<undefined, Web3Authentication.Web3SignupError>`
 - **Deprecated**: the method carries `@deprecated`, so an IDE strikes the call site through; it still works
 - **Wire**: `POST /v1/web3/signup`
 - **Auth**: none — public; no credential is sent
@@ -85,11 +91,18 @@ Accessor: `client.web3Authentication` · Source: `src/resources/web3-authenticat
 - **SDK-sent**: `header Idempotency-Key` (minted per call)
 - **Returns**: `undefined` — the operation resolves to nothing
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Web3Authentication.Web3SignupError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"web3ErrorResponse"` [410] `Web3ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [410] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+
+**Fields** — `Web3Authentication.Web3SignupRequest` (1):
+
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Web3ErrorResponse` | `web3ErrorResponseSchema` | `src/models/web3-error-response.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### web3Subscribe
 
@@ -100,22 +113,23 @@ Accessor: `client.web3Authentication` · Source: `src/resources/web3-authenticat
 - **SDK-sent**: `header Idempotency-Key` (minted per call)
 - **Returns**: `Web3SubscribeResponse`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Web3Authentication.Web3SubscribeError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"v1Web3Subscribe402ErrorWeb3Subscribe"` [402] `V1Web3Subscribe402ErrorWeb3Subscribe` · `"web3ErrorResponse"` [403] `Web3ErrorResponse` · `"error"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"v1Web3Subscribe402ErrorWeb3Subscribe"` [402] `V1Web3Subscribe402ErrorWeb3Subscribe` · `"errorResponse"` [403] `ErrorResponse` · `"errorResponse2"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Web3Authentication.Web3SubscribeRequestParams` (2):
+**Fields** — `Web3Authentication.Web3SubscribeRequestParams` (3):
 
 | Field | Channel | Wire | Type | Req |
 | --- | --- | --- | --- | --- |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 | `paymentSignature` | `header` | `payment-signature` | `string` | no |
 | `body` | `body` | — | `Web3SubscribeRequest` | yes |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `Web3SubscribeRequest` | `web3SubscribeRequestSchema` | `src/models/web3-subscribe-request.ts` |
 | `Web3SubscribeResponse` | `web3SubscribeResponseSchema` | `src/models/web3-subscribe-response.ts` |
 | `V1Web3Subscribe402ErrorWeb3Subscribe` | `v1Web3Subscribe402ErrorWeb3SubscribeSchema` | `src/models/v1-web3-subscribe402-error-web3-subscribe.ts` |
-| `Web3ErrorResponse` | `web3ErrorResponseSchema` | `src/models/web3-error-response.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### web3Verify
 
@@ -126,18 +140,19 @@ Accessor: `client.web3Authentication` · Source: `src/resources/web3-authenticat
 - **SDK-sent**: `header Idempotency-Key` (minted per call)
 - **Returns**: `Web3AuthResponse`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Web3Authentication.Web3VerifyError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"web3ErrorResponse"` [403] `Web3ErrorResponse` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Web3Authentication.Web3VerifyRequestParams` (1):
+**Fields** — `Web3Authentication.Web3VerifyRequestParams` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `body` | `body` | `Web3VerifyRequest` | yes |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
+| `body` | `body` | — | `Web3VerifyRequest` | yes |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `Web3VerifyRequest` | `web3VerifyRequestSchema` | `src/models/web3-verify-request.ts` |
 | `Web3AuthResponse` | `web3AuthResponseSchema` | `src/models/web3-auth-response.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
-| `Web3ErrorResponse` | `web3ErrorResponseSchema` | `src/models/web3-error-response.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

@@ -14,22 +14,25 @@ Accessor: `client.hyperliquidFullDepthL2OrderBook` · Source: `src/resources/hyp
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseL2OrderBookDiffArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidFullDepthL2OrderBook.GetHyperliquidFullDepthL2DiffsError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [404] `Error` · `"error4"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [404] `ErrorResponse` · `"errorResponse5"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidFullDepthL2OrderBook.GetHyperliquidFullDepthL2DiffsRequest` (5):
+**Fields** — `HyperliquidFullDepthL2OrderBook.GetHyperliquidFullDepthL2DiffsRequest` (6):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `cursor` | `query` | `string` | no | — |
-| `limit` | `query` | `number` | no | `100` |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseL2OrderBookDiffArray` | `apiResponseL2OrderBookDiffArraySchema` | `src/models/api-response-l2-order-book-diff-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidFullDepthL2History
 
@@ -39,22 +42,26 @@ Accessor: `client.hyperliquidFullDepthL2OrderBook` · Source: `src/resources/hyp
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseFullDepthL2OrderBookArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidFullDepthL2OrderBook.GetHyperliquidFullDepthL2HistoryError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [404] `Error` · `"error4"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [404] `ErrorResponse` · `"errorResponse5"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidFullDepthL2OrderBook.GetHyperliquidFullDepthL2HistoryRequest` (5):
+**Fields** — `HyperliquidFullDepthL2OrderBook.GetHyperliquidFullDepthL2HistoryRequest` (7):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `cursor` | `query` | `number` | no | — |
-| `limit` | `query` | `number` | no | `100` |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `depth` | `query` | — | `number` | no | — |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseFullDepthL2OrderBookArray` | `apiResponseFullDepthL2OrderBookArraySchema` | `src/models/api-response-full-depth-l2-order-book-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidFullDepthL2Orderbook
 
@@ -64,18 +71,21 @@ Accessor: `client.hyperliquidFullDepthL2OrderBook` · Source: `src/resources/hyp
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseFullDepthL2OrderBook`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidFullDepthL2OrderBook.GetHyperliquidFullDepthL2OrderbookError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [404] `Error` · `"error4"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [404] `ErrorResponse` · `"errorResponse5"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidFullDepthL2OrderBook.GetHyperliquidFullDepthL2OrderbookRequest` (3):
+**Fields** — `HyperliquidFullDepthL2OrderBook.GetHyperliquidFullDepthL2OrderbookRequest` (4):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
-| `timestamp` | `query` | `number` | no |
-| `depth` | `query` | `number` | no |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `timestamp` | `query` | — | `TimeInput` | no |
+| `depth` | `query` | — | `number` | no |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseFullDepthL2OrderBook` | `apiResponseFullDepthL2OrderBookSchema` | `src/models/api-response-full-depth-l2-order-book.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

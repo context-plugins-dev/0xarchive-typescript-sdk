@@ -10,7 +10,10 @@ import {
   apiResponseTradeArraySchema,
   type ApiResponseTradeArray,
 } from "../models/api-response-trade-array.js";
-import { errorSchema, type Error } from "../models/error.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
+import { sideBuySchema, type SideBuy } from "../models/side-buy.js";
+import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
+import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
 
 /**
@@ -53,8 +56,17 @@ export class Hip4OutcomesTrades {
         urlTemplate: this.#servers.default("/v1/hyperliquid/hip4/trades/{symbol}/recent"),
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
-        query: [{ name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) }],
-        headers: [],
+        query: [
+          { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
+          { name: "side", value: request.side, schema: s.optional(s.lazy(() => sideBuySchema)) },
+        ],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -95,12 +107,19 @@ export class Hip4OutcomesTrades {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
-          { name: "start", value: request.start, schema: s.optional(s.int()) },
-          { name: "end", value: request.end, schema: s.optional(s.int()) },
+          { name: "start", value: request.start, schema: s.optional(s.lazy(() => timeInputSchema)) },
+          { name: "end", value: request.end, schema: s.optional(s.lazy(() => timeInputSchema)) },
+          { name: "side", value: request.side, schema: s.optional(s.lazy(() => sideBuySchema)) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -119,28 +138,62 @@ export namespace Hip4OutcomesTrades {
      * (`#0`, `#1`) is also accepted.
      */
     symbol: string;
-    /** Number of trades to return (default: 100, max: 1000) @default 100 */
+    /** Maximum number of trades (default: 100, max: 50000). @default 100 */
     limit?: number;
+    /**
+     * Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter
+     * runs before paging, so a full page still holds `limit` matching trades and the cursor pages
+     * the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and
+     * `valid_values`.
+     */
+    side?: SideBuy;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export const getHip4RecentTradesRequestSchema: Schema<GetHip4RecentTradesRequest> = s.lazySchema(() =>
     s.object<GetHip4RecentTradesRequest>({
       symbol: s.string(),
-      limit: s.defaulted(s.int().check(s.lte(1000)), 100),
+      limit: s.defaulted(s.int().check(s.gte(1), s.lte(50000)), 100),
+      side: s.optional(s.lazy(() => sideBuySchema)),
+      XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
     }),
   );
 
   export class GetHip4RecentTradesError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHip4RecentTradesError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -150,37 +203,82 @@ export namespace Hip4OutcomesTrades {
      * (`#0`, `#1`) is also accepted.
      */
     symbol: string;
-    /** Start timestamp in Unix milliseconds. Defaults to 24h ago. */
-    start?: number;
-    /** End timestamp in Unix milliseconds. Defaults to now. */
-    end?: number;
-    /** Cursor for pagination */
+    /**
+     * Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string
+     * such as `2026-01-01T00:00:00Z`.
+     */
+    start?: TimeInput;
+    /**
+     * End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+     * `2026-01-01T00:00:00Z`.
+     */
+    end?: TimeInput;
+    /**
+     * Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter
+     * runs before paging, so a full page still holds `limit` matching trades and the cursor pages
+     * the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and
+     * `valid_values`.
+     */
+    side?: SideBuy;
+    /**
+     * Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the
+     * same filters. Omit it for the first page.
+     */
     cursor?: string;
-    /** Maximum number of results (default: 100, max: 1000) @default 100 */
+    /** Maximum number of trades (default: 100, max: 50000). @default 100 */
     limit?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export const getHip4TradesRequestSchema: Schema<GetHip4TradesRequest> = s.lazySchema(() =>
     s.object<GetHip4TradesRequest>({
       symbol: s.string(),
-      start: s.optional(s.int()),
-      end: s.optional(s.int()),
+      start: s.optional(s.lazy(() => timeInputSchema)),
+      end: s.optional(s.lazy(() => timeInputSchema)),
+      side: s.optional(s.lazy(() => sideBuySchema)),
       cursor: s.optional(s.string()),
-      limit: s.defaulted(s.int().check(s.lte(1000)), 100),
+      limit: s.defaulted(s.int().check(s.gte(1), s.lte(50000)), 100),
+      XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
     }),
   );
 
   export class GetHip4TradesError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHip4TradesError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

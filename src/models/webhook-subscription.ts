@@ -1,8 +1,8 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import {
-  status0XArchiveWebhooksSubscriptionsApiSchema,
-  type Status0XArchiveWebhooksSubscriptionsApi,
+  status0XarchiveWebhooksSubscriptionsApiSchema,
+  type Status0XarchiveWebhooksSubscriptionsApi,
 } from "./status0-xarchive-webhooks-subscriptions-api.js";
 import {
   webhookSubscriptionConfigSchema,
@@ -33,7 +33,7 @@ export type WebhookSubscription = {
    * `active` is serving. `auto_paused` means delivery was paused for you and nothing is being sent;
    * it stays paused until you resume it.
    */
-  status: Status0XArchiveWebhooksSubscriptionsApi;
+  status: Status0XarchiveWebhooksSubscriptionsApi;
   /**
    * Why this rule is paused and what clears it, in plain words. Present only while the rule is
    * paused.
@@ -80,7 +80,7 @@ export const webhookSubscriptionSchema: Schema<WebhookSubscription> = s.object<W
     filters: webhookSubscriptionConfigSchema,
     enabled: s.boolean(),
     createdAt: s.dateTime(),
-    status: status0XArchiveWebhooksSubscriptionsApiSchema,
+    status: status0XarchiveWebhooksSubscriptionsApiSchema,
     pauseMessage: s.optional(s.string()),
     pausedAt: s.optionalNullable(s.dateTime()),
     pauseReason: s.optionalNullable(s.string()),

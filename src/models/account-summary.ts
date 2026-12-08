@@ -45,7 +45,11 @@ export type AccountSummary = {
   accountMode?: string;
   /** Hyperliquid and HIP-3 only: time the clearinghouse fields describe. */
   snapshotAsOf?: Date | null;
-  /** `complete`, `partial` (a total is null because a position has no mark), or `degraded`. */
+  /**
+   * `complete`, `partial` (a total is null, or, on Hyperliquid and HIP-3, `account_value` and the
+   * other balances are null, as they are for an account that was not in the clearinghouse snapshot
+   * at `snapshot_as_of`), or `degraded`. Leverage does not affect it.
+   */
   quality: string;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;

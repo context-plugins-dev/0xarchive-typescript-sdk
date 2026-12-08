@@ -36,7 +36,13 @@ export type MarketPositionsSummary = {
   shortTop10ValueShare: string | null;
   /** Share of total value held by the ten largest positions. */
   top10ValueShare: string | null;
-  /** `complete`, `partial`, or `degraded`, from this market's own rows. */
+  /**
+   * `complete`, `partial`, or `degraded`, from this market's own rows. `partial`: a position has no
+   * value, so the value totals and top-10 shares that include it are null, or, on Hyperliquid and
+   * HIP-3, a position has no entry price, so it is left out of the average entry price
+   * (`long_positions_with_entry` and `short_positions_with_entry` count the positions each average
+   * covers). Leverage does not affect it.
+   */
   quality: string;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;

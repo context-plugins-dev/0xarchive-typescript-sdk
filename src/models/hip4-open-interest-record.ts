@@ -1,8 +1,8 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import {
-  side0XArchiveHip4OutcomesInstrumentsApiSchema,
-  type Side0XArchiveHip4OutcomesInstrumentsApi,
+  side0XarchiveHip4OutcomesInstrumentsApiSchema,
+  type Side0XarchiveHip4OutcomesInstrumentsApi,
 } from "./side0-xarchive-hip4-outcomes-instruments-api.js";
 
 /**
@@ -19,7 +19,7 @@ export type Hip4OpenInterestRecord = {
   /** Numeric outcome identifier */
   outcomeId: number;
   /** Side index: 0 = Yes, 1 = No */
-  side: Side0XArchiveHip4OutcomesInstrumentsApi;
+  side: Side0XarchiveHip4OutcomesInstrumentsApi;
   /** Snapshot timestamp (UTC) */
   timestamp: Date;
   /** Open interest in contracts (notional currency: USDH) */
@@ -40,7 +40,7 @@ export const hip4OpenInterestRecordSchema: Schema<Hip4OpenInterestRecord> = s.ob
     coin: s.string(),
     symbol: s.string(),
     outcomeId: s.int(),
-    side: side0XArchiveHip4OutcomesInstrumentsApiSchema,
+    side: side0XarchiveHip4OutcomesInstrumentsApiSchema,
     timestamp: s.dateTime(),
     openInterest: s.string(),
     markPrice: s.optionalNullable(s.string()),

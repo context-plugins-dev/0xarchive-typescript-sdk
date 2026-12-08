@@ -14,18 +14,20 @@ Accessor: `client.hip3BuilderPerpsOracle` · Source: `src/resources/hip3-builder
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseHip3OracleDiscoveryBounds`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip3BuilderPerpsOracle.GetHip3OracleDiscoveryBoundsError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Hip3BuilderPerpsOracle.GetHip3OracleDiscoveryBoundsRequest` (1):
+**Fields** — `Hip3BuilderPerpsOracle.GetHip3OracleDiscoveryBoundsRequest` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseHip3OracleDiscoveryBounds` | `apiResponseHip3OracleDiscoveryBoundsSchema` | `src/models/api-response-hip3-oracle-discovery-bounds.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHip3OracleExternalPrice
 
@@ -35,16 +37,18 @@ Accessor: `client.hip3BuilderPerpsOracle` · Source: `src/resources/hip3-builder
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseHip3OracleExternalPrice`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip3BuilderPerpsOracle.GetHip3OracleExternalPriceError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Hip3BuilderPerpsOracle.GetHip3OracleExternalPriceRequest` (1):
+**Fields** — `Hip3BuilderPerpsOracle.GetHip3OracleExternalPriceRequest` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseHip3OracleExternalPrice` | `apiResponseHip3OracleExternalPriceSchema` | `src/models/api-response-hip3-oracle-external-price.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

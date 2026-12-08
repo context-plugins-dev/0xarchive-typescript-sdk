@@ -7,13 +7,13 @@ import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
 import {
-  apiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApiSchema,
-  type ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi,
-} from "../models/api-response-candle-array0-xarchive-lighter-on-robinhood-chain-candles-api.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
+  apiResponseCandleArraySchema,
+  type ApiResponseCandleArray,
+} from "../models/api-response-candle-array.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import {
-  Interval0XArchiveHip3BuilderPerpsCandlesApi,
-  interval0XArchiveHip3BuilderPerpsCandlesApiSchema,
+  Interval0XarchiveHip3BuilderPerpsCandlesApi,
+  interval0XarchiveHip3BuilderPerpsCandlesApiSchema,
 } from "../models/interval0-xarchive-hip3-builder-perps-candles-api.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
@@ -60,10 +60,7 @@ export class LighterOnRobinhoodChainCandles {
   getRhLighterCandles(
     request: LighterOnRobinhoodChainCandles.GetRhLighterCandlesRequest,
     options?: RequestOptions,
-  ): ApiPromise<
-    ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi,
-    LighterOnRobinhoodChainCandles.GetRhLighterCandlesError
-  > {
+  ): ApiPromise<ApiResponseCandleArray, LighterOnRobinhoodChainCandles.GetRhLighterCandlesError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -77,8 +74,8 @@ export class LighterOnRobinhoodChainCandles {
             name: "interval",
             value: request.interval,
             schema: s.defaulted(
-              interval0XArchiveHip3BuilderPerpsCandlesApiSchema,
-              Interval0XArchiveHip3BuilderPerpsCandlesApi._1H,
+              interval0XarchiveHip3BuilderPerpsCandlesApiSchema,
+              Interval0XarchiveHip3BuilderPerpsCandlesApi._1H,
             ),
           },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
@@ -94,10 +91,7 @@ export class LighterOnRobinhoodChainCandles {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApiSchema,
-        },
+        success: { kind: "json", schema: apiResponseCandleArraySchema },
         errorFactory: LighterOnRobinhoodChainCandles.GetRhLighterCandlesError,
       },
       options,
@@ -123,8 +117,8 @@ export namespace LighterOnRobinhoodChainCandles {
      * `2026-01-01T00:00:00Z`.
      */
     end?: TimeInput;
-    /** Candle interval (default: 1h) @default Interval0XArchiveHip3BuilderPerpsCandlesApi._1H */
-    interval?: Interval0XArchiveHip3BuilderPerpsCandlesApi;
+    /** Candle interval (default: 1h) @default Interval0XarchiveHip3BuilderPerpsCandlesApi._1H */
+    interval?: Interval0XarchiveHip3BuilderPerpsCandlesApi;
     /**
      * Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the
      * same filters. Omit it for the first page.
@@ -165,8 +159,8 @@ export namespace LighterOnRobinhoodChainCandles {
       start: s.optional(s.lazy(() => timeInputSchema)),
       end: s.optional(s.lazy(() => timeInputSchema)),
       interval: s.defaulted(
-        interval0XArchiveHip3BuilderPerpsCandlesApiSchema,
-        Interval0XArchiveHip3BuilderPerpsCandlesApi._1H,
+        interval0XarchiveHip3BuilderPerpsCandlesApiSchema,
+        Interval0XarchiveHip3BuilderPerpsCandlesApi._1H,
       ),
       cursor: s.optional(s.string()),
       limit: s.defaulted(s.int().check(s.gte(1), s.lte(10000)), 100),
@@ -183,10 +177,10 @@ export namespace LighterOnRobinhoodChainCandles {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterCandlesError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

@@ -2,20 +2,18 @@ import * as s from "../core/validation/index.js";
 import type { EnumSchema } from "../core/validation/schema.js";
 
 /**
- * How deliveries are rendered. `json`: the signed JSON envelope (`WebhookDeliveryEnvelope`).
- * `discord` and `slack`: a chat message in that service's webhook format, still signed. `telegram`:
- * a message posted to a connected Telegram chat; Telegram endpoints are created by connecting a
- * chat, not by URL, and their deliveries carry no signature.
+ * Delivery format. Omit it to detect from the URL: a Discord webhook URL becomes `discord`, a Slack
+ * incoming-webhook URL becomes `slack`, anything else `json`. Case-insensitive. Telegram endpoints
+ * are created by connecting a chat, not here.
  */
-export const Format0XArchiveWebhooksEndpointsApi = {
+export const Format0XarchiveWebhooksEndpointsApi = {
   Json: "json",
   Discord: "discord",
   Slack: "slack",
-  Telegram: "telegram",
 } as const;
-export type Format0XArchiveWebhooksEndpointsApi =
-  | (typeof Format0XArchiveWebhooksEndpointsApi)[keyof typeof Format0XArchiveWebhooksEndpointsApi]
+export type Format0XarchiveWebhooksEndpointsApi =
+  | (typeof Format0XarchiveWebhooksEndpointsApi)[keyof typeof Format0XarchiveWebhooksEndpointsApi]
   | (string & {});
 
-export const format0XArchiveWebhooksEndpointsApiSchema: EnumSchema<Format0XArchiveWebhooksEndpointsApi> =
-  s.enumOf<Format0XArchiveWebhooksEndpointsApi>(Format0XArchiveWebhooksEndpointsApi);
+export const format0XarchiveWebhooksEndpointsApiSchema: EnumSchema<Format0XarchiveWebhooksEndpointsApi> =
+  s.enumOf<Format0XarchiveWebhooksEndpointsApi>(Format0XarchiveWebhooksEndpointsApi);

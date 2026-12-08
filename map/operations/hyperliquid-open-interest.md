@@ -14,18 +14,20 @@ Accessor: `client.hyperliquidOpenInterest` · Source: `src/resources/hyperliquid
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseOpenInterest`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidOpenInterest.GetCurrentHyperliquidOpenInterestError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [404] `Error` · `"error4"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [404] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidOpenInterest.GetCurrentHyperliquidOpenInterestRequest` (1):
+**Fields** — `HyperliquidOpenInterest.GetCurrentHyperliquidOpenInterestRequest` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseOpenInterest` | `apiResponseOpenInterestSchema` | `src/models/api-response-open-interest.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidOpenInterest
 
@@ -35,22 +37,25 @@ Accessor: `client.hyperliquidOpenInterest` · Source: `src/resources/hyperliquid
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseOpenInterestArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidOpenInterest.GetHyperliquidOpenInterestError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidOpenInterest.GetHyperliquidOpenInterestRequest` (6):
+**Fields** — `HyperliquidOpenInterest.GetHyperliquidOpenInterestRequest` (7):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `cursor` | `query` | `number` | no | — |
-| `limit` | `query` | `number` | no | `100` |
-| `interval` | `query` | `Interval` | no | — |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `interval` | `query` | — | `Interval` | no | — |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
 | `Interval` | `intervalSchema` | `src/models/interval.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseOpenInterestArray` | `apiResponseOpenInterestArraySchema` | `src/models/api-response-open-interest-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

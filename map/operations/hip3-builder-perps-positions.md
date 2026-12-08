@@ -2,7 +2,7 @@
 
 # Hip3BuilderPerpsPositions — operations
 
-Accessor: `client.hip3BuilderPerpsPositions` · Source: `src/resources/hip3-builder-perps-positions.ts` · 8 operations · Request and error types: namespace `Hip3BuilderPerpsPositions`
+Accessor: `client.hip3BuilderPerpsPositions` · Source: `src/resources/hip3-builder-perps-positions.ts` · 9 operations · Request and error types: namespace `Hip3BuilderPerpsPositions`
 
 **Type sources**: every type an operation names, with the file that declares it and the schema value exported beside it. Import every name from `0xarchive`; the `Source` path is where to **read** the shape, never what to import. `ApiError`, the runtime error family and the file vocabulary are excluded — see sdk-map.md.
 
@@ -49,7 +49,7 @@ Accessor: `client.hip3BuilderPerpsPositions` · Source: `src/resources/hip3-buil
 | --- | --- | --- | --- | --- | --- |
 | `symbol` | `path` | — | `string` | yes | — |
 | `hour` | `query` | — | `number` | no | — |
-| `side` | `query` | — | `SideLong` | no | — |
+| `side` | `query` | — | `Side0XarchiveHip3BuilderPerpsPositionsApi` | no | — |
 | `minValue` | `query` | `min_value` | `number` | no | — |
 | `limit` | `query` | — | `number` | no | `100` |
 | `cursor` | `query` | — | `string` | no | — |
@@ -57,7 +57,7 @@ Accessor: `client.hip3BuilderPerpsPositions` · Source: `src/resources/hip3-buil
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `SideLong` | `sideLongSchema` | `src/models/side-long.ts` |
+| `Side0XarchiveHip3BuilderPerpsPositionsApi` | `side0XarchiveHip3BuilderPerpsPositionsApiSchema` | `src/models/side0-xarchive-hip3-builder-perps-positions-api.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseMarketPositionArray` | `apiResponseMarketPositionArraySchema` | `src/models/api-response-market-position-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
@@ -141,6 +141,36 @@ Accessor: `client.hip3BuilderPerpsPositions` · Source: `src/resources/hip3-buil
 | `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseAccountSummaryArray` | `apiResponseAccountSummaryArraySchema` | `src/models/api-response-account-summary-array.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
+
+### getHip3WalletFunding
+
+- **Signature**: `getHip3WalletFunding(request: Hip3BuilderPerpsPositions.GetHip3WalletFundingRequest, options?: RequestOptions): ApiPromise<ApiResponseFundingPaymentArray, Hip3BuilderPerpsPositions.GetHip3WalletFundingError>`
+- **Wire**: `GET /v1/hyperliquid/hip3/wallets/{address}/funding`
+- **Auth**: `apiKeyAuth`
+- **Request body**: none — no `Content-Type` header is sent
+- **Returns**: `ApiResponseFundingPaymentArray`
+- **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip3BuilderPerpsPositions.GetHip3WalletFundingError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [404] `ErrorResponse` · `"errorResponse5"` [429] `ErrorResponse` · `"errorResponse6"` [503] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+
+**Fields** — `Hip3BuilderPerpsPositions.GetHip3WalletFundingRequest` (8):
+
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `address` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `symbol` | `query` | — | `string` | no | — |
+| `dex` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `500` |
+| `cursor` | `query` | — | `string` | no | — |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
+
+| Type | Schema value | Source |
+| --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
+| `ApiResponseFundingPaymentArray` | `apiResponseFundingPaymentArraySchema` | `src/models/api-response-funding-payment-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHip3WalletPositionChanges

@@ -14,18 +14,20 @@ Accessor: `client.hip4OutcomesOpenInterest` · Source: `src/resources/hip4-outco
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseHip4OpenInterest`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip4OutcomesOpenInterest.GetCurrentHip4OpenInterestError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [404] `Error` · `"error4"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [404] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Hip4OutcomesOpenInterest.GetCurrentHip4OpenInterestRequest` (1):
+**Fields** — `Hip4OutcomesOpenInterest.GetCurrentHip4OpenInterestRequest` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseHip4OpenInterest` | `apiResponseHip4OpenInterestSchema` | `src/models/api-response-hip4-open-interest.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHip4OpenInterest
 
@@ -35,22 +37,25 @@ Accessor: `client.hip4OutcomesOpenInterest` · Source: `src/resources/hip4-outco
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseHip4OpenInterestArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip4OutcomesOpenInterest.GetHip4OpenInterestError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Hip4OutcomesOpenInterest.GetHip4OpenInterestRequest` (6):
+**Fields** — `Hip4OutcomesOpenInterest.GetHip4OpenInterestRequest` (7):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `cursor` | `query` | `number` | no | — |
-| `limit` | `query` | `number` | no | `100` |
-| `interval` | `query` | `Interval` | no | — |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `interval` | `query` | — | `Interval` | no | — |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
 | `Interval` | `intervalSchema` | `src/models/interval.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseHip4OpenInterestArray` | `apiResponseHip4OpenInterestArraySchema` | `src/models/api-response-hip4-open-interest-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

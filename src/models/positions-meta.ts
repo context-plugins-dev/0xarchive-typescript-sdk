@@ -27,7 +27,7 @@ export type PositionsMeta = {
   snapshotTs?: Date;
   /**
    * How the rows were produced: `snapshot` (live or hourly snapshot), `reconstructed` (as-of state
-   * between snapshots), or `changes` (change log).
+   * between snapshots), or `changes` (change log), or `funding` (wallet funding payments).
    */
   source?: Source;
   /**

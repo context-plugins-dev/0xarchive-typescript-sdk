@@ -10,7 +10,7 @@ import {
   apiResponseLighterTradeArraySchema,
   type ApiResponseLighterTradeArray,
 } from "../models/api-response-lighter-trade-array.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import { sideBuySchema, type SideBuy } from "../models/side-buy.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
@@ -199,9 +199,9 @@ export namespace LighterOnRobinhoodChainTrades {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterRecentTradesError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -284,10 +284,10 @@ export namespace LighterOnRobinhoodChainTrades {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterTradesError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

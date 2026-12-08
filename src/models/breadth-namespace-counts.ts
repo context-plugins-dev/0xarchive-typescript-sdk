@@ -1,15 +1,25 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 
-/** Per-builder-namespace count breakdowns keyed by namespace. */
+/**
+ * Per-namespace count breakdowns for the shared core and HIP-3 breadth shape. Core perpetual
+ * responses always return empty maps. HIP-3 responses use builder namespace keys where counts are
+ * nonzero, so an individual map may be empty.
+ */
 export type BreadthNamespaceCounts = {
-  /** Eligible instrument counts by builder namespace. */
+  /**
+   * Eligible instrument counts by builder namespace for HIP-3; always empty for core perpetuals.
+   */
   eligible: Record<string, number>;
-  /** Above-VWAP counts by builder namespace. */
+  /**
+   * Above-VWAP instrument counts by builder namespace for HIP-3; always empty for core perpetuals.
+   */
   above: Record<string, number>;
-  /** At-VWAP counts by builder namespace. */
+  /** At-VWAP instrument counts by builder namespace for HIP-3; always empty for core perpetuals. */
   at: Record<string, number>;
-  /** Below-VWAP counts by builder namespace. */
+  /**
+   * Below-VWAP instrument counts by builder namespace for HIP-3; always empty for core perpetuals.
+   */
   below: Record<string, number>;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;

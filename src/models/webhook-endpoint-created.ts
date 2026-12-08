@@ -1,12 +1,9 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { formatTelegramSchema, type FormatTelegram } from "./format-telegram.js";
 import {
-  format0XArchiveWebhooksEndpointsApiSchema,
-  type Format0XArchiveWebhooksEndpointsApi,
-} from "./format0-xarchive-webhooks-endpoints-api.js";
-import {
-  status0XArchiveWebhooksEndpointsApiSchema,
-  type Status0XArchiveWebhooksEndpointsApi,
+  status0XarchiveWebhooksEndpointsApiSchema,
+  type Status0XarchiveWebhooksEndpointsApi,
 } from "./status0-xarchive-webhooks-endpoints-api.js";
 
 /**
@@ -26,13 +23,13 @@ export type WebhookEndpointCreated = {
    * `telegram`: a message posted to a connected Telegram chat; Telegram endpoints are created by
    * connecting a chat, not by URL, and their deliveries carry no signature.
    */
-  format: Format0XArchiveWebhooksEndpointsApi;
+  format: FormatTelegram;
   /**
    * `active` is serving. `auto_disabled` means a long run of failed deliveries switched it off;
    * bring it back with the enable route, which also resets the failure count. `disabled` is
    * reserved.
    */
-  status: Status0XArchiveWebhooksEndpointsApi;
+  status: Status0XarchiveWebhooksEndpointsApi;
   /** Failed attempts since the last success. Resets to zero on a delivery that lands. */
   consecutiveFailures: number;
   /** When the endpoint was created. */
@@ -50,8 +47,8 @@ const webhookEndpointCreatedProperties: s.Shape<WebhookEndpointCreated> = {
   id: s.string(),
   url: s.string(),
   description: s.string(),
-  format: format0XArchiveWebhooksEndpointsApiSchema,
-  status: status0XArchiveWebhooksEndpointsApiSchema,
+  format: formatTelegramSchema,
+  status: status0XarchiveWebhooksEndpointsApiSchema,
   consecutiveFailures: s.int(),
   createdAt: s.dateTime(),
   secret: s.string(),

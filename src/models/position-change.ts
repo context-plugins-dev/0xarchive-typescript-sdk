@@ -1,10 +1,7 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { continuitySchema, type Continuity } from "./continuity.js";
-import {
-  side0XArchiveHip3BuilderPerpsPositionsApiSchema,
-  type Side0XArchiveHip3BuilderPerpsPositionsApi,
-} from "./side0-xarchive-hip3-builder-perps-positions-api.js";
+import { sidePositionChangeSchema, type SidePositionChange } from "./side-position-change.js";
 
 /**
  * One leg of the position change log: a trade, liquidation, auto-deleverage, or settlement that
@@ -28,7 +25,7 @@ export type PositionChange = {
   /**
    * Side of this account in the trade, exactly as on the trades routes: `B` (buy) or `A` (sell).
    */
-  side: Side0XArchiveHip3BuilderPerpsPositionsApi;
+  side: SidePositionChange;
   /** Execution price. */
   price: string | null;
   /** Traded size in base units. */
@@ -114,7 +111,7 @@ export const positionChangeSchema: Schema<PositionChange> = s.object<PositionCha
     symbol: s.string(),
     coin: s.string(),
     dex: s.optional(s.string()),
-    side: side0XArchiveHip3BuilderPerpsPositionsApiSchema,
+    side: sidePositionChangeSchema,
     price: s.nullable(s.string()),
     size: s.nullable(s.string()),
     startPosition: s.nullable(s.string()),

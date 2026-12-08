@@ -14,18 +14,20 @@ Accessor: `client.hyperliquidSpot` · Source: `src/resources/hyperliquid-spot.ts
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseSpotFreshness`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidSpot.GetHyperliquidSpotFreshnessError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [404] `Error` · `"error4"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [404] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidSpot.GetHyperliquidSpotFreshnessRequest` (1):
+**Fields** — `HyperliquidSpot.GetHyperliquidSpotFreshnessRequest` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseSpotFreshness` | `apiResponseSpotFreshnessSchema` | `src/models/api-response-spot-freshness.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidSpotL4Diffs
 
@@ -35,22 +37,25 @@ Accessor: `client.hyperliquidSpot` · Source: `src/resources/hyperliquid-spot.ts
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `V1HyperliquidSpotOrderbookL4DiffsResponse`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidSpot.GetHyperliquidSpotL4DiffsError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidSpot.GetHyperliquidSpotL4DiffsRequest` (5):
+**Fields** — `HyperliquidSpot.GetHyperliquidSpotL4DiffsRequest` (6):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `cursor` | `query` | `string` | no | — |
-| `limit` | `query` | `number` | no | `100` |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `1000` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `V1HyperliquidSpotOrderbookL4DiffsResponse` | `v1HyperliquidSpotOrderbookL4DiffsResponseSchema` | `src/models/v1-hyperliquid-spot-orderbook-l4-diffs-response.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidSpotL4History
 
@@ -60,22 +65,25 @@ Accessor: `client.hyperliquidSpot` · Source: `src/resources/hyperliquid-spot.ts
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseL4OrderBookArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidSpot.GetHyperliquidSpotL4HistoryError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidSpot.GetHyperliquidSpotL4HistoryRequest` (5):
+**Fields** — `HyperliquidSpot.GetHyperliquidSpotL4HistoryRequest` (6):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `cursor` | `query` | `number` | no | — |
-| `limit` | `query` | `number` | no | `10` |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `10` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseL4OrderBookArray` | `apiResponseL4OrderBookArraySchema` | `src/models/api-response-l4-order-book-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidSpotL4Orderbook
 
@@ -85,20 +93,23 @@ Accessor: `client.hyperliquidSpot` · Source: `src/resources/hyperliquid-spot.ts
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseL4OrderBook`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidSpot.GetHyperliquidSpotL4OrderbookError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidSpot.GetHyperliquidSpotL4OrderbookRequest` (3):
+**Fields** — `HyperliquidSpot.GetHyperliquidSpotL4OrderbookRequest` (4):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
-| `timestamp` | `query` | `number` | no |
-| `depth` | `query` | `number` | no |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `timestamp` | `query` | — | `TimeInput` | no |
+| `depth` | `query` | — | `number` | no |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseL4OrderBook` | `apiResponseL4OrderBookSchema` | `src/models/api-response-l4-order-book.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidSpotOrderHistory
 
@@ -108,22 +119,25 @@ Accessor: `client.hyperliquidSpot` · Source: `src/resources/hyperliquid-spot.ts
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `V1HyperliquidSpotOrdersHistoryResponse`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidSpot.GetHyperliquidSpotOrderHistoryError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidSpot.GetHyperliquidSpotOrderHistoryRequest` (5):
+**Fields** — `HyperliquidSpot.GetHyperliquidSpotOrderHistoryRequest` (6):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `cursor` | `query` | `string` | no | — |
-| `limit` | `query` | `number` | no | `100` |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `V1HyperliquidSpotOrdersHistoryResponse` | `v1HyperliquidSpotOrdersHistoryResponseSchema` | `src/models/v1-hyperliquid-spot-orders-history-response.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidSpotOrderbook
 
@@ -133,21 +147,23 @@ Accessor: `client.hyperliquidSpot` · Source: `src/resources/hyperliquid-spot.ts
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseOrderBook`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidSpot.GetHyperliquidSpotOrderbookError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [404] `Error` · `"error4"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [404] `ErrorResponse` · `"errorResponse5"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidSpot.GetHyperliquidSpotOrderbookRequest` (3):
+**Fields** — `HyperliquidSpot.GetHyperliquidSpotOrderbookRequest` (4):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
-| `timestamp` | `query` | `TimestampModel` | no |
-| `depth` | `query` | `number` | no |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `timestamp` | `query` | — | `TimeInput` | no |
+| `depth` | `query` | — | `number` | no |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `TimestampModel` | `timestampModelSchema` | `src/models/unions/timestamp-model.ts` |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseOrderBook` | `apiResponseOrderBookSchema` | `src/models/api-response-order-book.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidSpotPair
 
@@ -157,33 +173,42 @@ Accessor: `client.hyperliquidSpot` · Source: `src/resources/hyperliquid-spot.ts
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseSpotPair`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidSpot.GetHyperliquidSpotPairError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [404] `Error` · `"error4"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [404] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidSpot.GetHyperliquidSpotPairRequest` (1):
+**Fields** — `HyperliquidSpot.GetHyperliquidSpotPairRequest` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseSpotPair` | `apiResponseSpotPairSchema` | `src/models/api-response-spot-pair.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidSpotPairs
 
-- **Signature**: `getHyperliquidSpotPairs(options?: RequestOptions): ApiPromise<ApiResponseSpotPairArray, HyperliquidSpot.GetHyperliquidSpotPairsError>`
+- **Signature**: `getHyperliquidSpotPairs(request?: HyperliquidSpot.GetHyperliquidSpotPairsRequest, options?: RequestOptions): ApiPromise<ApiResponseSpotPairArray, HyperliquidSpot.GetHyperliquidSpotPairsError>`
 - **Wire**: `GET /v1/hyperliquid/spot/pairs`
 - **Auth**: `apiKeyAuth`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseSpotPairArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidSpot.GetHyperliquidSpotPairsError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+
+**Fields** — `HyperliquidSpot.GetHyperliquidSpotPairsRequest` (1):
+
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseSpotPairArray` | `apiResponseSpotPairArraySchema` | `src/models/api-response-spot-pair-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidSpotTrades
 
@@ -193,24 +218,27 @@ Accessor: `client.hyperliquidSpot` · Source: `src/resources/hyperliquid-spot.ts
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseTradeArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidSpot.GetHyperliquidSpotTradesError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidSpot.GetHyperliquidSpotTradesRequest` (5):
+**Fields** — `HyperliquidSpot.GetHyperliquidSpotTradesRequest` (7):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `Start` | no | — |
-| `end` | `query` | `End` | no | — |
-| `cursor` | `query` | `string` | no | — |
-| `limit` | `query` | `number` | no | `100` |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `side` | `query` | — | `SideBuy` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Start` | `startSchema` | `src/models/unions/start.ts` |
-| `End` | `endSchema` | `src/models/unions/end.ts` |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `SideBuy` | `sideBuySchema` | `src/models/side-buy.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseTradeArray` | `apiResponseTradeArraySchema` | `src/models/api-response-trade-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidSpotTwap
 
@@ -220,24 +248,25 @@ Accessor: `client.hyperliquidSpot` · Source: `src/resources/hyperliquid-spot.ts
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseSpotTwapArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidSpot.GetHyperliquidSpotTwapError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [404] `Error` · `"error4"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [404] `ErrorResponse` · `"errorResponse5"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidSpot.GetHyperliquidSpotTwapRequest` (5):
+**Fields** — `HyperliquidSpot.GetHyperliquidSpotTwapRequest` (6):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `Start` | no | — |
-| `end` | `query` | `End` | no | — |
-| `cursor` | `query` | `string` | no | — |
-| `limit` | `query` | `number` | no | `100` |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Start` | `startSchema` | `src/models/unions/start.ts` |
-| `End` | `endSchema` | `src/models/unions/end.ts` |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseSpotTwapArray` | `apiResponseSpotTwapArraySchema` | `src/models/api-response-spot-twap-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidSpotUserTwap
 
@@ -247,24 +276,25 @@ Accessor: `client.hyperliquidSpot` · Source: `src/resources/hyperliquid-spot.ts
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseSpotTwapArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidSpot.GetHyperliquidSpotUserTwapError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [404] `Error` · `"error4"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [404] `ErrorResponse` · `"errorResponse5"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidSpot.GetHyperliquidSpotUserTwapRequest` (5):
+**Fields** — `HyperliquidSpot.GetHyperliquidSpotUserTwapRequest` (6):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `user` | `path` | `string` | yes | — |
-| `start` | `query` | `Start` | no | — |
-| `end` | `query` | `End` | no | — |
-| `cursor` | `query` | `string` | no | — |
-| `limit` | `query` | `number` | no | `100` |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `user` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Start` | `startSchema` | `src/models/unions/start.ts` |
-| `End` | `endSchema` | `src/models/unions/end.ts` |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseSpotTwapArray` | `apiResponseSpotTwapArraySchema` | `src/models/api-response-spot-twap-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getSpotTradesRecent
 
@@ -274,17 +304,21 @@ Accessor: `client.hyperliquidSpot` · Source: `src/resources/hyperliquid-spot.ts
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseTradeArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidSpot.GetSpotTradesRecentError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidSpot.GetSpotTradesRecentRequest` (2):
+**Fields** — `HyperliquidSpot.GetSpotTradesRecentRequest` (4):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `limit` | `query` | `number` | no | `100` |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `side` | `query` | — | `SideBuy` | no | — |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `SideBuy` | `sideBuySchema` | `src/models/side-buy.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseTradeArray` | `apiResponseTradeArraySchema` | `src/models/api-response-trade-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

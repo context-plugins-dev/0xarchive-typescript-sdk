@@ -7,18 +7,15 @@ import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
 import {
-  apiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApiSchema,
-  type ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi,
-} from "../models/api-response-order-book-array0-xarchive-lighter-on-robinhood-chain-order-book-api.js";
+  apiResponseOrderBookArraySchema,
+  type ApiResponseOrderBookArray,
+} from "../models/api-response-order-book-array.js";
+import { apiResponseOrderBookSchema, type ApiResponseOrderBook } from "../models/api-response-order-book.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import {
-  apiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApiSchema,
-  type ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi,
-} from "../models/api-response-order-book0-xarchive-lighter-on-robinhood-chain-order-book-api.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
-import {
-  Granularity0XArchiveLighterL3OrderBookApi,
-  granularity0XArchiveLighterL3OrderBookApiSchema,
-} from "../models/granularity0-xarchive-lighter-l3-order-book-api.js";
+  Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi,
+  granularity0XarchiveLighterOnRobinhoodChainOrderBookApiSchema,
+} from "../models/granularity0-xarchive-lighter-on-robinhood-chain-order-book-api.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
@@ -43,7 +40,10 @@ export class LighterOnRobinhoodChainOrderBook {
    *
    * @remarks
    * Get the latest Lighter on Robinhood Chain L2 order book, or the book at a specific timestamp.
-   * Returns price, size, and order count at each level. Served from August 22, 2026 18:43 UTC.
+   * Returns price, size, and order count at each level. Served from August 22, 2026 18:43 UTC. The
+   * book's `timestamp` is the time of its last recorded change at or before the requested instant,
+   * or of the checkpoint when nothing changed after it (for the latest book, the newest of these),
+   * not the instant requested.
    *
    * @returns Order book snapshot
    *
@@ -57,10 +57,7 @@ export class LighterOnRobinhoodChainOrderBook {
   getRhLighterOrderbook(
     request: LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookRequest,
     options?: RequestOptions,
-  ): ApiPromise<
-    ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi,
-    LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookError
-  > {
+  ): ApiPromise<ApiResponseOrderBook, LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -81,10 +78,7 @@ export class LighterOnRobinhoodChainOrderBook {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApiSchema,
-        },
+        success: { kind: "json", schema: apiResponseOrderBookSchema },
         errorFactory: LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookError,
       },
       options,
@@ -97,7 +91,9 @@ export class LighterOnRobinhoodChainOrderBook {
    * @remarks
    * Get historical Lighter on Robinhood Chain L2 order book snapshots within a time range with
    * configurable resolution. History starts August 22, 2026 18:43 UTC at every granularity. Use the
-   * `granularity` parameter to control data resolution.
+   * `granularity` parameter to control data resolution. At `30s`, `10s` and `1s` granularity, a
+   * window that ends after the book's newest recorded change or checkpoint stops there instead of
+   * repeating the last book up to `end`.
    *
    * **Tick-Level Data:** When `granularity=tick`, the response format changes. Instead of returning
    * snapshots in the `data` array, it returns:
@@ -120,7 +116,7 @@ export class LighterOnRobinhoodChainOrderBook {
     request: LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookHistoryRequest,
     options?: RequestOptions,
   ): ApiPromise<
-    ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi,
+    ApiResponseOrderBookArray,
     LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookHistoryError
   > {
     return this.#rawClient.execute(
@@ -140,8 +136,8 @@ export class LighterOnRobinhoodChainOrderBook {
             name: "granularity",
             value: request.granularity,
             schema: s.defaulted(
-              granularity0XArchiveLighterL3OrderBookApiSchema,
-              Granularity0XArchiveLighterL3OrderBookApi.Checkpoint,
+              granularity0XarchiveLighterOnRobinhoodChainOrderBookApiSchema,
+              Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi.Checkpoint,
             ),
           },
         ],
@@ -155,10 +151,7 @@ export class LighterOnRobinhoodChainOrderBook {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApiSchema,
-        },
+        success: { kind: "json", schema: apiResponseOrderBookArraySchema },
         errorFactory: LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookHistoryError,
       },
       options,
@@ -218,11 +211,11 @@ export namespace LighterOnRobinhoodChainOrderBook {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterOrderbookError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -265,9 +258,9 @@ export namespace LighterOnRobinhoodChainOrderBook {
      * a `data` array. `60s` and `1m` are accepted for `checkpoint`, and `delta` and `deltas` for
      * `tick`. An unrecognised value is currently served as `checkpoint`.
      *
-     * @default Granularity0XArchiveLighterL3OrderBookApi.Checkpoint
+     * @default Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi.Checkpoint
      */
-    granularity?: Granularity0XArchiveLighterL3OrderBookApi;
+    granularity?: Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi;
     /**
      * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
      * selects the same shapes. Without the header every response keeps its existing shape. With it:
@@ -306,8 +299,8 @@ export namespace LighterOnRobinhoodChainOrderBook {
         limit: s.defaulted(s.int().check(s.lte(1000)), 100),
         depth: s.optional(s.int()),
         granularity: s.defaulted(
-          granularity0XArchiveLighterL3OrderBookApiSchema,
-          Granularity0XArchiveLighterL3OrderBookApi.Checkpoint,
+          granularity0XarchiveLighterOnRobinhoodChainOrderBookApiSchema,
+          Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi.Checkpoint,
         ),
         XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
       }),
@@ -322,10 +315,10 @@ export namespace LighterOnRobinhoodChainOrderBook {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterOrderbookHistoryError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

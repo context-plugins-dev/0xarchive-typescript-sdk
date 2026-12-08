@@ -30,9 +30,12 @@ import {
   apiResponseWalletPositionsSchema,
   type ApiResponseWalletPositions,
 } from "../models/api-response-wallet-positions.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import { formatSchema, type Format } from "../models/format.js";
-import { sideLongSchema, type SideLong } from "../models/side-long.js";
+import {
+  side0XarchiveHip3BuilderPerpsPositionsApiSchema,
+  type Side0XarchiveHip3BuilderPerpsPositionsApi,
+} from "../models/side0-xarchive-hip3-builder-perps-positions-api.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
@@ -411,7 +414,11 @@ export class LighterOnRobinhoodChainPositions {
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
           { name: "hour", value: request.hour, schema: s.optional(s.int()) },
-          { name: "side", value: request.side, schema: s.optional(s.lazy(() => sideLongSchema)) },
+          {
+            name: "side",
+            value: request.side,
+            schema: s.optional(s.lazy(() => side0XarchiveHip3BuilderPerpsPositionsApiSchema)),
+          },
           { name: "min_value", value: request.minValue, schema: s.optional(s.float64()) },
           { name: "include_system", value: request.includeSystem, schema: s.defaulted(s.boolean(), false) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
@@ -570,12 +577,12 @@ export namespace LighterOnRobinhoodChainPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterAccountPositionChangesError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -654,12 +661,12 @@ export namespace LighterOnRobinhoodChainPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterAccountPositionsError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -742,12 +749,12 @@ export namespace LighterOnRobinhoodChainPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterAccountPositionsHistoryError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -801,10 +808,10 @@ export namespace LighterOnRobinhoodChainPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterAccountSummaryError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -880,11 +887,11 @@ export namespace LighterOnRobinhoodChainPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterAccountSummaryHistoryError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -966,13 +973,13 @@ export namespace LighterOnRobinhoodChainPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterAllPositionsError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 409, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse7", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 409, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse7", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -988,7 +995,7 @@ export namespace LighterOnRobinhoodChainPositions {
      */
     hour?: number;
     /** Only long or only short positions. */
-    side?: SideLong;
+    side?: Side0XarchiveHip3BuilderPerpsPositionsApi;
     /** Only positions worth at least this much in USD. */
     minValue?: number;
     /**
@@ -1036,7 +1043,7 @@ export namespace LighterOnRobinhoodChainPositions {
       s.object<GetRhLighterMarketPositionsRequest>({
         symbol: s.string(),
         hour: s.optional(s.int()),
-        side: s.optional(s.lazy(() => sideLongSchema)),
+        side: s.optional(s.lazy(() => side0XarchiveHip3BuilderPerpsPositionsApiSchema)),
         minValue: s.optional(s.float64().check(s.gte(0))),
         includeSystem: s.defaulted(s.boolean(), false),
         limit: s.defaulted(s.int().check(s.gte(1), s.lte(2000)), 100),
@@ -1057,13 +1064,13 @@ export namespace LighterOnRobinhoodChainPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterMarketPositionsError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 409, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse7", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 409, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse7", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -1147,12 +1154,12 @@ export namespace LighterOnRobinhoodChainPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterMarketPositionsSummaryError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

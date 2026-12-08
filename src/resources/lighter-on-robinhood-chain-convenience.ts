@@ -7,22 +7,19 @@ import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
 import {
-  apiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApiSchema,
-  type ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi,
-} from "../models/api-response-coin-freshness0-xarchive-lighter-on-robinhood-chain-convenience-api.js";
+  apiResponseCoinFreshnessSchema,
+  type ApiResponseCoinFreshness,
+} from "../models/api-response-coin-freshness.js";
 import {
-  apiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApiSchema,
-  type ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi,
-} from "../models/api-response-coin-summary0-xarchive-lighter-on-robinhood-chain-convenience-api.js";
+  apiResponseCoinSummarySchema,
+  type ApiResponseCoinSummary,
+} from "../models/api-response-coin-summary.js";
 import {
-  apiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApiSchema,
-  type ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi,
-} from "../models/api-response-price-snapshot-array0-xarchive-lighter-on-robinhood-chain-convenience-api.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
-import {
-  interval0XArchiveHyperliquidBreadthApiSchema,
-  type Interval0XArchiveHyperliquidBreadthApi,
-} from "../models/interval0-xarchive-hyperliquid-breadth-api.js";
+  apiResponsePriceSnapshotArraySchema,
+  type ApiResponsePriceSnapshotArray,
+} from "../models/api-response-price-snapshot-array.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
+import { intervalSchema, type Interval } from "../models/interval.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
@@ -59,10 +56,7 @@ export class LighterOnRobinhoodChainConvenience {
   getRhLighterFreshness(
     request: LighterOnRobinhoodChainConvenience.GetRhLighterFreshnessRequest,
     options?: RequestOptions,
-  ): ApiPromise<
-    ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi,
-    LighterOnRobinhoodChainConvenience.GetRhLighterFreshnessError
-  > {
+  ): ApiPromise<ApiResponseCoinFreshness, LighterOnRobinhoodChainConvenience.GetRhLighterFreshnessError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -80,10 +74,7 @@ export class LighterOnRobinhoodChainConvenience {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApiSchema,
-        },
+        success: { kind: "json", schema: apiResponseCoinFreshnessSchema },
         errorFactory: LighterOnRobinhoodChainConvenience.GetRhLighterFreshnessError,
       },
       options,
@@ -110,7 +101,7 @@ export class LighterOnRobinhoodChainConvenience {
     request: LighterOnRobinhoodChainConvenience.GetRhLighterPriceHistoryRequest,
     options?: RequestOptions,
   ): ApiPromise<
-    ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi,
+    ApiResponsePriceSnapshotArray,
     LighterOnRobinhoodChainConvenience.GetRhLighterPriceHistoryError
   > {
     return this.#rawClient.execute(
@@ -122,11 +113,7 @@ export class LighterOnRobinhoodChainConvenience {
         query: [
           { name: "start", value: request.start, schema: s.optional(s.lazy(() => timeInputSchema)) },
           { name: "end", value: request.end, schema: s.optional(s.lazy(() => timeInputSchema)) },
-          {
-            name: "interval",
-            value: request.interval,
-            schema: s.optional(s.lazy(() => interval0XArchiveHyperliquidBreadthApiSchema)),
-          },
+          { name: "interval", value: request.interval, schema: s.optional(s.lazy(() => intervalSchema)) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
         ],
@@ -140,10 +127,7 @@ export class LighterOnRobinhoodChainConvenience {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApiSchema,
-        },
+        success: { kind: "json", schema: apiResponsePriceSnapshotArraySchema },
         errorFactory: LighterOnRobinhoodChainConvenience.GetRhLighterPriceHistoryError,
       },
       options,
@@ -169,10 +153,7 @@ export class LighterOnRobinhoodChainConvenience {
   getRhLighterSummary(
     request: LighterOnRobinhoodChainConvenience.GetRhLighterSummaryRequest,
     options?: RequestOptions,
-  ): ApiPromise<
-    ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi,
-    LighterOnRobinhoodChainConvenience.GetRhLighterSummaryError
-  > {
+  ): ApiPromise<ApiResponseCoinSummary, LighterOnRobinhoodChainConvenience.GetRhLighterSummaryError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -190,10 +171,7 @@ export class LighterOnRobinhoodChainConvenience {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApiSchema,
-        },
+        success: { kind: "json", schema: apiResponseCoinSummarySchema },
         errorFactory: LighterOnRobinhoodChainConvenience.GetRhLighterSummaryError,
       },
       options,
@@ -244,9 +222,9 @@ export namespace LighterOnRobinhoodChainConvenience {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterFreshnessError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -267,7 +245,7 @@ export namespace LighterOnRobinhoodChainConvenience {
      */
     end?: TimeInput;
     /** Aggregation interval */
-    interval?: Interval0XArchiveHyperliquidBreadthApi;
+    interval?: Interval;
     /** Maximum number of results (default: 100, max: 1000) @default 100 */
     limit?: number;
     /**
@@ -308,7 +286,7 @@ export namespace LighterOnRobinhoodChainConvenience {
         symbol: s.string(),
         start: s.optional(s.lazy(() => timeInputSchema)),
         end: s.optional(s.lazy(() => timeInputSchema)),
-        interval: s.optional(s.lazy(() => interval0XArchiveHyperliquidBreadthApiSchema)),
+        interval: s.optional(s.lazy(() => intervalSchema)),
         limit: s.defaulted(s.int().check(s.lte(1000)), 100),
         cursor: s.optional(s.string()),
         XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
@@ -324,10 +302,10 @@ export namespace LighterOnRobinhoodChainConvenience {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterPriceHistoryError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -373,9 +351,9 @@ export namespace LighterOnRobinhoodChainConvenience {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterSummaryError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

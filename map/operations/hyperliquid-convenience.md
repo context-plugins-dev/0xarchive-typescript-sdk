@@ -14,22 +14,27 @@ Accessor: `client.hyperliquidConvenience` · Source: `src/resources/hyperliquid-
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseCvdBucketArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidConvenience.GetHyperliquidCvdError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidConvenience.GetHyperliquidCvdRequest` (4):
+**Fields** — `HyperliquidConvenience.GetHyperliquidCvdRequest` (7):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `interval` | `query` | `IntervalGetHyperliquidCvd` | no | `IntervalGetHyperliquidCvd._1H` |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `interval` | `query` | — | `IntervalGetHyperliquidCvd` | no | `IntervalGetHyperliquidCvd._1H` |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `500` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
 | `IntervalGetHyperliquidCvd` | `intervalGetHyperliquidCvdSchema` | `src/models/interval-get-hyperliquid-cvd.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseCvdBucketArray` | `apiResponseCvdBucketArraySchema` | `src/models/api-response-cvd-bucket-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidFreshness
 
@@ -39,18 +44,20 @@ Accessor: `client.hyperliquidConvenience` · Source: `src/resources/hyperliquid-
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseCoinFreshness`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidConvenience.GetHyperliquidFreshnessError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidConvenience.GetHyperliquidFreshnessRequest` (1):
+**Fields** — `HyperliquidConvenience.GetHyperliquidFreshnessRequest` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseCoinFreshness` | `apiResponseCoinFreshnessSchema` | `src/models/api-response-coin-freshness.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidLiquidationVolume
 
@@ -60,24 +67,27 @@ Accessor: `client.hyperliquidConvenience` · Source: `src/resources/hyperliquid-
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseLiquidationVolumeArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidConvenience.GetHyperliquidLiquidationVolumeError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidConvenience.GetHyperliquidLiquidationVolumeRequest` (6):
+**Fields** — `HyperliquidConvenience.GetHyperliquidLiquidationVolumeRequest` (7):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `interval` | `query` | `Interval` | no | — |
-| `limit` | `query` | `number` | no | `100` |
-| `cursor` | `query` | `string` | no | — |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `interval` | `query` | — | `Interval` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `cursor` | `query` | — | `string` | no | — |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
 | `Interval` | `intervalSchema` | `src/models/interval.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseLiquidationVolumeArray` | `apiResponseLiquidationVolumeArraySchema` | `src/models/api-response-liquidation-volume-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidPriceHistory
 
@@ -87,24 +97,27 @@ Accessor: `client.hyperliquidConvenience` · Source: `src/resources/hyperliquid-
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponsePriceSnapshotArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidConvenience.GetHyperliquidPriceHistoryError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidConvenience.GetHyperliquidPriceHistoryRequest` (6):
+**Fields** — `HyperliquidConvenience.GetHyperliquidPriceHistoryRequest` (7):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `interval` | `query` | `Interval` | no | — |
-| `limit` | `query` | `number` | no | `100` |
-| `cursor` | `query` | `string` | no | — |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `interval` | `query` | — | `Interval` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `cursor` | `query` | — | `string` | no | — |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
 | `Interval` | `intervalSchema` | `src/models/interval.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponsePriceSnapshotArray` | `apiResponsePriceSnapshotArraySchema` | `src/models/api-response-price-snapshot-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidSummary
 
@@ -114,16 +127,18 @@ Accessor: `client.hyperliquidConvenience` · Source: `src/resources/hyperliquid-
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseCoinSummary`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidConvenience.GetHyperliquidSummaryError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidConvenience.GetHyperliquidSummaryRequest` (1):
+**Fields** — `HyperliquidConvenience.GetHyperliquidSummaryRequest` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseCoinSummary` | `apiResponseCoinSummarySchema` | `src/models/api-response-coin-summary.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

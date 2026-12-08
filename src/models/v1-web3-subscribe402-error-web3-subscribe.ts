@@ -1,17 +1,154 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { availableOnSchema, type AvailableOn } from "./available-on.js";
+import { errorCodeSchema, type ErrorCode } from "./error-code.js";
 import { paymentSchema, type Payment } from "./payment.js";
+import { suggestionSchema, type Suggestion } from "./suggestion.js";
 
 export type V1Web3Subscribe402ErrorWeb3Subscribe = {
+  /** Always `false` on an error. @default false */
+  success?: false;
+  /** HTTP status code. */
+  code: number;
+  /**
+   * Stable, machine-readable error code. Branch on this value, not on the `error` text.
+   *
+   * **Contract codes**
+   *
+   * | Code | HTTP | Meaning |
+   * |---|---|---|
+   * | `invalid_parameter` | 400 | A parameter failed to parse or validate. `param` names it and `valid_values` lists accepted values where the set is fixed. |
+   * | `invalid_symbol` | 400 | The symbol is not listed on this venue. |
+   * | `invalid_interval` | 400 | The `interval` (bucket width) is not one this route accepts. |
+   * | `invalid_cursor` | 400 | The `cursor` is malformed, stale, or was issued for other filters. Restart pagination without a cursor. Trades, liquidations, L2 and L4 diffs, order history and TP/SL routes currently return the first page for a malformed cursor instead. |
+   * | `invalid_time_range` | 400 | `start` is after `end`, a time value could not be parsed, or an order-book `timestamp` is outside the supported range. |
+   * | `range_before_coverage` | 400 | The whole requested range ends before the first instant this dataset is served from. |
+   * | `historical_range_exceeded` | 403 | The requested span is longer than the plan allows in one request or replay. |
+   * | `historical_depth_exceeded` | 403 | The request reaches further back than the plan's history window. |
+   * | `unsupported_for_venue` | 404 | The venue does not offer this datatype. The message, `datatype` and `available_on` name where it is served. |
+   * | `route_not_found` | 404 | No route matches the path or method. `GET /v1/capabilities` lists the routes each venue serves. |
+   * | `not_found` | 404 | The route exists but the requested resource (for example an incident, endpoint or outcome id) does not. |
+   * | `unauthorized` | 401 | The API key is missing or invalid. |
+   * | `forbidden` | 403 | The key is valid but not allowed to make this request, including a dataset its plan does not include: `datatype`, `required_plans` and `upgrade_url` name it. A refused request is not charged. |
+   * | `insufficient_credits` | 429 | The monthly credit allowance is spent (402 on pay-per-request routes). |
+   * | `rate_limited` | 429 | Too many requests or concurrent queries. Retry after the interval in the rate-limit headers. |
+   * | `conflict` | 409 | The request conflicts with the current state of the resource. |
+   * | `upstream_unavailable` | 503 | A dependency is unavailable or saturated. Retry shortly; the response carries `Retry-After`. |
+   * | `internal_error` | 500 | An unexpected server error. Quote `request_id` when contacting support. |
+   *
+   * **WebSocket only** (sent in `{"type":"error"}` messages, never by REST)
+   *
+   * | Code | Where | Meaning |
+   * |---|---|---|
+   * | `endpoint_unsupported` | WebSocket | This WebSocket endpoint does not serve the channel or operation. The message names the endpoint that does. |
+   * | `slow_consumer` | WebSocket | The connection fell behind a stream and messages were dropped. Re-subscribe, or restart the replay, to resynchronise. |
+   *
+   * **Route-specific codes**
+   *
+   * | Code | HTTP | Meaning |
+   * |---|---|---|
+   * | `positions_unavailable` | 503 | Account positions are temporarily unavailable for this venue. |
+   * | `reconstruction_unavailable` | 503 | The as-of positions state for this instant cannot be reconstructed right now. |
+   * | `snapshot_advanced` | 409 | A positions market cursor pinned a snapshot that has since been replaced or expired. Restart pagination. |
+   * | `pagination_unavailable` | 503 | The next positions page cannot be served right now. Retry the same cursor shortly. |
+   * | `api_key_limit_reached` | 403 | The account already holds the maximum number of API keys for its plan. |
+   * | `wallet_requires_plan` | 402 | A wallet-authenticated key needs an active plan for this request. |
+   * | `wallet_account_required` | 403 | Wallet sign-in needs an existing account linked to the wallet. |
+   * | `wallet_free_signup_retired` | 410 | Free wallet sign-up is no longer offered. |
+   * | `account_disabled` | 403 | The account is disabled. |
+   * | `oauth_not_permitted` | 403 | This route is not available to OAuth access tokens. |
+   * | `insufficient_scope` | 403 | The OAuth access token lacks the scope this route requires. |
+   *
+   * **Legacy names.** Requests without `0xArchive-Version: 2026-10-01` keep the four names that
+   * predate the contract; with the header they receive the contract names instead.
+   *
+   * | Code | HTTP | Meaning |
+   * |---|---|---|
+   * | `invalid_query_params` | 400 | Legacy name of `invalid_parameter` (query parameter), or of `invalid_cursor` when the parameter is `cursor`, sent without the version header. |
+   * | `invalid_path_params` | 400 | Legacy name of `invalid_parameter` (path parameter), sent without the version header. |
+   * | `history_window_exceeded` | 403 | Legacy name of `historical_depth_exceeded`, sent without the version header. |
+   * | `request_range_exceeded` | 403 | Legacy name of `historical_range_exceeded`, sent without the version header. |
+   *
+   * Treat any value not listed here as a generic error of the HTTP status.
+   */
+  errorCode: ErrorCode;
+  /** Human-readable message. Wording can change; do not parse it. */
+  error: string;
+  /** Unique request ID for support. */
+  requestId: string;
+  /** The parameter that failed validation, when one did. */
+  param?: string;
+  /** Accepted values of `param`, when the set is fixed. */
+  validValues?: string[];
+  /** `unsupported_for_venue` only: the venue the request asked. */
+  venue?: string;
+  /**
+   * `unsupported_for_venue` and plan refusals (`forbidden`): the datatype the request asked for, as
+   * `GET /v1/capabilities` names it.
+   */
+  datatype?: string;
+  /** `unsupported_for_venue` only: the venues and routes that serve the datatype. */
+  availableOn?: AvailableOn[];
+  /** `insufficient_credits` only: credits used this period. */
+  creditsUsed?: number;
+  /** `insufficient_credits` only: the period's credit allowance. */
+  creditsLimit?: number;
+  /** `rate_limited` concurrency refusals only: simultaneous queries the plan allows. */
+  maxConcurrent?: number;
+  /** Present when the symbol exists on another venue: where to request it instead. */
+  suggestion?: Suggestion;
+  /** Plan refusals (`forbidden`) only: the plans that include the datatype. */
+  requiredPlans?: string[];
+  /** Plan refusals (`forbidden`) only: where to change plan. */
+  upgradeUrl?: string;
   payment?: Payment;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
 
+const v1Web3Subscribe402ErrorWeb3SubscribeProperties: s.Shape<V1Web3Subscribe402ErrorWeb3Subscribe> = {
+  success: s.defaulted(s.literal(false), false),
+  code: s.int(),
+  errorCode: errorCodeSchema,
+  error: s.string(),
+  requestId: s.string(),
+  param: s.optional(s.string()),
+  validValues: s.optional(s.array(s.string())),
+  venue: s.optional(s.string()),
+  datatype: s.optional(s.string()),
+  availableOn: s.optional(s.array(s.lazy(() => availableOnSchema))),
+  creditsUsed: s.optional(s.int()),
+  creditsLimit: s.optional(s.int()),
+  maxConcurrent: s.optional(s.int()),
+  suggestion: s.optional(s.lazy(() => suggestionSchema)),
+  requiredPlans: s.optional(s.array(s.string())),
+  upgradeUrl: s.optional(s.string()),
+  payment: s.optional(s.lazy(() => paymentSchema)),
+  _keysMap: {
+    errorCode: "error_code",
+    requestId: "request_id",
+    validValues: "valid_values",
+    availableOn: "available_on",
+    creditsUsed: "credits_used",
+    creditsLimit: "credits_limit",
+    maxConcurrent: "max_concurrent",
+    requiredPlans: "required_plans",
+    upgradeUrl: "upgrade_url",
+  },
+};
+
+export const v1Web3Subscribe402ErrorWeb3SubscribeInternalSchema: Schema<V1Web3Subscribe402ErrorWeb3Subscribe> =
+  s.object<V1Web3Subscribe402ErrorWeb3Subscribe>(v1Web3Subscribe402ErrorWeb3SubscribeProperties, {
+    additionalProperties: s.json(),
+  });
+
 export const v1Web3Subscribe402ErrorWeb3SubscribeSchema: Schema<V1Web3Subscribe402ErrorWeb3Subscribe> =
-  s.object<V1Web3Subscribe402ErrorWeb3Subscribe>(
-    {
-      payment: s.optional(s.lazy(() => paymentSchema)),
-    },
-    { additionalProperties: s.json() },
+  s.lazySchema(() =>
+    s.object<V1Web3Subscribe402ErrorWeb3Subscribe>(
+      {
+        ...v1Web3Subscribe402ErrorWeb3SubscribeProperties,
+        upgradeUrl: s.optional(s.string().check(s.url())),
+      },
+      { additionalProperties: s.json() },
+    ),
   );

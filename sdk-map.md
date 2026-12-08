@@ -8,8 +8,8 @@
 | --- | --- |
 | SDK display name | 0xarchive |
 | Package | `0xarchive` |
-| Package version | `1.6.1` |
-| API spec version | `1.6.1` |
+| Package version | `1.16.0` |
+| API spec version | `1.16.0` |
 | Import specifier | `0xarchive` — the package root is the **only** entry. Deep imports (`0xarchive/models/...`) do not resolve; the `exports` map exposes `.` and `./package.json` and nothing else |
 | Module format | dual ESM + CommonJS, as folder dialects (`dist/esm`, `dist/commonjs`), each with its own `package.json` marker. No `.mjs`, `.cjs`, `.d.mts` or `.d.cts` files exist |
 | Node floor | `>=20.3` (`engines.node`) |
@@ -30,6 +30,8 @@ import { Xarchive0Client } from "0xarchive";
 
 const client = new Xarchive0Client({
   apiKeyAuth: "YOUR_API_KEY",
+  bearerAuth: "YOUR_BEARER_TOKEN",
+  browserSessionCookieAuth: "YOUR_API_KEY",
 });
 ```
 
@@ -45,8 +47,10 @@ All `ClientOptions` fields (source: `src/client-options.ts`; every field is `rea
 | `hooks` | `HookOptions` | none — the `HookOptions` types below |
 | `fetch` | `FetchLike \| undefined` | the global `fetch`, resolved by the transport |
 | `apiKeyAuth` | `SecretProvider \| undefined` | `XARCHIVE0_API_KEY_AUTH`, else unset |
+| `bearerAuth` | `SecretProvider \| undefined` | `XARCHIVE0_BEARER_AUTH`, else unset |
+| `browserSessionCookieAuth` | `SecretProvider \| undefined` | `XARCHIVE0_BROWSER_SESSION_COOKIE_AUTH`, else unset |
 
-The 1 auth field is optional, and constructing the client never fails over one. A credential field left unset is read from the environment variables its Default cell names, once, when the client is built. A call whose operation requires a credential that is still unset rejects with `AuthError` before anything is sent. What each one puts on the wire, which operations require it, and the rules for the environment are under Servers & auth.
+The 3 auth fields are all optional, and constructing the client never fails over one. A credential field left unset is read from the environment variables its Default cell names, once, when the client is built. A call whose operation requires a credential that is still unset rejects with `AuthError` before anything is sent. What each one puts on the wire, which operations require it, and the rules for the environment are under Servers & auth.
 
 When no `fetch` is reachable the **constructor** throws `ConfigurationError`, not the first call.
 
@@ -174,7 +178,9 @@ Core types (public members with their declared types; all are `readonly`):
 
 ```ts
 try {
-  const response = await client.dataQuality.getDataQualityCoverage();
+  const response = await client.dataQuality.getDataQualityCoverage({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
 } catch (err) {
   if (err instanceof Xarchive0Error) {
     switch (err.kind) {
@@ -210,7 +216,9 @@ try {
 
 ```ts
 try {
-  const result = await client.dataQuality.getDataQualityCoverage().asApiResult();
+  const result = await client.dataQuality
+    .getDataQualityCoverage({ XArchiveVersion0: XArchiveVersion0._20261001 })
+    .asApiResult();
   // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
   if (result.ok) {
     // TODO: Use 'result.value' — what this operation resolves to
@@ -228,11 +236,11 @@ try {
 
 `result.payload` is the same payload union a thrown `ApiError` carries on `err.payload`, and `result.message`, `result.method` and `result.uri` are that error's own members — so the **Error arms** bullet on an operation's page enumerates the payload either way, and the `catch` above it is for the rest of the family. `result.method` and `result.uri` are named on this map alone.
 
-Of **221 operations**, **220** declare typed error bodies and **1** rejects with the base `ApiError`, whose payload is always the `"undeclared"` arm.
+Of **239 operations**, **238** declare typed error bodies and **1** rejects with the base `ApiError`, whose payload is always the `"undeclared"` arm.
 
 ---
 
-## Operations — by resource (72 groups, 221 operations)
+## Operations — by resource (72 groups, 239 operations)
 
 Each page below carries one block per operation, with bullets in the fixed order **Server**, **Signature**, **Wire**, **Auth**, **Request body**, **SDK-sent**, **Returns**, **Error**, **Error arms**, then a **Fields** table mapping every request field to the channel it travels on, and a **Type sources** table naming the declaring file and schema value of every type the operation mentions. With `api-reference.md` documenting operations only, that table is the route from an operation to the file declaring what it takes.
 
@@ -240,7 +248,7 @@ Each page below carries one block per operation, with bullets in the fixed order
 
 | Applies to every operation | Stated where | A block departs from it only by |
 | --- | --- | --- |
-| **Call shape `op(request, options?)`** — one flat request object first, the per-call options second. When the request type has no required field the request is `request?:` and may be omitted — `client.dataQuality.getSlaMetrics()` sends what `client.dataQuality.getSlaMetrics({})` sends; 20 of the 221 operations are in that case. There is no positional overload. What the second argument carries is a `signal`, a `retry` override and a log level; a per-call base URL, header or auth override does not exist | here, Getting a client | never — it always holds |
+| **Call shape `op(request, options?)`** — one flat request object first, the per-call options second. When the request type has no required field the request is `request?:` and may be omitted — `client.dataQuality.getDataQualityCoverage()` sends what `client.dataQuality.getDataQualityCoverage({})` sends; 37 of the 239 operations are in that case. There is no positional overload. What the second argument carries is a `signal`, a `retry` override and a log level; a per-call base URL, header or auth override does not exist | here, Getting a client | never — it always holds |
 | **The request object is flat and channel-blind.** A field named `body` *is* the whole request body; every other field is fanned out to path, query, header or form by the SDK. Nothing in the object is nested by channel | here | never — the **Fields** table `Channel` column always resolves it |
 | **Throw-based, returning `ApiPromise<T, E>`.** `await` it for `T`; call `.asApiResult()` on the returned value for the non-throwing `ApiResult<T, E>`. No operation is result-only | here, Error-handling model | the operation is paged — it returns a `Pageable<TPage, TItem, E>`: a loop over it throws `E` at the first error status, and `.asApiResult()` on the returned value is the form whose `.pages()` yields one `ApiResult<TPage, E>` per page |
 | **`E` is the base `ApiError`** and the payload is always the `"undeclared"` arm | Error-handling model | the spec declared error bodies — the **Error** bullet names a subclass and an **Error arms** bullet gives each arm's tag, status and body |
@@ -252,13 +260,15 @@ Each page below carries one block per operation, with bullets in the fixed order
 | **Every operation states its auth requirement**, by an **Auth** bullet that is never omitted — one scheme, a composition over schemes, or `none` for a public operation; a client-credentials scheme names the scopes the operation asks for, and a requirement that also admits anonymous callers ends `or anonymous` | here, Servers & auth | never — the bullet is always present |
 | **Every value is schema-encoded before the request is built** — a wrong type or format rejects and nothing is sent. **An omitted field that has a default is still sent, with that default**, filled by the SDK rather than by the server | here | the field has a default — it appears in the **Fields** table `Default` column |
 | **Field names are TypeScript camelCase and the wire name is the same** | here | some field differs — the **Fields** table gains a `Wire` column, where an em dash means "same as the field name" |
-| **Arrays repeat their key and objects bracket-expand** | the serialization block below | never — this SDK declares no per-field serialization style, so every array takes this one |
+| **Arrays repeat their key and objects bracket-expand** | the serialization block below | a query field declares a style — the **Fields** table gains a `Style` column naming it |
 
 **Wire serialization, once, for every channel** (source: `src/core/param-value.ts`, `src/core/url.ts`, `src/core/headers.ts`, `src/core/params.ts`). This block ships with `src/core/` and is versioned with it:
 
 - **`path`** takes no style. An array is comma-joined with each element percent-encoded **separately**; an object becomes one percent-encoded JSON document inside the segment. A field whose encoded value is `undefined` throws `TypeError` naming the unfilled placeholder — a guard no operation reaches, since a path parameter is always required and its schema rejects `undefined` first, as an `EncodeError`; `null` collapses the segment.
 - **`header`** takes no style. An array is comma-joined un-encoded (OpenAPI `simple`). `undefined` says nothing, while `null` and an empty array are tombstones that remove the header. Later layers win by **lowercased** name, in the order body content type, then client defaults, then operation.
 - **`query`** and **`form`** repeat an array's key and bracket-expand an object at any depth (`filter[status]=open`, `ranges[amount][min]=10`). An array of *objects* bracket-expands per element with **no index**, so element boundaries collapse.
+- A **`query`** field whose **Style** is `csv`, `ssv` or `psv` is sent as **one** value instead: an array's elements, or an object's keys and values in turn (`color=R,100,G,200`), each percent-encoded on its own and joined on a comma, a space or a pipe. The comma travels **literally**, so a comma inside an item stays `%2C` (`tags=a%2Cb,c`); the space and the pipe go out as `%20` and `%7C` (`ids=1%202`, `codes=x%7Cy`). A nullish element keeps its position as an empty item (`a,,b`) and a nullish property is skipped; an empty array, or an object with no property left, sends no key. An element or property that is itself an object or array is written as its own JSON text.
+- A **`query`** field whose **Style** is `spread` is written with no `name` and has no key of its own: each of the object's properties is sent as a top-level key (`status=open`), in the form an unstyled field of that name would take. A nullish property is skipped, and an object with none left sends nothing.
 - Nullish **fields** are dropped from every channel except `path`, where `null` collapses the segment. A nullish array **element** is dropped, so an all-nullish array emits no key at all.
 - `form` bodies use RFC 1866 encoding (space becomes `+`); `query` uses `%20`. On the wire both key and value go through `encodeURIComponent`, plus a further escape of `!`, `'`, `(`, `)` and `*`.
 
@@ -268,8 +278,8 @@ Each page below carries one block per operation, with bullets in the fixed order
 
 | Resource (`client.X`) | Ops | Operations | Page |
 | --- | --- | --- | --- |
-| `dataQuality` | 8 | `getDataQualityCoverage` · `getDataQualityStatus` · `getExchangeCoverage` · `getIncident` · `getLatencyMetrics` · `getSlaMetrics` · `getSymbolCoverage` · `listIncidents` | [map/operations/data-quality.md](map/operations/data-quality.md) |
-| `hip3BuilderPerpsBreadth` | 2 | `getHip3BreadthAboveVwap` · `getHip3BreadthAboveVwapCurrent` | [map/operations/hip3-builder-perps-breadth.md](map/operations/hip3-builder-perps-breadth.md) |
+| `dataQuality` | 9 | `getDataQualityCoverage` · `getDataQualityStatus` · `getExchangeCoverage` · `getIncident` · `getLatencyMetrics` · `getPositionsFreshness` · `getSlaMetrics` · `getSymbolCoverage` · `listIncidents` | [map/operations/data-quality.md](map/operations/data-quality.md) |
+| `hip3BuilderPerpsBreadth` | 4 | `getHip3BreadthAboveMa` · `getHip3BreadthAboveMaCurrent` · `getHip3BreadthAboveVwap` · `getHip3BreadthAboveVwapCurrent` | [map/operations/hip3-builder-perps-breadth.md](map/operations/hip3-builder-perps-breadth.md) |
 | `hip3BuilderPerpsCandles` | 1 | `getHip3Candles` | [map/operations/hip3-builder-perps-candles.md](map/operations/hip3-builder-perps-candles.md) |
 | `hip3BuilderPerpsConvenience` | 4 | `getHip3Cvd` · `getHip3Freshness` · `getHip3PriceHistory` · `getHip3Summary` | [map/operations/hip3-builder-perps-convenience.md](map/operations/hip3-builder-perps-convenience.md) |
 | `hip3BuilderPerpsFullDepthL2OrderBook` | 3 | `getHip3FullDepthL2Diffs` · `getHip3FullDepthL2History` · `getHip3FullDepthL2Orderbook` | [map/operations/hip3-builder-perps-full-depth-l2-order-book.md](map/operations/hip3-builder-perps-full-depth-l2-order-book.md) |
@@ -280,10 +290,10 @@ Each page below carries one block per operation, with bullets in the fixed order
 | `hip3BuilderPerpsOpenInterest` | 2 | `getCurrentHip3OpenInterest` · `getHip3OpenInterest` | [map/operations/hip3-builder-perps-open-interest.md](map/operations/hip3-builder-perps-open-interest.md) |
 | `hip3BuilderPerpsOracle` | 2 | `getHip3OracleDiscoveryBounds` · `getHip3OracleExternalPrice` | [map/operations/hip3-builder-perps-oracle.md](map/operations/hip3-builder-perps-oracle.md) |
 | `hip3BuilderPerpsOrderBook` | 2 | `getHip3Orderbook` · `getHip3OrderbookHistory` | [map/operations/hip3-builder-perps-order-book.md](map/operations/hip3-builder-perps-order-book.md) |
-| `hip3BuilderPerpsOrders` | 3 | `getHip3OrderFlow` · `getHip3OrderHistory` · `getHip3Tpsl` | [map/operations/hip3-builder-perps-orders.md](map/operations/hip3-builder-perps-orders.md) |
-| `hip3BuilderPerpsPositions` | 8 | `getHip3AllPositions` · `getHip3MarketPositions` · `getHip3MarketPositionsSummary` · `getHip3WalletAccount` · `getHip3WalletAccountHistory` · `getHip3WalletPositionChanges` · `getHip3WalletPositions` · `getHip3WalletPositionsHistory` | [map/operations/hip3-builder-perps-positions.md](map/operations/hip3-builder-perps-positions.md) |
+| `hip3BuilderPerpsOrders` | 5 | `getHip3OrderFlow` · `getHip3OrderHistory` · `getHip3Tpsl` · `getHip3Twap` · `getHip3UserTwap` | [map/operations/hip3-builder-perps-orders.md](map/operations/hip3-builder-perps-orders.md) |
+| `hip3BuilderPerpsPositions` | 9 | `getHip3AllPositions` · `getHip3MarketPositions` · `getHip3MarketPositionsSummary` · `getHip3WalletAccount` · `getHip3WalletAccountHistory` · `getHip3WalletFunding` · `getHip3WalletPositionChanges` · `getHip3WalletPositions` · `getHip3WalletPositionsHistory` | [map/operations/hip3-builder-perps-positions.md](map/operations/hip3-builder-perps-positions.md) |
 | `hip3BuilderPerpsTrades` | 2 | `getHip3RecentTrades` · `getHip3Trades` | [map/operations/hip3-builder-perps-trades.md](map/operations/hip3-builder-perps-trades.md) |
-| `hip3BuilderPerpsWallets` | 1 | `classifyHip3Wallets` | [map/operations/hip3-builder-perps-wallets.md](map/operations/hip3-builder-perps-wallets.md) |
+| `hip3BuilderPerpsWallets` | 2 | `classifyHip3Wallets` · `getHip3WalletProfile` | [map/operations/hip3-builder-perps-wallets.md](map/operations/hip3-builder-perps-wallets.md) |
 | `hip3Liquidations` | 2 | `getHip3LiquidationLevels` · `getHip3LiquidationLevelsHistory` | [map/operations/hip3-liquidations.md](map/operations/hip3-liquidations.md) |
 | `hip3Orders` | 2 | `getHip3TriggerLevels` · `getHip3TriggerLevelsHistory` | [map/operations/hip3-orders.md](map/operations/hip3-orders.md) |
 | `hip4OutcomesCandles` | 1 | `getHip4Candles` | [map/operations/hip4-outcomes-candles.md](map/operations/hip4-outcomes-candles.md) |
@@ -291,11 +301,11 @@ Each page below carries one block per operation, with bullets in the fixed order
 | `hip4OutcomesInstruments` | 2 | `getHip4Instrument` · `listHip4Instruments` | [map/operations/hip4-outcomes-instruments.md](map/operations/hip4-outcomes-instruments.md) |
 | `hip4OutcomesOpenInterest` | 2 | `getCurrentHip4OpenInterest` · `getHip4OpenInterest` | [map/operations/hip4-outcomes-open-interest.md](map/operations/hip4-outcomes-open-interest.md) |
 | `hip4OutcomesOrderBook` | 5 | `getHip4L4Diffs` · `getHip4L4History` · `getHip4L4Orderbook` · `getHip4Orderbook` · `getHip4OrderbookHistory` | [map/operations/hip4-outcomes-order-book.md](map/operations/hip4-outcomes-order-book.md) |
-| `hip4OutcomesOrders` | 3 | `getHip4OrderFlow` · `getHip4OrderHistory` · `getHip4Tpsl` | [map/operations/hip4-outcomes-orders.md](map/operations/hip4-outcomes-orders.md) |
+| `hip4OutcomesOrders` | 5 | `getHip4OrderFlow` · `getHip4OrderHistory` · `getHip4Tpsl` · `getHip4Twap` · `getHip4UserTwap` | [map/operations/hip4-outcomes-orders.md](map/operations/hip4-outcomes-orders.md) |
 | `hip4OutcomesOutcomes` | 3 | `getHip4Outcome` · `getHip4OutcomeBySlug` · `listHip4Outcomes` | [map/operations/hip4-outcomes-outcomes.md](map/operations/hip4-outcomes-outcomes.md) |
 | `hip4OutcomesQuestions` | 2 | `getHip4Question` · `listHip4Questions` | [map/operations/hip4-outcomes-questions.md](map/operations/hip4-outcomes-questions.md) |
 | `hip4OutcomesTrades` | 2 | `getHip4RecentTrades` · `getHip4Trades` | [map/operations/hip4-outcomes-trades.md](map/operations/hip4-outcomes-trades.md) |
-| `hyperliquidBreadth` | 2 | `getBreadthAboveVwap` · `getBreadthAboveVwapCurrent` | [map/operations/hyperliquid-breadth.md](map/operations/hyperliquid-breadth.md) |
+| `hyperliquidBreadth` | 4 | `getBreadthAboveMa` · `getBreadthAboveMaCurrent` · `getBreadthAboveVwap` · `getBreadthAboveVwapCurrent` | [map/operations/hyperliquid-breadth.md](map/operations/hyperliquid-breadth.md) |
 | `hyperliquidCandles` | 1 | `getHyperliquidCandles` | [map/operations/hyperliquid-candles.md](map/operations/hyperliquid-candles.md) |
 | `hyperliquidConvenience` | 5 | `getHyperliquidCvd` · `getHyperliquidFreshness` · `getHyperliquidLiquidationVolume` · `getHyperliquidPriceHistory` · `getHyperliquidSummary` | [map/operations/hyperliquid-convenience.md](map/operations/hyperliquid-convenience.md) |
 | `hyperliquidFullDepthL2OrderBook` | 3 | `getHyperliquidFullDepthL2Diffs` · `getHyperliquidFullDepthL2History` · `getHyperliquidFullDepthL2Orderbook` | [map/operations/hyperliquid-full-depth-l2-order-book.md](map/operations/hyperliquid-full-depth-l2-order-book.md) |
@@ -305,13 +315,13 @@ Each page below carries one block per operation, with bullets in the fixed order
 | `hyperliquidLiquidations` | 4 | `getHyperliquidLiquidationLevels` · `getHyperliquidLiquidationLevelsHistory` · `getHyperliquidLiquidations` · `getHyperliquidLiquidationsByUser` | [map/operations/hyperliquid-liquidations.md](map/operations/hyperliquid-liquidations.md) |
 | `hyperliquidOpenInterest` | 2 | `getCurrentHyperliquidOpenInterest` · `getHyperliquidOpenInterest` | [map/operations/hyperliquid-open-interest.md](map/operations/hyperliquid-open-interest.md) |
 | `hyperliquidOrderBook` | 2 | `getHyperliquidOrderbook` · `getHyperliquidOrderbookHistory` | [map/operations/hyperliquid-order-book.md](map/operations/hyperliquid-order-book.md) |
-| `hyperliquidOrders` | 5 | `getHyperliquidOrderFlow` · `getHyperliquidOrderHistory` · `getHyperliquidTpsl` · `getHyperliquidTriggerLevels` · `getHyperliquidTriggerLevelsHistory` | [map/operations/hyperliquid-orders.md](map/operations/hyperliquid-orders.md) |
-| `hyperliquidPositions` | 8 | `getHyperliquidAllPositions` · `getHyperliquidMarketPositions` · `getHyperliquidMarketPositionsSummary` · `getHyperliquidWalletAccount` · `getHyperliquidWalletAccountHistory` · `getHyperliquidWalletPositionChanges` · `getHyperliquidWalletPositions` · `getHyperliquidWalletPositionsHistory` | [map/operations/hyperliquid-positions.md](map/operations/hyperliquid-positions.md) |
+| `hyperliquidOrders` | 7 | `getHyperliquidOrderFlow` · `getHyperliquidOrderHistory` · `getHyperliquidTpsl` · `getHyperliquidTriggerLevels` · `getHyperliquidTriggerLevelsHistory` · `getHyperliquidTwap` · `getHyperliquidUserTwap` | [map/operations/hyperliquid-orders.md](map/operations/hyperliquid-orders.md) |
+| `hyperliquidPositions` | 9 | `getHyperliquidAllPositions` · `getHyperliquidMarketPositions` · `getHyperliquidMarketPositionsSummary` · `getHyperliquidWalletAccount` · `getHyperliquidWalletAccountHistory` · `getHyperliquidWalletFunding` · `getHyperliquidWalletPositionChanges` · `getHyperliquidWalletPositions` · `getHyperliquidWalletPositionsHistory` | [map/operations/hyperliquid-positions.md](map/operations/hyperliquid-positions.md) |
 | `hyperliquidSpot` | 12 | `getHyperliquidSpotFreshness` · `getHyperliquidSpotL4Diffs` · `getHyperliquidSpotL4History` · `getHyperliquidSpotL4Orderbook` · `getHyperliquidSpotOrderHistory` · `getHyperliquidSpotOrderbook` · `getHyperliquidSpotPair` · `getHyperliquidSpotPairs` · `getHyperliquidSpotTrades` · `getHyperliquidSpotTwap` · `getHyperliquidSpotUserTwap` · `getSpotTradesRecent` | [map/operations/hyperliquid-spot.md](map/operations/hyperliquid-spot.md) |
 | `hyperliquidSpotCandles` | 1 | `getSpotCandles` | [map/operations/hyperliquid-spot-candles.md](map/operations/hyperliquid-spot-candles.md) |
 | `hyperliquidSpotOrderBook` | 1 | `getHyperliquidSpotOrderbookHistory` | [map/operations/hyperliquid-spot-order-book.md](map/operations/hyperliquid-spot-order-book.md) |
 | `hyperliquidTrades` | 1 | `getHyperliquidTrades` | [map/operations/hyperliquid-trades.md](map/operations/hyperliquid-trades.md) |
-| `hyperliquidWallets` | 1 | `classifyHyperliquidWallets` | [map/operations/hyperliquid-wallets.md](map/operations/hyperliquid-wallets.md) |
+| `hyperliquidWallets` | 2 | `classifyHyperliquidWallets` · `getHyperliquidWalletProfile` | [map/operations/hyperliquid-wallets.md](map/operations/hyperliquid-wallets.md) |
 | `legacy` | 10 | `getCurrentFunding` · `getCurrentOpenInterest` · `getFundingHistory` · `getInstrument` · `getOpenInterest` · `getOrderbook` · `getOrderbookHistory` · `getTrades` · `getTradesCursor` · `listInstruments` | [map/operations/legacy.md](map/operations/legacy.md) |
 | `lighterCandles` | 1 | `getLighterCandles` | [map/operations/lighter-candles.md](map/operations/lighter-candles.md) |
 | `lighterConvenience` | 3 | `getLighterFreshness` · `getLighterPriceHistory` · `getLighterSummary` | [map/operations/lighter-convenience.md](map/operations/lighter-convenience.md) |
@@ -332,7 +342,7 @@ Each page below carries one block per operation, with bullets in the fixed order
 | `lighterOrderBook` | 2 | `getLighterOrderbook` · `getLighterOrderbookHistory` | [map/operations/lighter-order-book.md](map/operations/lighter-order-book.md) |
 | `lighterPositions` | 9 | `getLighterAccountPositionChanges` · `getLighterAccountPositions` · `getLighterAccountPositionsHistory` · `getLighterAccountSummary` · `getLighterAccountSummaryHistory` · `getLighterAccountsByL1` · `getLighterAllPositions` · `getLighterMarketPositions` · `getLighterMarketPositionsSummary` | [map/operations/lighter-positions.md](map/operations/lighter-positions.md) |
 | `lighterTrades` | 2 | `getLighterRecentTrades` · `getLighterTrades` | [map/operations/lighter-trades.md](map/operations/lighter-trades.md) |
-| `system` | 4 | `getPublicCoverageStatus` · `getPublicStats` · `healthCheck` · `listSymbols` | [map/operations/system.md](map/operations/system.md) |
+| `system` | 7 | `getPublicCoverageStatus` · `getPublicIncident` · `getPublicStats` · `healthCheck` · `listCapabilities` · `listPublicIncidents` · `listSymbols` | [map/operations/system.md](map/operations/system.md) |
 | `web3Authentication` | 6 | `web3Challenge` · `web3ListKeys` · `web3RevokeKey` · `web3Signup` · `web3Subscribe` · `web3Verify` | [map/operations/web3-authentication.md](map/operations/web3-authentication.md) |
 | `webhooksCatalogAndLimits` | 2 | `getWebhookLimits` · `listWebhookEventTypes` | [map/operations/webhooks-catalog-and-limits.md](map/operations/webhooks-catalog-and-limits.md) |
 | `webhooksDeliveries` | 2 | `listWebhookDeliveries` · `redeliverWebhookDelivery` | [map/operations/webhooks-deliveries.md](map/operations/webhooks-deliveries.md) |
@@ -349,14 +359,14 @@ Each page below carries one block per operation, with bullets in the fixed order
 
 | Group | Count | Directory |
 | --- | --- | --- |
-| Objects (plain `type`, no class) | 262 | `src/models/` |
-| Enums (open; const companion plus schema) | 59 | `src/models/` |
-| Unions | 7 | `src/models/unions/` |
-| Typed error classes (`ApiError` subclass, one per typed operation) | 220 | `src/resources/`, in the declaring module's namespace |
+| Objects (plain `type`, no class) | 272 | `src/models/` |
+| Enums (open; const companion plus schema) | 66 | `src/models/` |
+| Unions | 15 | `src/models/unions/` |
+| Typed error classes (`ApiError` subclass, one per typed operation) | 238 | `src/resources/`, in the declaring module's namespace |
 
 Conventions: every model is a plain `type`, not a class — build one with an object literal; there is no constructor and no builder. `f: T` is required, `f?: T` is optional (omit the key), and `f: T | null` is a **required, nullable** field where `null` is a value distinct from an omitted key. Optional properties are declared `f?: T`, not `f?: T | undefined`, so under `exactOptionalPropertyTypes` you must **omit or spread** an absent field rather than assign `undefined` to it. A schema value is directly usable both ways: `Schema<T, W = Encoded<T>>` is `{ decode(v: unknown): T; encode(v: T): W; validate(v: T): ValidationResult }` — `validate` runs `encode`'s rules without the conversion and without the throw, and answers `{ success: true }` or `{ success: false, message }` — and `Encoded<T>` is the wire projection — a `Date` becomes `string | number`, a `Uint8Array` becomes a base64 `string`, recursing through arrays and objects. `EnumSchema<T>` adds `readonly values: readonly T[]`, so an enum's known set is testable at run time. Enums are **not** TypeScript `enum`s and are open: a `const` companion plus a union that includes `(string & {})` or `(number & {})`, so **any** value of the base type is assignable and the schema validates the base type only, never membership — read the member names and the values they send off the companion, and use `.values` to test membership yourself. A discriminated union is narrowed with an exhaustive `switch` on its tag, with no fallback arm and no type guard to import; one without a discriminant is narrowed on the shape of its arms, which its declaration spells out. A property default is filled by the SDK on **encode as well as decode**, so omitting one still sends it — read it off the `defaulted(…)` entry in the schema, or off the property's `@default`. A numeric property is a `number` whatever its format, and its schema follows the type. `type: integer` with no format, `int32` or `int64` rejects a fraction and any value outside the safe-integer range; `type: number` with no format, `float`, `double` or `bigdecimal` rejects a non-finite value. A property's wire name is its `_keysMap` entry in the schema and may differ from the TypeScript name — read it there rather than deriving it. A model whose spec schema is open — `additionalProperties` absent, `true`, or a schema — carries one more optional field, `additionalProperties?: Record<string, T>`, where `T` is the value schema's own type: `JsonValue` for `true` or absent, otherwise the declared type. On the way in, every wire key the model does not declare lands in it, under its wire name and validated against `T` as a declared field would be; the field is **present only when the wire carried an extra**, so test for it with `?.`. On the way out, write extras into it and the SDK spreads them onto the wire as plain siblings of the declared fields; a value that is not a `T`, or a key the model already declares, is an `EncodeError` before any request is sent. A model whose schema says `additionalProperties: false` has no such field, and an unknown key on it still passes through both directions untouched. When the spec itself declares a property named `additionalProperties`, that property keeps its name and the record is `additionalProperties2` instead — so whether a model has the field, what it is called and what its `T` is, is read off the model's declaration, never off the spec. A named spec schema whose resolved form is a bare container, or which is used only as a form-encoded body, gets no model file and no exported name: the first is written inline at each use site, the second is flattened onto the operation's request type, one field per property, so read that field list from the request type.
 
-**A schema whose spec declares value constraints carries them on its public schema, and the operations run a structural twin.** The public schema enforces the spec's `minLength`/`maxLength`, `pattern`, `format` (`email`, `hostname`, `ipv4`, `ipv6`, `uri`, `uri-reference`, `json-pointer`), `minimum`/`maximum`, `exclusiveMinimum`/`exclusiveMaximum`, `multipleOf`, `minItems`/`maxItems`/`uniqueItems` and `minProperties`/`maxProperties`, and the keywords on an array's `items` and a map's `additionalProperties`, reported under the item's index or the value's key, in both directions: its `validate(value)` returns `{ success: true }` or `{ success: false, message }`, the message naming every field that breaks one and why, and is how you check a value before sending it. A check never fires on an omitted optional field, and a missing required field is the same structural failure it is on every other model. The SDK's own operations do not apply these constraints — they encode and decode through a structural twin the module keeps for itself and the package root does not export — so a value the service would accept is never refused on the way out, and a service that is ahead of the spec is never refused on the way in. A model that nests a constrained one carries the same split, so its `validate` checks the nested value too and reports its fields under their full path, while the operation sends it through the unexported twin and accepts whatever you built. A model splits this way: `apiResponseBreadthSnapshotSchema` enforces the keywords and the unexported `apiResponseBreadthSnapshotInternalSchema` is what the operations run. Every other model's schema is structural only.
+**A schema whose spec declares value constraints carries them on its public schema, and the operations run a structural twin.** The public schema enforces the spec's `minLength`/`maxLength`, `pattern`, `format` (`email`, `hostname`, `ipv4`, `ipv6`, `uri`, `uri-reference`, `json-pointer`), `minimum`/`maximum`, `exclusiveMinimum`/`exclusiveMaximum`, `multipleOf`, `minItems`/`maxItems`/`uniqueItems` and `minProperties`/`maxProperties`, and the keywords on an array's `items` and a map's `additionalProperties`, reported under the item's index or the value's key, in both directions: its `validate(value)` returns `{ success: true }` or `{ success: false, message }`, the message naming every field that breaks one and why, and is how you check a value before sending it. A check never fires on an omitted optional field, and a missing required field is the same structural failure it is on every other model. The SDK's own operations do not apply these constraints — they encode and decode through a structural twin the module keeps for itself and the package root does not export — so a value the service would accept is never refused on the way out, and a service that is ahead of the spec is never refused on the way in. A model that nests a constrained one carries the same split, so its `validate` checks the nested value too and reports its fields under their full path, while the operation sends it through the unexported twin and accepts whatever you built. A model splits this way: `apiResponseBreadthSnapshotSchema` enforces the keywords and the unexported `apiResponseBreadthSnapshotInternalSchema` is what the operations run. An `anyOf` splits the same way: `v1SymbolsResponseSchema` is the union over the arms' constrained schemas and the unexported `v1SymbolsResponseInternalSchema` over their structural ones, so an operation sends any arm by shape, and only `validate` refuses a value that breaks an arm's constraints. Every other model's schema is structural only.
 
 **An operation whose request fields carry constraints of their own exports a request schema beside its request type** — `DataQuality.getSlaMetricsRequestSchema` — which the operation never runs: pass the request object to its `validate` before the call, the way a model's schema checks a model. A field that only nests a constrained model earns no request schema; validate that model with its own.
 
@@ -370,11 +380,13 @@ import { type XArchiveVersion0, xArchiveVersion0Schema } from "0xarchive";
 
 ## Servers & auth
 
-**Authentication is per operation.** Every operation declares the requirement it enforces and the SDK sends exactly that: **211 of the 221 operations** declare a requirement and **10** are public. Each block on a page above carries an **Auth** bullet naming its requirement, `none` included. There is no client-global switch and no per-call override.
+**Authentication is per operation.** Every operation declares the requirement it enforces and the SDK sends exactly that: **226 of the 239 operations** declare a requirement and **13** are public. Each block on a page above carries an **Auth** bullet naming its requirement, `none` included. There is no client-global switch and no per-call override.
 
 | Scheme (as an **Auth** bullet names it) | Configured with | What the SDK sends |
 | --- | --- | --- |
 | `apiKeyAuth` | `apiKeyAuth` | header `X-API-Key: <key>` |
+| `bearerAuth` | `bearerAuth` | `Authorization: Bearer <token>` |
+| `browserSessionCookieAuth` | `browserSessionCookieAuth` | `Cookie: ox_access_token=<key>`, merged into any operation-supplied `Cookie` |
 
 A scheme **contributes** headers, query parameters and cookies rather than mutating the request, so a credential is encoded by exactly the code that encodes an operation's own parameters. The auth layer goes on **last**, which means a scheme's `Authorization` wins over one the operation declared.
 

@@ -11,6 +11,10 @@ import {
   type ApiResponseAccountSummaryArray,
 } from "../models/api-response-account-summary-array.js";
 import {
+  apiResponseFundingPaymentArraySchema,
+  type ApiResponseFundingPaymentArray,
+} from "../models/api-response-funding-payment-array.js";
+import {
   apiResponseMarketPositionArraySchema,
   type ApiResponseMarketPositionArray,
 } from "../models/api-response-market-position-array.js";
@@ -30,17 +34,22 @@ import {
   apiResponseWalletPositionsSchema,
   type ApiResponseWalletPositions,
 } from "../models/api-response-wallet-positions.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import { formatSchema, type Format } from "../models/format.js";
-import { sideLongSchema, type SideLong } from "../models/side-long.js";
+import {
+  side0XarchiveHip3BuilderPerpsPositionsApiSchema,
+  type Side0XarchiveHip3BuilderPerpsPositionsApi,
+} from "../models/side0-xarchive-hip3-builder-perps-positions-api.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
 
 /**
  * Hyperliquid core perpetual positions by wallet address: current and as-of positions, account
- * summaries, hourly history, the position change log, and market-wide listings. Change log from May
- * 25, 2025 15:00 UTC; hourly history from June 7, 2026 18:00 UTC; live snapshots every 5 minutes.
+ * summaries, hourly history, the position change log, the funding each position paid or received,
+ * and market-wide listings. Change log from May 25, 2025 15:00 UTC; hourly history from June 7,
+ * 2026 18:00 UTC; funding payments from September 27, 2025 10:00 UTC; live snapshots every 5
+ * minutes.
  */
 export class HyperliquidPositions {
   readonly #rawClient: RawClient;
@@ -133,7 +142,11 @@ export class HyperliquidPositions {
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
           { name: "hour", value: request.hour, schema: s.optional(s.int()) },
-          { name: "side", value: request.side, schema: s.optional(s.lazy(() => sideLongSchema)) },
+          {
+            name: "side",
+            value: request.side,
+            schema: s.optional(s.lazy(() => side0XarchiveHip3BuilderPerpsPositionsApiSchema)),
+          },
           { name: "min_value", value: request.minValue, schema: s.optional(s.float64()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
@@ -300,6 +313,60 @@ export class HyperliquidPositions {
       {
         success: { kind: "json", schema: apiResponseAccountSummaryArraySchema },
         errorFactory: HyperliquidPositions.GetHyperliquidWalletAccountHistoryError,
+      },
+      options,
+    );
+  }
+
+  /**
+   * Get Hyperliquid wallet funding payments
+   *
+   * @remarks
+   * Funding one wallet paid or received in `[start, end)`: one row per position per hourly
+   * settlement, ordered by timestamp, then symbol. `funding_amount` is the wallet's cash flow in
+   * the market's collateral: positive when received, negative when paid. One request covers at most
+   * 31 days; page through longer histories one window at a time. Funding payments start September
+   * 27, 2025 10:00 UTC; an empty window before that carries `meta.coverage_from` and `meta.notice`.
+   * Billed at 1 credit per 1,000 rows returned, minimum 1 credit per request.
+   *
+   * @returns Get Hyperliquid wallet funding payments
+   *
+   * @throws {@link HyperliquidPositions.GetHyperliquidWalletFundingError} when the API answers with
+   * an error status — narrow on `err.payload.kind`
+   *
+   * @throws {@link Xarchive0Error} when no usable response was produced: a connection failure, a
+   * timeout, a body that would not decode, a value that would not encode, or a credential that
+   * could not be obtained
+   */
+  getHyperliquidWalletFunding(
+    request: HyperliquidPositions.GetHyperliquidWalletFundingRequest,
+    options?: RequestOptions,
+  ): ApiPromise<ApiResponseFundingPaymentArray, HyperliquidPositions.GetHyperliquidWalletFundingError> {
+    return this.#rawClient.execute(
+      {
+        method: "GET",
+        urlTemplate: this.#servers.default("/v1/hyperliquid/wallets/{address}/funding"),
+        auth: this.#auth.apiKeyAuth,
+        pathParams: [{ name: "address", value: request.address, schema: s.string() }],
+        query: [
+          { name: "start", value: request.start, schema: s.optional(s.lazy(() => timeInputSchema)) },
+          { name: "end", value: request.end, schema: s.optional(s.lazy(() => timeInputSchema)) },
+          { name: "symbol", value: request.symbol, schema: s.optional(s.string()) },
+          { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 500) },
+          { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
+        ],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
+        body: { kind: "empty" },
+      },
+      {
+        success: { kind: "json", schema: apiResponseFundingPaymentArraySchema },
+        errorFactory: HyperliquidPositions.GetHyperliquidWalletFundingError,
       },
       options,
     );
@@ -539,13 +606,13 @@ export namespace HyperliquidPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidAllPositionsError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 409, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse7", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 409, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse7", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -558,7 +625,7 @@ export namespace HyperliquidPositions {
      */
     hour?: number;
     /** Only long or only short positions. */
-    side?: SideLong;
+    side?: Side0XarchiveHip3BuilderPerpsPositionsApi;
     /** Only positions worth at least this much in USD. */
     minValue?: number;
     /** Maximum rows per page (default 100, max 2000). @default 100 */
@@ -600,7 +667,7 @@ export namespace HyperliquidPositions {
       s.object<GetHyperliquidMarketPositionsRequest>({
         symbol: s.string(),
         hour: s.optional(s.int()),
-        side: s.optional(s.lazy(() => sideLongSchema)),
+        side: s.optional(s.lazy(() => side0XarchiveHip3BuilderPerpsPositionsApiSchema)),
         minValue: s.optional(s.float64().check(s.gte(0))),
         limit: s.defaulted(s.int().check(s.gte(1), s.lte(2000)), 100),
         cursor: s.optional(s.string()),
@@ -620,13 +687,13 @@ export namespace HyperliquidPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidMarketPositionsError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 409, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse7", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 409, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse7", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -700,12 +767,12 @@ export namespace HyperliquidPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidMarketPositionsSummaryError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -756,10 +823,10 @@ export namespace HyperliquidPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidWalletAccountError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -832,11 +899,93 @@ export namespace HyperliquidPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidWalletAccountHistoryError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+    ];
+  }
+
+  export type GetHyperliquidWalletFundingRequest = {
+    /** Wallet address: 0x followed by 40 hex characters (case-insensitive). */
+    address: string;
+    /**
+     * Inclusive start. Defaults to 24 hours before `end`. Accepts Unix milliseconds or an RFC 3339
+     * UTC string such as `2026-01-01T00:00:00Z`.
+     */
+    start?: TimeInput;
+    /**
+     * Exclusive end. Defaults to now. At most 31 days after `start`. Accepts Unix milliseconds or
+     * an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`.
+     */
+    end?: TimeInput;
+    /** Only this perpetual (e.g. BTC). */
+    symbol?: string;
+    /** Maximum rows per page (default 500, max 5000). @default 500 */
+    limit?: number;
+    /**
+     * Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the
+     * same filters. Omit it for the first page. Keep every other parameter unchanged.
+     */
+    cursor?: string;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
+  };
+
+  export const getHyperliquidWalletFundingRequestSchema: Schema<GetHyperliquidWalletFundingRequest> =
+    s.lazySchema(() =>
+      s.object<GetHyperliquidWalletFundingRequest>({
+        address: s.string().check(s.pattern("^0x[0-9a-fA-F]{40}$")),
+        start: s.optional(s.lazy(() => timeInputSchema)),
+        end: s.optional(s.lazy(() => timeInputSchema)),
+        symbol: s.optional(s.string()),
+        limit: s.defaulted(s.int().check(s.gte(1), s.lte(5000)), 500),
+        cursor: s.optional(s.string()),
+        XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+      }),
+    );
+
+  export class GetHyperliquidWalletFundingError extends ApiError {
+    declare readonly payload:
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
+      | Declared<"errorResponse5", ErrorResponse>
+      | Declared<"errorResponse6", ErrorResponse>
+      | Undeclared;
+
+    static readonly errors: ErrorDecoders<GetHyperliquidWalletFundingError> = [
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -913,12 +1062,12 @@ export namespace HyperliquidPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidWalletPositionChangesError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -991,12 +1140,12 @@ export namespace HyperliquidPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidWalletPositionsError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -1073,12 +1222,12 @@ export namespace HyperliquidPositions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidWalletPositionsHistoryError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse6", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

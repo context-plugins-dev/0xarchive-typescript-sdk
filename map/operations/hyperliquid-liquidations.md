@@ -14,23 +14,26 @@ Accessor: `client.hyperliquidLiquidations` · Source: `src/resources/hyperliquid
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseLiquidationLevels`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidLiquidations.GetHyperliquidLiquidationLevelsError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidLiquidations.GetHyperliquidLiquidationLevelsRequest` (5):
+**Fields** — `HyperliquidLiquidations.GetHyperliquidLiquidationLevelsRequest` (6):
 
 | Field | Channel | Wire | Type | Req | Default |
 | --- | --- | --- | --- | --- | --- |
 | `symbol` | `path` | — | `string` | yes | — |
 | `rangePct` | `query` | `range_pct` | `number` | no | `10` |
 | `buckets` | `query` | — | `number` | no | `50` |
-| `side` | `query` | — | `Side0XArchiveHip3LiquidationsApi` | no | — |
-| `at` | `query` | — | `number` | no | — |
+| `side` | `query` | — | `Side0XarchiveHip3LiquidationsApi` | no | — |
+| `at` | `query` | — | `TimeInput` | no | — |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Side0XArchiveHip3LiquidationsApi` | `side0XArchiveHip3LiquidationsApiSchema` | `src/models/side0-xarchive-hip3-liquidations-api.ts` |
+| `Side0XarchiveHip3LiquidationsApi` | `side0XarchiveHip3LiquidationsApiSchema` | `src/models/side0-xarchive-hip3-liquidations-api.ts` |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseLiquidationLevels` | `apiResponseLiquidationLevelsSchema` | `src/models/api-response-liquidation-levels.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidLiquidationLevelsHistory
 
@@ -40,27 +43,30 @@ Accessor: `client.hyperliquidLiquidations` · Source: `src/resources/hyperliquid
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseLiquidationLevelsHistory`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidLiquidations.GetHyperliquidLiquidationLevelsHistoryError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidLiquidations.GetHyperliquidLiquidationLevelsHistoryRequest` (9):
+**Fields** — `HyperliquidLiquidations.GetHyperliquidLiquidationLevelsHistoryRequest` (10):
 
 | Field | Channel | Wire | Type | Req | Default |
 | --- | --- | --- | --- | --- | --- |
 | `symbol` | `path` | — | `string` | yes | — |
-| `start` | `query` | — | `number` | no | — |
-| `end` | `query` | — | `number` | no | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
 | `cursor` | `query` | — | `string` | no | — |
 | `limit` | `query` | — | `number` | no | `24` |
 | `summary` | `query` | — | `boolean` | no | `false` |
 | `rangePct` | `query` | `range_pct` | `number` | no | `10` |
 | `buckets` | `query` | — | `number` | no | `50` |
-| `side` | `query` | — | `Side0XArchiveHip3LiquidationsApi` | no | — |
+| `side` | `query` | — | `Side0XarchiveHip3LiquidationsApi` | no | — |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Side0XArchiveHip3LiquidationsApi` | `side0XArchiveHip3LiquidationsApiSchema` | `src/models/side0-xarchive-hip3-liquidations-api.ts` |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `Side0XarchiveHip3LiquidationsApi` | `side0XarchiveHip3LiquidationsApiSchema` | `src/models/side0-xarchive-hip3-liquidations-api.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseLiquidationLevelsHistory` | `apiResponseLiquidationLevelsHistorySchema` | `src/models/api-response-liquidation-levels-history.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidLiquidations
 
@@ -70,22 +76,25 @@ Accessor: `client.hyperliquidLiquidations` · Source: `src/resources/hyperliquid
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseLiquidationArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidLiquidations.GetHyperliquidLiquidationsError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidLiquidations.GetHyperliquidLiquidationsRequest` (5):
+**Fields** — `HyperliquidLiquidations.GetHyperliquidLiquidationsRequest` (6):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `cursor` | `query` | `string` | no | — |
-| `limit` | `query` | `number` | no | `100` |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseLiquidationArray` | `apiResponseLiquidationArraySchema` | `src/models/api-response-liquidation-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHyperliquidLiquidationsByUser
 
@@ -95,21 +104,24 @@ Accessor: `client.hyperliquidLiquidations` · Source: `src/resources/hyperliquid
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseLiquidationArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidLiquidations.GetHyperliquidLiquidationsByUserError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [401] `Error` · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [401] `ErrorResponse` · `"errorResponse2"` [403] `ErrorResponse` · `"errorResponse3"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidLiquidations.GetHyperliquidLiquidationsByUserRequest` (6):
+**Fields** — `HyperliquidLiquidations.GetHyperliquidLiquidationsByUserRequest` (7):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `user` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `symbol` | `query` | `string` | no | — |
-| `cursor` | `query` | `string` | no | — |
-| `limit` | `query` | `number` | no | `100` |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `user` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `coin` | `query` | — | `string` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseLiquidationArray` | `apiResponseLiquidationArraySchema` | `src/models/api-response-liquidation-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

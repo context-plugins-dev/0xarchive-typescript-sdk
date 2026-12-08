@@ -1,7 +1,7 @@
 {
   "name": "0xarchive",
-  "version": "1.6.1",
-  "description": "REST API for current and historical market data from Hyperliquid and Lighter. Hyperliquid coverage includes core perpetuals, Spot, HIP-3 builder perpetuals, and HIP-4 outcome markets. Coverage and access requirements vary by route. See https://docs.0xarchive.io/ for authentication, limits, and examples.",
+  "version": "1.16.0",
+  "description": "Operations tagged Data Quality across 2 of this provider's published API definitions: 0xarchive-openapi_2.json, 0xarchive-openapi.json. Each path carries the servers of the definition it was published in.",
   "type": "module",
   "exports": {
     ".": {

@@ -1,8 +1,8 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import {
-  side0XArchiveHip3BuilderPerpsTradesApiSchema,
-  type Side0XArchiveHip3BuilderPerpsTradesApi,
+  side0XarchiveHip3BuilderPerpsTradesApiSchema,
+  type Side0XarchiveHip3BuilderPerpsTradesApi,
 } from "./side0-xarchive-hip3-builder-perps-trades-api.js";
 
 /** Trade/fill record with full execution details */
@@ -16,7 +16,7 @@ export type Trade = {
    */
   coin: string;
   /** Trade side: 'B' (buy) or 'A' (sell/ask) */
-  side: Side0XArchiveHip3BuilderPerpsTradesApi;
+  side: Side0XarchiveHip3BuilderPerpsTradesApi;
   /** Execution price */
   price: string;
   /** Trade size */
@@ -64,8 +64,8 @@ export type Trade = {
   deployerFee?: string | null;
   /**
    * Priority fee burned in HYPE (not USDC) for write priority on the Hyperliquid validator queue.
-   * Independent of builder_fee and deployer_fee — paid to the network, not to a builder or
-   * deployer. Present only when the order paid for priority.
+   * Independent of builder_fee and deployer_fee: paid to the network, not to a builder or deployer.
+   * Present only when the order paid for priority.
    */
   priorityGas?: number | null;
   /** Client order ID */
@@ -80,7 +80,7 @@ export const tradeSchema: Schema<Trade> = s.object<Trade>(
   {
     symbol: s.string(),
     coin: s.string(),
-    side: side0XArchiveHip3BuilderPerpsTradesApiSchema,
+    side: side0XarchiveHip3BuilderPerpsTradesApiSchema,
     price: s.string(),
     size: s.string(),
     timestamp: s.dateTime(),

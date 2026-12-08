@@ -14,7 +14,7 @@ import {
   apiResponseWebhookEstimateSchema,
   type ApiResponseWebhookEstimate,
 } from "../models/api-response-webhook-estimate.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import {
   webhookDryRunRequestInternalSchema,
   type WebhookDryRunRequest,
@@ -188,11 +188,11 @@ export namespace WebhooksPreviews {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<DryRunWebhookSubscriptionError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 504, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 504, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -234,10 +234,10 @@ export namespace WebhooksPreviews {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<EstimateWebhookSubscriptionError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 503, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

@@ -3,7 +3,7 @@ import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { sideTradeSchema, type SideTrade } from "./side-trade.js";
 
 /** Trade/fill record with full execution details */
-export type Trade0XArchiveHyperliquidSpotApi = {
+export type Trade0XarchiveHyperliquidSpotApi = {
   /** Trading pair symbol */
   symbol: string;
   /**
@@ -61,8 +61,8 @@ export type Trade0XArchiveHyperliquidSpotApi = {
   deployerFee?: string | null;
   /**
    * Priority fee burned in HYPE (not USDC) for write priority on the Hyperliquid validator queue.
-   * Independent of builder_fee and deployer_fee — paid to the network, not to a builder or
-   * deployer. Present only when the order paid for priority.
+   * Independent of builder_fee and deployer_fee: paid to the network, not to a builder or deployer.
+   * Present only when the order paid for priority.
    */
   priorityGas?: number | null;
   /** Client order ID */
@@ -73,8 +73,8 @@ export type Trade0XArchiveHyperliquidSpotApi = {
   additionalProperties?: Record<string, JsonValue>;
 };
 
-export const trade0XArchiveHyperliquidSpotApiSchema: Schema<Trade0XArchiveHyperliquidSpotApi> =
-  s.object<Trade0XArchiveHyperliquidSpotApi>(
+export const trade0XarchiveHyperliquidSpotApiSchema: Schema<Trade0XarchiveHyperliquidSpotApi> =
+  s.object<Trade0XarchiveHyperliquidSpotApi>(
     {
       symbol: s.string(),
       coin: s.string(),

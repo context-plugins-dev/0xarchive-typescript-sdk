@@ -14,22 +14,25 @@ Accessor: `client.hip4OutcomesOrderBook` · Source: `src/resources/hip4-outcomes
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `V1HyperliquidHip4OrderbookL4DiffsResponse`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip4OutcomesOrderBook.GetHip4L4DiffsError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Hip4OutcomesOrderBook.GetHip4L4DiffsRequest` (5):
+**Fields** — `Hip4OutcomesOrderBook.GetHip4L4DiffsRequest` (6):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `cursor` | `query` | `string` | no | — |
-| `limit` | `query` | `number` | no | `1000` |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `1000` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `V1HyperliquidHip4OrderbookL4DiffsResponse` | `v1HyperliquidHip4OrderbookL4DiffsResponseSchema` | `src/models/v1-hyperliquid-hip4-orderbook-l4-diffs-response.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHip4L4History
 
@@ -39,22 +42,25 @@ Accessor: `client.hip4OutcomesOrderBook` · Source: `src/resources/hip4-outcomes
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseL4OrderBookArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip4OutcomesOrderBook.GetHip4L4HistoryError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Hip4OutcomesOrderBook.GetHip4L4HistoryRequest` (5):
+**Fields** — `Hip4OutcomesOrderBook.GetHip4L4HistoryRequest` (6):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `cursor` | `query` | `number` | no | — |
-| `limit` | `query` | `number` | no | `100` |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `10` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseL4OrderBookArray` | `apiResponseL4OrderBookArraySchema` | `src/models/api-response-l4-order-book-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHip4L4Orderbook
 
@@ -64,20 +70,23 @@ Accessor: `client.hip4OutcomesOrderBook` · Source: `src/resources/hip4-outcomes
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseL4OrderBook`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip4OutcomesOrderBook.GetHip4L4OrderbookError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Hip4OutcomesOrderBook.GetHip4L4OrderbookRequest` (3):
+**Fields** — `Hip4OutcomesOrderBook.GetHip4L4OrderbookRequest` (4):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
-| `timestamp` | `query` | `number` | no |
-| `depth` | `query` | `number` | no |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `timestamp` | `query` | — | `TimeInput` | no |
+| `depth` | `query` | — | `number` | no |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseL4OrderBook` | `apiResponseL4OrderBookSchema` | `src/models/api-response-l4-order-book.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHip4Orderbook
 
@@ -87,20 +96,23 @@ Accessor: `client.hip4OutcomesOrderBook` · Source: `src/resources/hip4-outcomes
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseOrderBook`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip4OutcomesOrderBook.GetHip4OrderbookError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [404] `Error` · `"error4"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [404] `ErrorResponse` · `"errorResponse5"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Hip4OutcomesOrderBook.GetHip4OrderbookRequest` (3):
+**Fields** — `Hip4OutcomesOrderBook.GetHip4OrderbookRequest` (4):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
-| `timestamp` | `query` | `number` | no |
-| `depth` | `query` | `number` | no |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `timestamp` | `query` | — | `TimeInput` | no |
+| `depth` | `query` | — | `number` | no |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseOrderBook` | `apiResponseOrderBookSchema` | `src/models/api-response-order-book.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHip4OrderbookHistory
 
@@ -110,21 +122,24 @@ Accessor: `client.hip4OutcomesOrderBook` · Source: `src/resources/hip4-outcomes
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseOrderBookArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip4OutcomesOrderBook.GetHip4OrderbookHistoryError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Hip4OutcomesOrderBook.GetHip4OrderbookHistoryRequest` (6):
+**Fields** — `Hip4OutcomesOrderBook.GetHip4OrderbookHistoryRequest` (7):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `cursor` | `query` | `number` | no | — |
-| `limit` | `query` | `number` | no | `100` |
-| `depth` | `query` | `number` | no | — |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `depth` | `query` | — | `number` | no | — |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseOrderBookArray` | `apiResponseOrderBookArraySchema` | `src/models/api-response-order-book-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

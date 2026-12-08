@@ -13,7 +13,7 @@ import {
   apiResponseWebhookLimitsSchema,
   type ApiResponseWebhookLimits,
 } from "../models/api-response-webhook-limits.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
 
@@ -169,8 +169,8 @@ export namespace WebhooksCatalogAndLimits {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetWebhookLimitsError> = [
-      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -209,8 +209,8 @@ export namespace WebhooksCatalogAndLimits {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<ListWebhookEventTypesError> = [
-      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

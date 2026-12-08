@@ -1,8 +1,8 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import {
-  side0XArchiveHip4OutcomesInstrumentsApiSchema,
-  type Side0XArchiveHip4OutcomesInstrumentsApi,
+  side0XarchiveHip4OutcomesInstrumentsApiSchema,
+  type Side0XarchiveHip4OutcomesInstrumentsApi,
 } from "./side0-xarchive-hip4-outcomes-instruments-api.js";
 
 /**
@@ -11,7 +11,7 @@ import {
  */
 export type Hip4SideSpec = {
   /** Side index: 0 = Yes, 1 = No */
-  side: Side0XArchiveHip4OutcomesInstrumentsApi;
+  side: Side0XarchiveHip4OutcomesInstrumentsApi;
   /** Human label for this side */
   name: string;
   /**
@@ -27,7 +27,7 @@ export type Hip4SideSpec = {
 
 export const hip4SideSpecSchema: Schema<Hip4SideSpec> = s.object<Hip4SideSpec>(
   {
-    side: side0XArchiveHip4OutcomesInstrumentsApiSchema,
+    side: side0XarchiveHip4OutcomesInstrumentsApiSchema,
     name: s.string(),
     coin: s.string(),
     assetId: s.int(),

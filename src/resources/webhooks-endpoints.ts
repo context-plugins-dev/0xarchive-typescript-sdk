@@ -26,7 +26,7 @@ import {
   apiResponseWebhookEndpointSecretSchema,
   type ApiResponseWebhookEndpointSecret,
 } from "../models/api-response-webhook-endpoint-secret.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import {
   webhookEndpointCreateRequestInternalSchema,
   type WebhookEndpointCreateRequest,
@@ -371,9 +371,9 @@ export namespace WebhooksEndpoints {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<CreateWebhookEndpointError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -415,9 +415,9 @@ export namespace WebhooksEndpoints {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<DeleteWebhookEndpointError> = [
-      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -459,9 +459,9 @@ export namespace WebhooksEndpoints {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<EnableWebhookEndpointError> = [
-      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -500,8 +500,8 @@ export namespace WebhooksEndpoints {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<ListWebhookEndpointsError> = [
-      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -543,9 +543,9 @@ export namespace WebhooksEndpoints {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<RotateWebhookEndpointSecretError> = [
-      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -589,11 +589,11 @@ export namespace WebhooksEndpoints {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<TestWebhookEndpointError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 409, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 409, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

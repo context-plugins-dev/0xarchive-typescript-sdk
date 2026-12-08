@@ -2,13 +2,13 @@ import * as s from "../core/validation/index.js";
 import type { EnumSchema } from "../core/validation/schema.js";
 
 /** Trade side of the account this row belongs to: 'B' (buy) or 'A' (sell/ask) */
-export const Side0XArchiveLighterOnRobinhoodChainTradesApi = {
+export const Side0XarchiveLighterOnRobinhoodChainTradesApi = {
   A: "A",
   B: "B",
 } as const;
-export type Side0XArchiveLighterOnRobinhoodChainTradesApi =
-  | (typeof Side0XArchiveLighterOnRobinhoodChainTradesApi)[keyof typeof Side0XArchiveLighterOnRobinhoodChainTradesApi]
+export type Side0XarchiveLighterOnRobinhoodChainTradesApi =
+  | (typeof Side0XarchiveLighterOnRobinhoodChainTradesApi)[keyof typeof Side0XarchiveLighterOnRobinhoodChainTradesApi]
   | (string & {});
 
-export const side0XArchiveLighterOnRobinhoodChainTradesApiSchema: EnumSchema<Side0XArchiveLighterOnRobinhoodChainTradesApi> =
-  s.enumOf<Side0XArchiveLighterOnRobinhoodChainTradesApi>(Side0XArchiveLighterOnRobinhoodChainTradesApi);
+export const side0XarchiveLighterOnRobinhoodChainTradesApiSchema: EnumSchema<Side0XarchiveLighterOnRobinhoodChainTradesApi> =
+  s.enumOf<Side0XarchiveLighterOnRobinhoodChainTradesApi>(Side0XarchiveLighterOnRobinhoodChainTradesApi);

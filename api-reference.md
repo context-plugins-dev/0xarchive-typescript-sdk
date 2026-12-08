@@ -7,7 +7,7 @@
 > Source: [DataQuality](src/resources/data-quality.ts)
 
 <details>
-<summary><code>getDataQualityCoverage(options?: RequestOptions): ApiPromise&lt;CoverageResponse, DataQuality.GetDataQualityCoverageError&gt;</code></summary>
+<summary><code>getDataQualityCoverage(request?: DataQuality.GetDataQualityCoverageRequest, options?: RequestOptions): ApiPromise&lt;V1DataQualityCoverageResponse, DataQuality.GetDataQualityCoverageError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -17,7 +17,7 @@
 <dl>
 <dd>
 
-Get data coverage summary for supported venue families, including earliest/latest data, record counts, and completeness. Note: May take 30-60 seconds on first request (results are cached server-side for 5 minutes).
+Get data coverage summary for supported venue families, including earliest/latest data, record counts, and completeness. Note: May take 30-60 seconds on first request (results are cached server-side for 5 minutes). Without `0xArchive-Version` the body is the route's own object plus `success` and `meta.request_id`; with `0xArchive-Version: 2026-10-01` it is the standard envelope with that object under `data`.
 
 </dd>
 </dl>
@@ -29,8 +29,10 @@ Get data coverage summary for supported venue families, including earliest/lates
 
 ```ts
 try {
-  const response = await client.dataQuality.getDataQualityCoverage();
-  // TODO: Handle 'response' of type CoverageResponse
+  const response = await client.dataQuality.getDataQualityCoverage({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type V1DataQualityCoverageResponse
 } catch (err) {
   // TODO: Handle 'err' of type DataQuality.GetDataQualityCoverageError, discriminated with 'err.payload.kind'
 }
@@ -45,14 +47,28 @@ try {
 <dd>
 
 ```ts
-const result = await client.dataQuality.getDataQualityCoverage().asApiResult();
+const result = await client.dataQuality
+  .getDataQualityCoverage({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CoverageResponse
+  // TODO: Use 'result.value' of type V1DataQualityCoverageResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
 ```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -62,14 +78,14 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Direct**: `await client.dataQuality.getDataQualityCoverage()`
+**Direct**: `await client.dataQuality.getDataQualityCoverage(request)`
 
-- **OnSuccess**: <code>[CoverageResponse](src/models/coverage-response.ts)</code>
+- **OnSuccess**: <code>[V1DataQualityCoverageResponse](src/models/unions/v1-data-quality-coverage-response.ts)</code>
 - **OnError**: throws <code>[DataQuality.GetDataQualityCoverageError](src/resources/data-quality.ts)</code>, with `err.payload` discriminated on `kind`
 
-**As ApiResult**: `await client.dataQuality.getDataQualityCoverage().asApiResult()`
+**As ApiResult**: `await client.dataQuality.getDataQualityCoverage(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CoverageResponse, DataQuality.GetDataQualityCoverageError&gt;</code>, with `result.value` of type <code>[CoverageResponse](src/models/coverage-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;V1DataQualityCoverageResponse, DataQuality.GetDataQualityCoverageError&gt;</code>, with `result.value` of type <code>[V1DataQualityCoverageResponse](src/models/unions/v1-data-quality-coverage-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -83,7 +99,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getDataQualityStatus(options?: RequestOptions): ApiPromise&lt;StatusResponse, DataQuality.GetDataQualityStatusError&gt;</code></summary>
+<summary><code>getDataQualityStatus(request?: DataQuality.GetDataQualityStatusRequest, options?: RequestOptions): ApiPromise&lt;V1DataQualityStatusResponse, DataQuality.GetDataQualityStatusError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -93,7 +109,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get overall system health status including per-exchange and per-data-type status.
+Get overall system health status including per-exchange and per-data-type status. Without `0xArchive-Version` the body is the route's own object plus `success` and `meta.request_id`; with `0xArchive-Version: 2026-10-01` it is the standard envelope with that object under `data`.
 
 </dd>
 </dl>
@@ -105,8 +121,10 @@ Get overall system health status including per-exchange and per-data-type status
 
 ```ts
 try {
-  const response = await client.dataQuality.getDataQualityStatus();
-  // TODO: Handle 'response' of type StatusResponse
+  const response = await client.dataQuality.getDataQualityStatus({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type V1DataQualityStatusResponse
 } catch (err) {
   // TODO: Handle 'err' of type DataQuality.GetDataQualityStatusError, discriminated with 'err.payload.kind'
 }
@@ -121,14 +139,28 @@ try {
 <dd>
 
 ```ts
-const result = await client.dataQuality.getDataQualityStatus().asApiResult();
+const result = await client.dataQuality
+  .getDataQualityStatus({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type StatusResponse
+  // TODO: Use 'result.value' of type V1DataQualityStatusResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
 ```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -138,14 +170,14 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Direct**: `await client.dataQuality.getDataQualityStatus()`
+**Direct**: `await client.dataQuality.getDataQualityStatus(request)`
 
-- **OnSuccess**: <code>[StatusResponse](src/models/status-response.ts)</code>
+- **OnSuccess**: <code>[V1DataQualityStatusResponse](src/models/unions/v1-data-quality-status-response.ts)</code>
 - **OnError**: throws <code>[DataQuality.GetDataQualityStatusError](src/resources/data-quality.ts)</code>, with `err.payload` discriminated on `kind`
 
-**As ApiResult**: `await client.dataQuality.getDataQualityStatus().asApiResult()`
+**As ApiResult**: `await client.dataQuality.getDataQualityStatus(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;StatusResponse, DataQuality.GetDataQualityStatusError&gt;</code>, with `result.value` of type <code>[StatusResponse](src/models/status-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;V1DataQualityStatusResponse, DataQuality.GetDataQualityStatusError&gt;</code>, with `result.value` of type <code>[V1DataQualityStatusResponse](src/models/unions/v1-data-quality-status-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -159,7 +191,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getExchangeCoverage(request: DataQuality.GetExchangeCoverageRequest, options?: RequestOptions): ApiPromise&lt;ExchangeCoverageResponse, DataQuality.GetExchangeCoverageError&gt;</code></summary>
+<summary><code>getExchangeCoverage(request: DataQuality.GetExchangeCoverageRequest, options?: RequestOptions): ApiPromise&lt;V1DataQualityCoverageResponseGetExchangeCoverage, DataQuality.GetExchangeCoverageError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -169,7 +201,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get data coverage for a specific exchange. Note: May take 30-60 seconds on first request (results are cached server-side for 5 minutes).
+Get data coverage for a specific exchange. Note: May take 30-60 seconds on first request (results are cached server-side for 5 minutes). Without `0xArchive-Version` the body is the route's own object plus `success` and `meta.request_id`; with `0xArchive-Version: 2026-10-01` it is the standard envelope with that object under `data`.
 
 </dd>
 </dl>
@@ -181,8 +213,11 @@ Get data coverage for a specific exchange. Note: May take 30-60 seconds on first
 
 ```ts
 try {
-  const response = await client.dataQuality.getExchangeCoverage({ exchange: Exchange.Hyperliquid });
-  // TODO: Handle 'response' of type ExchangeCoverageResponse
+  const response = await client.dataQuality.getExchangeCoverage({
+    exchange: Exchange.Hyperliquid,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type V1DataQualityCoverageResponseGetExchangeCoverage
 } catch (err) {
   // TODO: Handle 'err' of type DataQuality.GetExchangeCoverageError, discriminated with 'err.payload.kind'
 }
@@ -197,10 +232,12 @@ try {
 <dd>
 
 ```ts
-const result = await client.dataQuality.getExchangeCoverage({ exchange: Exchange.Hyperliquid }).asApiResult();
+const result = await client.dataQuality
+  .getExchangeCoverage({ exchange: Exchange.Hyperliquid, XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ExchangeCoverageResponse
+  // TODO: Use 'result.value' of type V1DataQualityCoverageResponseGetExchangeCoverage
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -217,6 +254,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>exchange</code> | <code>[Exchange](src/models/exchange.ts)</code> | Exchange name |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -228,12 +266,12 @@ if (result.ok) {
 
 **Direct**: `await client.dataQuality.getExchangeCoverage(request)`
 
-- **OnSuccess**: <code>[ExchangeCoverageResponse](src/models/exchange-coverage-response.ts)</code>
+- **OnSuccess**: <code>[V1DataQualityCoverageResponseGetExchangeCoverage](src/models/unions/v1-data-quality-coverage-response-get-exchange-coverage.ts)</code>
 - **OnError**: throws <code>[DataQuality.GetExchangeCoverageError](src/resources/data-quality.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.dataQuality.getExchangeCoverage(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ExchangeCoverageResponse, DataQuality.GetExchangeCoverageError&gt;</code>, with `result.value` of type <code>[ExchangeCoverageResponse](src/models/exchange-coverage-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;V1DataQualityCoverageResponseGetExchangeCoverage, DataQuality.GetExchangeCoverageError&gt;</code>, with `result.value` of type <code>[V1DataQualityCoverageResponseGetExchangeCoverage](src/models/unions/v1-data-quality-coverage-response-get-exchange-coverage.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -247,7 +285,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getIncident(request: DataQuality.GetIncidentRequest, options?: RequestOptions): ApiPromise&lt;Incident, DataQuality.GetIncidentError&gt;</code></summary>
+<summary><code>getIncident(request: DataQuality.GetIncidentRequest, options?: RequestOptions): ApiPromise&lt;V1DataQualityIncidentsResponseGetIncident, DataQuality.GetIncidentError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -257,7 +295,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get a specific incident by ID.
+Get a specific incident by ID. Without `0xArchive-Version` the body is the route's own object plus `success` and `meta.request_id`; with `0xArchive-Version: 2026-10-01` it is the standard envelope with that object under `data`.
 
 </dd>
 </dl>
@@ -269,8 +307,11 @@ Get a specific incident by ID.
 
 ```ts
 try {
-  const response = await client.dataQuality.getIncident({ id: "some example string" });
-  // TODO: Handle 'response' of type Incident
+  const response = await client.dataQuality.getIncident({
+    id: "some example string",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type V1DataQualityIncidentsResponseGetIncident
 } catch (err) {
   // TODO: Handle 'err' of type DataQuality.GetIncidentError, discriminated with 'err.payload.kind'
 }
@@ -285,10 +326,12 @@ try {
 <dd>
 
 ```ts
-const result = await client.dataQuality.getIncident({ id: "some example string" }).asApiResult();
+const result = await client.dataQuality
+  .getIncident({ id: "some example string", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type Incident
+  // TODO: Use 'result.value' of type V1DataQualityIncidentsResponseGetIncident
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -305,6 +348,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>id</code> | <code>string</code> | Incident ID |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -316,12 +360,12 @@ if (result.ok) {
 
 **Direct**: `await client.dataQuality.getIncident(request)`
 
-- **OnSuccess**: <code>[Incident](src/models/incident.ts)</code>
+- **OnSuccess**: <code>[V1DataQualityIncidentsResponseGetIncident](src/models/unions/v1-data-quality-incidents-response-get-incident.ts)</code>
 - **OnError**: throws <code>[DataQuality.GetIncidentError](src/resources/data-quality.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.dataQuality.getIncident(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Incident, DataQuality.GetIncidentError&gt;</code>, with `result.value` of type <code>[Incident](src/models/incident.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;V1DataQualityIncidentsResponseGetIncident, DataQuality.GetIncidentError&gt;</code>, with `result.value` of type <code>[V1DataQualityIncidentsResponseGetIncident](src/models/unions/v1-data-quality-incidents-response-get-incident.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -335,7 +379,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getLatencyMetrics(options?: RequestOptions): ApiPromise&lt;LatencyResponse, DataQuality.GetLatencyMetricsError&gt;</code></summary>
+<summary><code>getLatencyMetrics(request?: DataQuality.GetLatencyMetricsRequest, options?: RequestOptions): ApiPromise&lt;V1DataQualityLatencyResponse, DataQuality.GetLatencyMetricsError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -345,7 +389,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get current latency metrics for supported venue families including WebSocket, REST API, and data freshness.
+Get current latency metrics for supported venue families including WebSocket, REST API, and data freshness. Without `0xArchive-Version` the body is the route's own object plus `success` and `meta.request_id`; with `0xArchive-Version: 2026-10-01` it is the standard envelope with that object under `data`.
 
 </dd>
 </dl>
@@ -357,8 +401,10 @@ Get current latency metrics for supported venue families including WebSocket, RE
 
 ```ts
 try {
-  const response = await client.dataQuality.getLatencyMetrics();
-  // TODO: Handle 'response' of type LatencyResponse
+  const response = await client.dataQuality.getLatencyMetrics({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type V1DataQualityLatencyResponse
 } catch (err) {
   // TODO: Handle 'err' of type DataQuality.GetLatencyMetricsError, discriminated with 'err.payload.kind'
 }
@@ -373,14 +419,28 @@ try {
 <dd>
 
 ```ts
-const result = await client.dataQuality.getLatencyMetrics().asApiResult();
+const result = await client.dataQuality
+  .getLatencyMetrics({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type LatencyResponse
+  // TODO: Use 'result.value' of type V1DataQualityLatencyResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
 ```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -390,14 +450,14 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Direct**: `await client.dataQuality.getLatencyMetrics()`
+**Direct**: `await client.dataQuality.getLatencyMetrics(request)`
 
-- **OnSuccess**: <code>[LatencyResponse](src/models/latency-response.ts)</code>
+- **OnSuccess**: <code>[V1DataQualityLatencyResponse](src/models/unions/v1-data-quality-latency-response.ts)</code>
 - **OnError**: throws <code>[DataQuality.GetLatencyMetricsError](src/resources/data-quality.ts)</code>, with `err.payload` discriminated on `kind`
 
-**As ApiResult**: `await client.dataQuality.getLatencyMetrics().asApiResult()`
+**As ApiResult**: `await client.dataQuality.getLatencyMetrics(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;LatencyResponse, DataQuality.GetLatencyMetricsError&gt;</code>, with `result.value` of type <code>[LatencyResponse](src/models/latency-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;V1DataQualityLatencyResponse, DataQuality.GetLatencyMetricsError&gt;</code>, with `result.value` of type <code>[V1DataQualityLatencyResponse](src/models/unions/v1-data-quality-latency-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -411,7 +471,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getSlaMetrics(request?: DataQuality.GetSlaMetricsRequest, options?: RequestOptions): ApiPromise&lt;SlaResponse, DataQuality.GetSlaMetricsError&gt;</code></summary>
+<summary><code>getPositionsFreshness(request?: DataQuality.GetPositionsFreshnessRequest, options?: RequestOptions): ApiPromise&lt;ApiResponsePositionsFreshnessArray, DataQuality.GetPositionsFreshnessError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -421,7 +481,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get SLA compliance metrics for a specific month including uptime, completeness, and latency targets vs actuals.
+Freshness of each account positions product: latest live and hourly snapshots, live age, and how far the change log is built and final. Lighter on Robinhood Chain is listed once its positions routes are public.
 
 </dd>
 </dl>
@@ -433,8 +493,104 @@ Get SLA compliance metrics for a specific month including uptime, completeness, 
 
 ```ts
 try {
-  const response = await client.dataQuality.getSlaMetrics({ year: 2026, month: 1 });
-  // TODO: Handle 'response' of type SlaResponse
+  const response = await client.dataQuality.getPositionsFreshness({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponsePositionsFreshnessArray
+} catch (err) {
+  // TODO: Handle 'err' of type DataQuality.GetPositionsFreshnessError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.dataQuality
+  .getPositionsFreshness({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponsePositionsFreshnessArray
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.dataQuality.getPositionsFreshness(request)`
+
+- **OnSuccess**: <code>[ApiResponsePositionsFreshnessArray](src/models/api-response-positions-freshness-array.ts)</code>
+- **OnError**: throws <code>[DataQuality.GetPositionsFreshnessError](src/resources/data-quality.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.dataQuality.getPositionsFreshness(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponsePositionsFreshnessArray, DataQuality.GetPositionsFreshnessError&gt;</code>, with `result.value` of type <code>[ApiResponsePositionsFreshnessArray](src/models/api-response-positions-freshness-array.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getSlaMetrics(request?: DataQuality.GetSlaMetricsRequest, options?: RequestOptions): ApiPromise&lt;V1DataQualitySlaResponse, DataQuality.GetSlaMetricsError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+Get SLA compliance metrics for a specific month including uptime, completeness, and latency targets vs actuals. Without `0xArchive-Version` the body is the route's own object plus `success` and `meta.request_id`; with `0xArchive-Version: 2026-10-01` it is the standard envelope with that object under `data`.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.dataQuality.getSlaMetrics({
+    year: 2026,
+    month: 1,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type V1DataQualitySlaResponse
 } catch (err) {
   // TODO: Handle 'err' of type DataQuality.GetSlaMetricsError, discriminated with 'err.payload.kind'
 }
@@ -449,10 +605,12 @@ try {
 <dd>
 
 ```ts
-const result = await client.dataQuality.getSlaMetrics({ year: 2026, month: 1 }).asApiResult();
+const result = await client.dataQuality
+  .getSlaMetrics({ year: 2026, month: 1, XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type SlaResponse
+  // TODO: Use 'result.value' of type V1DataQualitySlaResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -470,6 +628,7 @@ if (result.ok) {
 | --- | --- | --- |
 | <code>year?</code> | <code>number</code> | Year (defaults to current year) |
 | <code>month?</code> | <code>number</code> | Month 1-12 (defaults to current month) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -481,12 +640,12 @@ if (result.ok) {
 
 **Direct**: `await client.dataQuality.getSlaMetrics(request)`
 
-- **OnSuccess**: <code>[SlaResponse](src/models/sla-response.ts)</code>
+- **OnSuccess**: <code>[V1DataQualitySlaResponse](src/models/unions/v1-data-quality-sla-response.ts)</code>
 - **OnError**: throws <code>[DataQuality.GetSlaMetricsError](src/resources/data-quality.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.dataQuality.getSlaMetrics(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;SlaResponse, DataQuality.GetSlaMetricsError&gt;</code>, with `result.value` of type <code>[SlaResponse](src/models/sla-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;V1DataQualitySlaResponse, DataQuality.GetSlaMetricsError&gt;</code>, with `result.value` of type <code>[V1DataQualitySlaResponse](src/models/unions/v1-data-quality-sla-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -500,7 +659,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getSymbolCoverage(request: DataQuality.GetSymbolCoverageRequest, options?: RequestOptions): ApiPromise&lt;SymbolCoverageResponse, DataQuality.GetSymbolCoverageError&gt;</code></summary>
+<summary><code>getSymbolCoverage(request: DataQuality.GetSymbolCoverageRequest, options?: RequestOptions): ApiPromise&lt;V1DataQualityCoverageResponseGetSymbolCoverage, DataQuality.GetSymbolCoverageError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -510,7 +669,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get data coverage for a specific symbol on an exchange, including gap detection showing periods where data may be missing. Supports optional `from`/`to` query params (Unix ms) to bound the gap detection window (default: last 30 days). Returns empirical data cadence when sufficient data is available. Historical coverage uses hour-level granularity. Note: May take 30-60 seconds on first request (gap detection results are cached server-side for 1 hour).
+Get data coverage for a specific symbol on an exchange, including gap detection showing periods where data may be missing. Supports optional `from`/`to` query params (Unix ms) to bound the gap detection window (default: last 30 days). Returns empirical data cadence when sufficient data is available. Historical coverage uses hour-level granularity. Note: May take 30-60 seconds on first request (gap detection results are cached server-side for 1 hour). Without `0xArchive-Version` the body is the route's own object plus `success` and `meta.request_id`; with `0xArchive-Version: 2026-10-01` it is the standard envelope with that object under `data`.
 
 </dd>
 </dl>
@@ -527,8 +686,9 @@ try {
     symbol: "BTC",
     from: 1704067200000,
     to: 1706745600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type SymbolCoverageResponse
+  // TODO: Handle 'response' of type V1DataQualityCoverageResponseGetSymbolCoverage
 } catch (err) {
   // TODO: Handle 'err' of type DataQuality.GetSymbolCoverageError, discriminated with 'err.payload.kind'
 }
@@ -549,11 +709,12 @@ const result = await client.dataQuality
     symbol: "BTC",
     from: 1704067200000,
     to: 1706745600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type SymbolCoverageResponse
+  // TODO: Use 'result.value' of type V1DataQualityCoverageResponseGetSymbolCoverage
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -573,6 +734,7 @@ if (result.ok) {
 | <code>symbol</code> | <code>string</code> | Symbol name (e.g., BTC, ETH) |
 | <code>from?</code> | <code>number</code> | Start of gap detection window (Unix milliseconds). Default: now - 30 days. |
 | <code>to?</code> | <code>number</code> | End of gap detection window (Unix milliseconds). Default: now. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -584,12 +746,12 @@ if (result.ok) {
 
 **Direct**: `await client.dataQuality.getSymbolCoverage(request)`
 
-- **OnSuccess**: <code>[SymbolCoverageResponse](src/models/symbol-coverage-response.ts)</code>
+- **OnSuccess**: <code>[V1DataQualityCoverageResponseGetSymbolCoverage](src/models/unions/v1-data-quality-coverage-response-get-symbol-coverage.ts)</code>
 - **OnError**: throws <code>[DataQuality.GetSymbolCoverageError](src/resources/data-quality.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.dataQuality.getSymbolCoverage(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;SymbolCoverageResponse, DataQuality.GetSymbolCoverageError&gt;</code>, with `result.value` of type <code>[SymbolCoverageResponse](src/models/symbol-coverage-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;V1DataQualityCoverageResponseGetSymbolCoverage, DataQuality.GetSymbolCoverageError&gt;</code>, with `result.value` of type <code>[V1DataQualityCoverageResponseGetSymbolCoverage](src/models/unions/v1-data-quality-coverage-response-get-symbol-coverage.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -603,7 +765,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>listIncidents(request?: DataQuality.ListIncidentsRequest, options?: RequestOptions): ApiPromise&lt;IncidentsResponse, DataQuality.ListIncidentsError&gt;</code></summary>
+<summary><code>listIncidents(request?: DataQuality.ListIncidentsRequest, options?: RequestOptions): ApiPromise&lt;V1DataQualityIncidentsResponse, DataQuality.ListIncidentsError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -613,7 +775,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-List data quality incidents with filtering and pagination.
+List data quality incidents with filtering and pagination. Without `0xArchive-Version` the body is the route's own object plus `success` and `meta.request_id`; with `0xArchive-Version: 2026-10-01` it is the standard envelope with that object under `data`.
 
 </dd>
 </dl>
@@ -625,8 +787,8 @@ List data quality incidents with filtering and pagination.
 
 ```ts
 try {
-  const response = await client.dataQuality.listIncidents();
-  // TODO: Handle 'response' of type IncidentsResponse
+  const response = await client.dataQuality.listIncidents({ XArchiveVersion0: XArchiveVersion0._20261001 });
+  // TODO: Handle 'response' of type V1DataQualityIncidentsResponse
 } catch (err) {
   // TODO: Handle 'err' of type DataQuality.ListIncidentsError, discriminated with 'err.payload.kind'
 }
@@ -641,10 +803,12 @@ try {
 <dd>
 
 ```ts
-const result = await client.dataQuality.listIncidents().asApiResult();
+const result = await client.dataQuality
+  .listIncidents({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type IncidentsResponse
+  // TODO: Use 'result.value' of type V1DataQualityIncidentsResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -665,6 +829,7 @@ if (result.ok) {
 | <code>since?</code> | <code>number</code> | Only show incidents starting after this timestamp (Unix ms) |
 | <code>limit?</code> | <code>number</code> | Maximum results per page (default: 20, max: 100)<br>**Default**: 20 |
 | <code>offset?</code> | <code>number</code> | Pagination offset<br>**Default**: 0 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -676,12 +841,12 @@ if (result.ok) {
 
 **Direct**: `await client.dataQuality.listIncidents(request)`
 
-- **OnSuccess**: <code>[IncidentsResponse](src/models/incidents-response.ts)</code>
+- **OnSuccess**: <code>[V1DataQualityIncidentsResponse](src/models/unions/v1-data-quality-incidents-response.ts)</code>
 - **OnError**: throws <code>[DataQuality.ListIncidentsError](src/resources/data-quality.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.dataQuality.listIncidents(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;IncidentsResponse, DataQuality.ListIncidentsError&gt;</code>, with `result.value` of type <code>[IncidentsResponse](src/models/incidents-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;V1DataQualityIncidentsResponse, DataQuality.ListIncidentsError&gt;</code>, with `result.value` of type <code>[V1DataQualityIncidentsResponse](src/models/unions/v1-data-quality-incidents-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -699,7 +864,7 @@ if (result.ok) {
 > Source: [Hip3BuilderPerpsBreadth](src/resources/hip3-builder-perps-breadth.ts)
 
 <details>
-<summary><code>getHip3BreadthAboveVwap(request?: Hip3BuilderPerpsBreadth.GetHip3BreadthAboveVwapRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseBreadthSnapshotArray, Hip3BuilderPerpsBreadth.GetHip3BreadthAboveVwapError&gt;</code></summary>
+<summary><code>getHip3BreadthAboveMa(request: Hip3BuilderPerpsBreadth.GetHip3BreadthAboveMaRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseMaBreadthReadingArray, Hip3BuilderPerpsBreadth.GetHip3BreadthAboveMaError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -709,7 +874,17 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get historical aggregate HIP-3 breadth snapshots. Each row reports the percentage of eligible instruments above their current UTC-session VWAP and its auditable counts. Eligibility excludes instruments with no session volume or a last completed candle older than 5 minutes, so coverage varies by market hours. `start` and `end` are Unix timestamps in milliseconds and default to the last 24 hours. The optional `interval` downsamples by selecting the last stored snapshot in each bucket; percentages are never averaged because the denominator can vary. The optional `cursor` is an epoch-millisecond timestamp from `meta.next_cursor` and is exclusive. Snapshots are written every minute. Data collection begins August 28, 2026.
+Get the share of HIP-3 perps above their n-day moving average, bucket by bucket, with the quartiles of how far above or below they are. `n` is required: 5, 20, 50 or 200. Method `ma-breadth/1`: every perp HIP-3 builders have listed is a candidate from its first one-minute candle on. A candidate's price is its last one-minute close before the reading; one with no close in the 24 hours before is excluded as `excluded_stale_price`, which is where a delisted perp is counted. Its average is the mean of its daily closes (each UTC day's last one-minute close, carried through a day without one) over the n UTC days before the reading's day; a younger perp is excluded as `excluded_short_history`. `value_pct` and `distance` are null when nothing is eligible, never 0. `coverage_ratio` depends on n and falls as perps delist: it is not a data-quality measure and is not comparable with breadth above session VWAP. Included with the Build, Pro, Scale and Enterprise plans. A key on another plan receives 403 `forbidden` naming the dataset, the plans that include it and where to upgrade, and is not charged.
+
+**Coverage:** each n starts on its own date: n = 5 from 2025-12-27, n = 20 from 2026-01-11, n = 50 from 2026-02-10 and n = 200 from 2026-07-10, each at 00:00 UTC. A window that ends before its n's start is empty with `meta.coverage_from` and `meta.notice`; a window that straddles it is served from it.
+
+**Buckets:** each bucket carries its last reading, as of its end (`calculated_at`); the bucket still forming carries the reading as of the newest settled minute, about 4 minutes before now. Percentages are never averaged across buckets. Buckets open on UTC epoch boundaries (`1d` is the UTC day).
+
+**Pagination:** a page holds up to `limit` buckets whose open is in `[start, end]`, oldest first. Set both `start` and `end` when paging, because the default window moves with the clock, and pass `meta.next_cursor` back with the other parameters unchanged until `meta.has_more` is `false`. The cursor is opaque and is not a `calculated_at` value.
+
+**Finality:** `is_final` is true once every candle the reading uses is final; such a reading changes only if those candles are rebuilt.
+
+**Credits:** 1 credit per request.
 
 </dd>
 </dl>
@@ -721,7 +896,206 @@ Get historical aggregate HIP-3 breadth snapshots. Each row reports the percentag
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveVwap();
+  const response = await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveMa({
+    n: NVariantBhuskm._5,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseMaBreadthReadingArray
+} catch (err) {
+  // TODO: Handle 'err' of type Hip3BuilderPerpsBreadth.GetHip3BreadthAboveMaError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.hip3BuilderPerpsBreadth
+  .getHip3BreadthAboveMa({ n: NVariantBhuskm._5, XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseMaBreadthReadingArray
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>n</code> | <code>[NVariantBhuskm](src/models/nvariant-bhuskm.ts)</code> | The moving average's length in days. Required; there is no default, because each length answers a different question and starts on its own date. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the window, inclusive. Defaults to 24 hours before `end`, so set it explicitly when paging: the default moves with the clock. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the window, inclusive. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Bucket width (default: 1m), on UTC epoch boundaries. Each bucket carries its last reading; percentages are never averaged.<br>**Default**: "1m" |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Buckets per page (default: 100, max: 1,000). A larger value is read as 1,000.<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveMa(request)`
+
+- **OnSuccess**: <code>[ApiResponseMaBreadthReadingArray](src/models/api-response-ma-breadth-reading-array.ts)</code>
+- **OnError**: throws <code>[Hip3BuilderPerpsBreadth.GetHip3BreadthAboveMaError](src/resources/hip3-builder-perps-breadth.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveMa(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseMaBreadthReadingArray, Hip3BuilderPerpsBreadth.GetHip3BreadthAboveMaError&gt;</code>, with `result.value` of type <code>[ApiResponseMaBreadthReadingArray](src/models/api-response-ma-breadth-reading-array.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getHip3BreadthAboveMaCurrent(request: Hip3BuilderPerpsBreadth.GetHip3BreadthAboveMaCurrentRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseMaBreadthReading, Hip3BuilderPerpsBreadth.GetHip3BreadthAboveMaCurrentError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+Get the newest one-minute reading of the share of HIP-3 perps above their n-day moving average, as of the newest settled minute, about 4 minutes before now. It takes `n` only and answers 400 `invalid_parameter` for any window parameter; use the history route for a window. `n` is required: 5, 20, 50 or 200. Method `ma-breadth/1`: every perp HIP-3 builders have listed is a candidate from its first one-minute candle on. A candidate's price is its last one-minute close before the reading; one with no close in the 24 hours before is excluded as `excluded_stale_price`, which is where a delisted perp is counted. Its average is the mean of its daily closes (each UTC day's last one-minute close, carried through a day without one) over the n UTC days before the reading's day; a younger perp is excluded as `excluded_short_history`. `value_pct` and `distance` are null when nothing is eligible, never 0. `coverage_ratio` depends on n and falls as perps delist: it is not a data-quality measure and is not comparable with breadth above session VWAP. Included with the Build, Pro, Scale and Enterprise plans. A key on another plan receives 403 `forbidden` naming the dataset, the plans that include it and where to upgrade, and is not charged.
+
+**Coverage:** each n starts on its own date: n = 5 from 2025-12-27, n = 20 from 2026-01-11, n = 50 from 2026-02-10 and n = 200 from 2026-07-10, each at 00:00 UTC.
+
+**Credits:** 1 credit per request.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveMaCurrent({
+    n: NVariantBhuskm._5,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseMaBreadthReading
+} catch (err) {
+  // TODO: Handle 'err' of type Hip3BuilderPerpsBreadth.GetHip3BreadthAboveMaCurrentError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.hip3BuilderPerpsBreadth
+  .getHip3BreadthAboveMaCurrent({ n: NVariantBhuskm._5, XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseMaBreadthReading
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>n</code> | <code>[NVariantBhuskm](src/models/nvariant-bhuskm.ts)</code> | The moving average's length in days. Required; there is no default, because each length answers a different question and starts on its own date. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveMaCurrent(request)`
+
+- **OnSuccess**: <code>[ApiResponseMaBreadthReading](src/models/api-response-ma-breadth-reading.ts)</code>
+- **OnError**: throws <code>[Hip3BuilderPerpsBreadth.GetHip3BreadthAboveMaCurrentError](src/resources/hip3-builder-perps-breadth.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveMaCurrent(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseMaBreadthReading, Hip3BuilderPerpsBreadth.GetHip3BreadthAboveMaCurrentError&gt;</code>, with `result.value` of type <code>[ApiResponseMaBreadthReading](src/models/api-response-ma-breadth-reading.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getHip3BreadthAboveVwap(request?: Hip3BuilderPerpsBreadth.GetHip3BreadthAboveVwapRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseBreadthSnapshotArray, Hip3BuilderPerpsBreadth.GetHip3BreadthAboveVwapError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+Get historical aggregate HIP-3 breadth snapshots. Each row reports the percentage of eligible instruments above their current UTC-session VWAP and its auditable counts. Eligibility excludes instruments with no session volume or a last completed candle older than 5 minutes, so coverage varies by market hours. `start` and `end` are Unix timestamps in milliseconds. If omitted, `start` defaults independently to now minus 24 hours and `end` defaults to now; the start default is not derived from a supplied `end`. The optional `interval` downsamples by selecting the last stored snapshot in each bucket; percentages are never averaged because the denominator can vary. The optional `cursor` is an epoch-millisecond timestamp from `meta.next_cursor` and is exclusive. Validated snapshots are stored every minute when the calculation passes its invariants; failed or invalid calculations do not create a row. `calculated_at` is the UTC cutoff used to calculate each validated snapshot, not a source-freshness guarantee. HIP-3 history begins 2026-08-28; there is no pre-launch history.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveVwap({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseBreadthSnapshotArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsBreadth.GetHip3BreadthAboveVwapError, discriminated with 'err.payload.kind'
@@ -737,7 +1111,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveVwap().asApiResult();
+const result = await client.hip3BuilderPerpsBreadth
+  .getHip3BreadthAboveVwap({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseBreadthSnapshotArray
@@ -756,11 +1132,12 @@ if (result.ok) {
 
 | Name | Type | Description |
 | --- | --- | --- |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | Cursor timestamp in Unix milliseconds. Pass `meta.next_cursor` from the prior response; results after this timestamp are returned. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults independently to now minus 24 hours; this default is not derived from a supplied `end`. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of snapshots (default: 100, max: 1000).<br>**Default**: 100 |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Optional aggregation interval. Downsampled intervals select the last stored snapshot in each bucket; percentages are never averaged. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -791,7 +1168,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getHip3BreadthAboveVwapCurrent(options?: RequestOptions): ApiPromise&lt;ApiResponseBreadthSnapshot, Hip3BuilderPerpsBreadth.GetHip3BreadthAboveVwapCurrentError&gt;</code></summary>
+<summary><code>getHip3BreadthAboveVwapCurrent(request?: Hip3BuilderPerpsBreadth.GetHip3BreadthAboveVwapCurrentRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseBreadthSnapshot, Hip3BuilderPerpsBreadth.GetHip3BreadthAboveVwapCurrentError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -801,7 +1178,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get the latest aggregate percentage of eligible HIP-3 instruments trading above their current UTC-session VWAP. Each instrument contributes one vote; VWAP uses candle quote volume divided by base volume and compares the last completed 1-minute candle close. The session resets at 00:00 UTC. Instruments with no session volume or a last completed candle older than 5 minutes are excluded, so coverage varies by market hours. `value_pct` is null when no instruments are eligible, never 0. This route is aggregate-only and does not expose per-symbol VWAPs. Snapshots are written every minute. Data collection begins August 28, 2026.
+Get the latest validated aggregate percentage of eligible HIP-3 instruments trading above their current UTC-session VWAP. Each instrument contributes one vote; VWAP uses candle quote volume divided by base volume and compares the last completed 1-minute candle close. The session resets at 00:00 UTC. Instruments with no session volume or a last completed candle older than 5 minutes are excluded, so coverage varies by market hours. `value_pct` is null when no instruments are eligible, never 0. HIP-3 `namespaces` maps are keyed by builder namespace when counts are nonzero; this route is aggregate-only and does not expose per-symbol VWAPs. Validated snapshots are stored every minute when the calculation passes its invariants; failed or invalid calculations do not create a row. `calculated_at` is the UTC cutoff used to calculate the validated snapshot, not a source-freshness guarantee. HIP-3 history begins 2026-08-28; there is no pre-launch history.
 
 </dd>
 </dl>
@@ -813,7 +1190,9 @@ Get the latest aggregate percentage of eligible HIP-3 instruments trading above 
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveVwapCurrent();
+  const response = await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveVwapCurrent({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseBreadthSnapshot
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsBreadth.GetHip3BreadthAboveVwapCurrentError, discriminated with 'err.payload.kind'
@@ -829,7 +1208,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveVwapCurrent().asApiResult();
+const result = await client.hip3BuilderPerpsBreadth
+  .getHip3BreadthAboveVwapCurrent({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseBreadthSnapshot
@@ -841,17 +1222,29 @@ if (result.ok) {
 </dd>
 </dl>
 
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
 ### Response
 
 <dl>
 <dd>
 
-**Direct**: `await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveVwapCurrent()`
+**Direct**: `await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveVwapCurrent(request)`
 
 - **OnSuccess**: <code>[ApiResponseBreadthSnapshot](src/models/api-response-breadth-snapshot.ts)</code>
 - **OnError**: throws <code>[Hip3BuilderPerpsBreadth.GetHip3BreadthAboveVwapCurrentError](src/resources/hip3-builder-perps-breadth.ts)</code>, with `err.payload` discriminated on `kind`
 
-**As ApiResult**: `await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveVwapCurrent().asApiResult()`
+**As ApiResult**: `await client.hip3BuilderPerpsBreadth.getHip3BreadthAboveVwapCurrent(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseBreadthSnapshot, Hip3BuilderPerpsBreadth.GetHip3BreadthAboveVwapCurrentError&gt;</code>, with `result.value` of type <code>[ApiResponseBreadthSnapshot](src/models/api-response-breadth-snapshot.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
@@ -897,7 +1290,10 @@ Get historical OHLCV candle data aggregated from HIP-3 trades. Coverage is symbo
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsCandles.getHip3Candles({ symbol: "km:US500" });
+  const response = await client.hip3BuilderPerpsCandles.getHip3Candles({
+    symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCandleArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsCandles.GetHip3CandlesError, discriminated with 'err.payload.kind'
@@ -913,7 +1309,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip3BuilderPerpsCandles.getHip3Candles({ symbol: "km:US500" }).asApiResult();
+const result = await client.hip3BuilderPerpsCandles
+  .getHip3Candles({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseCandleArray
@@ -933,11 +1331,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive. |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>interval?</code> | <code>[Interval0XArchiveHip3BuilderPerpsCandlesApi](src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts)</code> | Candle interval (default: 1h)<br>**Default**: "1h" |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 10000)<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>interval?</code> | <code>[Interval0XarchiveHip3BuilderPerpsCandlesApi](src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts)</code> | Candle interval (default: 1h)<br>**Default**: "1h" |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of candles (default: 100, max: 10000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -982,7 +1381,13 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get hourly cumulative volume delta buckets for a HIP-3 builder-perp symbol. Live responses currently meter this route at 1 credit per request. Preserve the builder prefix and symbol case.
+Get cumulative volume delta buckets for a HIP-3 builder-perp symbol: taker buy and sell notional per bucket, their difference, and a running total. Intervals of 1h and longer roll up hourly totals; 1m, 5m, 15m and 30m are summed from taker fills. Live responses currently meter this route at 1 credit per request. Preserve the builder prefix and symbol case.
+
+**Buckets:** each bucket is labelled by its open time in UTC and is omitted when it holds no trades. 4h, 1d and 1w buckets open on UTC epoch boundaries, so 1w buckets open on Thursdays. Below 1h, a bucket is returned when it opens inside `[start, end]`, and it always covers its full interval. From 1h up, each bucket sums the hours that open inside `[start, end]`, so at 4h, 1d and 1w the first and last buckets of a window can be partial.
+
+**Pagination:** a page holds up to `limit` buckets (default 500, max 10000). While more buckets may follow inside `[start, end]`, `meta.next_cursor` is set: pass it back as `cursor` with `start`, `end` and `interval` unchanged, and stop when it is absent. Below 1h a page can hold fewer than `limit` buckets and still carry a cursor, so stop on the cursor, not on a short page. At the default `limit`, a window of up to 500 buckets is always one page. Without `start` or `cursor`, the response is the newest `limit` buckets of the 24 hours before `end` (or before now, when `end` is later), with no cursor.
+
+**Running total:** `cumulative_delta` is a running total of `delta` from the first bucket of each response, so it restarts on every page. To join pages, rebuild it from `delta`. A response that is one page of several says so in `meta.notice`.
 
 </dd>
 </dl>
@@ -994,7 +1399,10 @@ Get hourly cumulative volume delta buckets for a HIP-3 builder-perp symbol. Live
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsConvenience.getHip3Cvd({ symbol: "km:US500" });
+  const response = await client.hip3BuilderPerpsConvenience.getHip3Cvd({
+    symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCvdBucketArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsConvenience.GetHip3CvdError, discriminated with 'err.payload.kind'
@@ -1010,7 +1418,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip3BuilderPerpsConvenience.getHip3Cvd({ symbol: "km:US500" }).asApiResult();
+const result = await client.hip3BuilderPerpsConvenience
+  .getHip3Cvd({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseCvdBucketArray
@@ -1030,9 +1440,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol with builder prefix. Case-sensitive. |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults depend on the route family. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>interval?</code> | <code>[IntervalGetHip3Cvd](src/models/interval-get-hip3-cvd.ts)</code> | Aggregation interval. Supported public buckets are 1h, 4h, 1d, and 1w.<br>**Default**: "1h" |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. When omitted, and no `cursor` is sent, the window is the 24 hours before `end` and the newest `limit` buckets of it are returned. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>interval?</code> | <code>[IntervalGetHip3Cvd](src/models/interval-get-hip3-cvd.ts)</code> | Bucket width (default: 1h). Intervals of 1h and longer roll up hourly totals; 1m, 5m, 15m and 30m are summed from taker fills. Any other value returns 400.<br>**Default**: "1h" |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. Returns the buckets that open after it. Send it with the same `start`, `end` and `interval`. |
+| <code>limit?</code> | <code>number</code> | Buckets per page (default: 500, max: 10000)<br>**Default**: 500 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -1085,7 +1498,10 @@ Check when data was last updated for each data type for a specific HIP-3 coin. C
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsConvenience.getHip3Freshness({ symbol: "km:US500" });
+  const response = await client.hip3BuilderPerpsConvenience.getHip3Freshness({
+    symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCoinFreshness
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsConvenience.GetHip3FreshnessError, discriminated with 'err.payload.kind'
@@ -1102,7 +1518,7 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsConvenience
-  .getHip3Freshness({ symbol: "km:US500" })
+  .getHip3Freshness({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -1123,6 +1539,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol (case-sensitive, e.g., km:US500) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -1175,7 +1592,10 @@ Get mark/oracle/mid price history. Lightweight projection of open interest data.
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsConvenience.getHip3PriceHistory({ symbol: "km:US500" });
+  const response = await client.hip3BuilderPerpsConvenience.getHip3PriceHistory({
+    symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponsePriceSnapshotArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsConvenience.GetHip3PriceHistoryError, discriminated with 'err.payload.kind'
@@ -1192,7 +1612,7 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsConvenience
-  .getHip3PriceHistory({ symbol: "km:US500" })
+  .getHip3PriceHistory({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -1213,11 +1633,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol (case-sensitive, e.g., km:US500) |
-| <code>start?</code> | <code>number</code> | Start timestamp in milliseconds |
-| <code>end?</code> | <code>number</code> | End timestamp in milliseconds |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -1270,7 +1691,10 @@ Get a combined market summary including price, mid price, funding, and open inte
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsConvenience.getHip3Summary({ symbol: "km:US500" });
+  const response = await client.hip3BuilderPerpsConvenience.getHip3Summary({
+    symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCoinSummary
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsConvenience.GetHip3SummaryError, discriminated with 'err.payload.kind'
@@ -1286,7 +1710,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip3BuilderPerpsConvenience.getHip3Summary({ symbol: "km:US500" }).asApiResult();
+const result = await client.hip3BuilderPerpsConvenience
+  .getHip3Summary({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseCoinSummary
@@ -1306,6 +1732,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol (case-sensitive, e.g., km:US500) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -1366,7 +1793,7 @@ try {
     symbol: "km:US500",
     start: 1767225600000,
     end: 1767229200000,
-    cursor: "1767225600000_1023882395",
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseL2OrderBookDiffArray
 } catch (err) {
@@ -1388,7 +1815,7 @@ const result = await client.hip3BuilderPerpsFullDepthL2OrderBook
     symbol: "km:US500",
     start: 1767225600000,
     end: 1767229200000,
-    cursor: "1767225600000_1023882395",
+    XArchiveVersion0: XArchiveVersion0._20261001,
   })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
@@ -1410,10 +1837,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination in `timestamp_ms_block_number` form from the previous response's `next_cursor`. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of diff events (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -1454,7 +1882,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get paginated full-depth L2 checkpoint snapshots derived from L4 data for HIP-3 from March 10, 2026 onward. The route returns full checkpoint depth; it does not currently accept a per-request depth override.
+Get paginated full-depth L2 checkpoint snapshots derived from L4 data for HIP-3 from April 1, 2026 01:09 UTC onward. The route returns full checkpoint depth; it does not currently accept a per-request depth override.
 
 </dd>
 </dl>
@@ -1470,6 +1898,8 @@ try {
     symbol: "km:US500",
     start: 1767225600000,
     end: 1767229200000,
+    depth: 200,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseFullDepthL2OrderBookArray
 } catch (err) {
@@ -1487,7 +1917,13 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsFullDepthL2OrderBook
-  .getHip3FullDepthL2History({ symbol: "km:US500", start: 1767225600000, end: 1767229200000 })
+  .getHip3FullDepthL2History({
+    symbol: "km:US500",
+    start: 1767225600000,
+    end: 1767229200000,
+    depth: 200,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -1508,10 +1944,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination (timestamp from previous response's `next_cursor`) |
-| <code>limit?</code> | <code>number</code> | Maximum number of checkpoint snapshots (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of checkpoint snapshots (default: 100, max: 100).<br>**Default**: 100 |
+| <code>depth?</code> | <code>number</code> | Price levels per side in each snapshot, capped by the plan's order book depth. Omit it for the plan's depth. `bid_levels` and `ask_levels` still report the book's own level counts. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -1552,7 +1990,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get a full-depth aggregated L2 order book snapshot derived from L4 data for HIP-3. Use this route when you need full-depth aggregated L2 from March 10, 2026 onward. The native /orderbook route remains capped at 20 venue-native levels.
+Get a full-depth aggregated L2 order book snapshot derived from L4 data for HIP-3. Use this route when you need full-depth aggregated L2 from April 1, 2026 01:09 UTC onward. The native /orderbook route remains capped at 20 venue-native levels.
 
 </dd>
 </dl>
@@ -1568,6 +2006,7 @@ try {
     symbol: "km:US500",
     timestamp: 1767225600000,
     depth: 200,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseFullDepthL2OrderBook
 } catch (err) {
@@ -1585,7 +2024,12 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsFullDepthL2OrderBook
-  .getHip3FullDepthL2Orderbook({ symbol: "km:US500", timestamp: 1767225600000, depth: 200 })
+  .getHip3FullDepthL2Orderbook({
+    symbol: "km:US500",
+    timestamp: 1767225600000,
+    depth: 200,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -1606,8 +2050,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500) |
-| <code>timestamp?</code> | <code>number</code> | Unix timestamp in milliseconds. If not provided, returns the latest full-depth L2 snapshot. |
+| <code>timestamp?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Instant to read. If not provided, returns the latest full-depth L2 snapshot. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>depth?</code> | <code>number</code> | Requested aggregated L2 levels per side. This dedicated route returns all available aggregated levels for the selected symbol and checkpoint. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -1664,7 +2109,10 @@ Get the latest funding rate for a HIP-3 Builder Perps coin. Availability is symb
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsFunding.getCurrentHip3Funding({ symbol: "km:US500" });
+  const response = await client.hip3BuilderPerpsFunding.getCurrentHip3Funding({
+    symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseFundingRate
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsFunding.GetCurrentHip3FundingError, discriminated with 'err.payload.kind'
@@ -1681,7 +2129,7 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsFunding
-  .getCurrentHip3Funding({ symbol: "km:US500" })
+  .getCurrentHip3Funding({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -1702,6 +2150,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -1754,7 +2203,10 @@ Get historical funding rates for a HIP-3 Builder Perps coin. Coverage is symbol-
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsFunding.getHip3FundingHistory({ symbol: "km:US500" });
+  const response = await client.hip3BuilderPerpsFunding.getHip3FundingHistory({
+    symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseFundingRateArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsFunding.GetHip3FundingHistoryError, discriminated with 'err.payload.kind'
@@ -1771,7 +2223,7 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsFunding
-  .getHip3FundingHistory({ symbol: "km:US500" })
+  .getHip3FundingHistory({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -1792,11 +2244,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive. |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval. When omitted, returns raw ~10 sec updates. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -1853,7 +2306,10 @@ Get a specific HIP-3 instrument by coin name with latest market data. Coin names
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsInstruments.getHip3Instrument({ symbol: "km:US500" });
+  const response = await client.hip3BuilderPerpsInstruments.getHip3Instrument({
+    symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseHip3Instrument
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsInstruments.GetHip3InstrumentError, discriminated with 'err.payload.kind'
@@ -1870,7 +2326,7 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsInstruments
-  .getHip3Instrument({ symbol: "km:US500" })
+  .getHip3Instrument({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -1891,6 +2347,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol name (e.g., km:US500, xyz:XYZ100). Case-sensitive. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -1921,7 +2378,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>listHip3Instruments(options?: RequestOptions): ApiPromise&lt;ApiResponseHip3InstrumentArray, Hip3BuilderPerpsInstruments.ListHip3InstrumentsError&gt;</code></summary>
+<summary><code>listHip3Instruments(request?: Hip3BuilderPerpsInstruments.ListHip3InstrumentsRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseHip3InstrumentArray, Hip3BuilderPerpsInstruments.ListHip3InstrumentsError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -1943,7 +2400,9 @@ List currently available HIP-3 builder-deployed perpetuals with latest market da
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsInstruments.listHip3Instruments();
+  const response = await client.hip3BuilderPerpsInstruments.listHip3Instruments({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseHip3InstrumentArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsInstruments.ListHip3InstrumentsError, discriminated with 'err.payload.kind'
@@ -1959,7 +2418,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip3BuilderPerpsInstruments.listHip3Instruments().asApiResult();
+const result = await client.hip3BuilderPerpsInstruments
+  .listHip3Instruments({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseHip3InstrumentArray
@@ -1971,17 +2432,29 @@ if (result.ok) {
 </dd>
 </dl>
 
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
 ### Response
 
 <dl>
 <dd>
 
-**Direct**: `await client.hip3BuilderPerpsInstruments.listHip3Instruments()`
+**Direct**: `await client.hip3BuilderPerpsInstruments.listHip3Instruments(request)`
 
 - **OnSuccess**: <code>[ApiResponseHip3InstrumentArray](src/models/api-response-hip3-instrument-array.ts)</code>
 - **OnError**: throws <code>[Hip3BuilderPerpsInstruments.ListHip3InstrumentsError](src/resources/hip3-builder-perps-instruments.ts)</code>, with `err.payload` discriminated on `kind`
 
-**As ApiResult**: `await client.hip3BuilderPerpsInstruments.listHip3Instruments().asApiResult()`
+**As ApiResult**: `await client.hip3BuilderPerpsInstruments.listHip3Instruments(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseHip3InstrumentArray, Hip3BuilderPerpsInstruments.ListHip3InstrumentsError&gt;</code>, with `result.value` of type <code>[ApiResponseHip3InstrumentArray](src/models/api-response-hip3-instrument-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
@@ -2027,6 +2500,7 @@ try {
     symbol: "km:US500",
     start: 1767225600000,
     end: 1767312000000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type V1HyperliquidHip3OrderbookL4DiffsResponse
 } catch (err) {
@@ -2044,7 +2518,12 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsL4OrderBook
-  .getHip3L4Diffs({ symbol: "km:US500", start: 1767225600000, end: 1767312000000 })
+  .getHip3L4Diffs({
+    symbol: "km:US500",
+    start: 1767225600000,
+    end: 1767312000000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -2065,10 +2544,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500) |
-| <code>start?</code> | <code>number</code> | Start of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>end?</code> | <code>number</code> | End of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 1000, max: 10000)<br>**Default**: 1000 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -2125,6 +2605,7 @@ try {
     symbol: "km:US500",
     start: 1767225600000,
     end: 1767312000000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseL4OrderBookArray
 } catch (err) {
@@ -2142,7 +2623,12 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsL4OrderBook
-  .getHip3L4History({ symbol: "km:US500", start: 1767225600000, end: 1767312000000 })
+  .getHip3L4History({
+    symbol: "km:US500",
+    start: 1767225600000,
+    end: 1767312000000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -2163,10 +2649,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500) |
-| <code>start?</code> | <code>number</code> | Start of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>end?</code> | <code>number</code> | End of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>cursor?</code> | <code>number</code> | Timestamp cursor in Unix milliseconds from the previous response metadata. |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of checkpoints (default: 10, max: 10).<br>**Default**: 10 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -2223,6 +2710,7 @@ try {
     symbol: "km:US500",
     timestamp: 1767225600000,
     depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseL4OrderBook
 } catch (err) {
@@ -2240,7 +2728,12 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsL4OrderBook
-  .getHip3L4Orderbook({ symbol: "km:US500", timestamp: 1767225600000, depth: 20 })
+  .getHip3L4Orderbook({
+    symbol: "km:US500",
+    timestamp: 1767225600000,
+    depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -2261,8 +2754,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500) |
-| <code>timestamp?</code> | <code>number</code> | Unix timestamp in milliseconds for the HIP-3 snapshot. If omitted, returns the latest snapshot. ISO 8601 strings are rejected. |
+| <code>timestamp?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Instant of the HIP-3 snapshot. If omitted, returns the latest snapshot. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>depth?</code> | <code>number</code> | Maximum number of resting orders retained per side for this HIP-3 L4 snapshot. Omit for the full stored depth. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -2322,6 +2816,7 @@ try {
   const response = await client.hip3BuilderPerpsLiquidations.getHip3LiquidationVolume({
     symbol: "hyna:BTC",
     start: 1769922000000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseLiquidationVolumeArray
 } catch (err) {
@@ -2339,7 +2834,11 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsLiquidations
-  .getHip3LiquidationVolume({ symbol: "hyna:BTC", start: 1769922000000 })
+  .getHip3LiquidationVolume({
+    symbol: "hyna:BTC",
+    start: 1769922000000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -2360,11 +2859,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 trading pair symbol (e.g., hyna:BTC, km:US500). Case-sensitive. |
-| <code>start</code> | <code>number</code> | Start timestamp (Unix milliseconds) |
-| <code>end?</code> | <code>number</code> | End timestamp (Unix milliseconds). Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | Pagination cursor (timestamp in milliseconds) |
-| <code>limit?</code> | <code>number</code> | Maximum buckets to return (1-1000)<br>**Default**: 1000 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24 hours ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum buckets to return (default: 100, max: 1000).<br>**Default**: 100 |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval<br>**Default**: "1h" |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -2420,6 +2920,7 @@ try {
   const response = await client.hip3BuilderPerpsLiquidations.getHip3Liquidations({
     symbol: "hyna:BTC",
     start: 1769922000000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseLiquidationArray
 } catch (err) {
@@ -2437,7 +2938,11 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsLiquidations
-  .getHip3Liquidations({ symbol: "hyna:BTC", start: 1769922000000 })
+  .getHip3Liquidations({
+    symbol: "hyna:BTC",
+    start: 1769922000000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -2458,10 +2963,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 trading pair symbol (e.g., hyna:BTC, km:US500). Case-sensitive. |
-| <code>start</code> | <code>number</code> | Start timestamp (Unix milliseconds) |
-| <code>end?</code> | <code>number</code> | End timestamp (Unix milliseconds). Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | Pagination cursor (format: {timestamp_ms}_{trade_id}) |
-| <code>limit?</code> | <code>number</code> | Maximum records to return (1-1000)<br>**Default**: 1000 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24 hours ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum records to return (default: 100, max: 1000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -2520,6 +3026,7 @@ Get the latest open interest value for a HIP-3 Builder Perps coin. Availability 
 try {
   const response = await client.hip3BuilderPerpsOpenInterest.getCurrentHip3OpenInterest({
     symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseOpenInterest
 } catch (err) {
@@ -2537,7 +3044,7 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsOpenInterest
-  .getCurrentHip3OpenInterest({ symbol: "km:US500" })
+  .getCurrentHip3OpenInterest({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -2558,6 +3065,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -2610,7 +3118,10 @@ Get historical open interest data for a HIP-3 Builder Perps coin. Coverage is sy
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsOpenInterest.getHip3OpenInterest({ symbol: "km:US500" });
+  const response = await client.hip3BuilderPerpsOpenInterest.getHip3OpenInterest({
+    symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseOpenInterestArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsOpenInterest.GetHip3OpenInterestError, discriminated with 'err.payload.kind'
@@ -2627,7 +3138,7 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsOpenInterest
-  .getHip3OpenInterest({ symbol: "km:US500" })
+  .getHip3OpenInterest({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -2648,11 +3159,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive. |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval. When omitted, returns raw ~10 sec updates. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -2709,7 +3221,10 @@ Get the instantaneous discovery bounds for a HIP-3 market using the current refe
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsOracle.getHip3OracleDiscoveryBounds({ symbol: "km:US500" });
+  const response = await client.hip3BuilderPerpsOracle.getHip3OracleDiscoveryBounds({
+    symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseHip3OracleDiscoveryBounds
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsOracle.GetHip3OracleDiscoveryBoundsError, discriminated with 'err.payload.kind'
@@ -2726,7 +3241,7 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsOracle
-  .getHip3OracleDiscoveryBounds({ symbol: "km:US500" })
+  .getHip3OracleDiscoveryBounds({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -2747,6 +3262,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol with builder prefix. Case-sensitive. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -2799,7 +3315,10 @@ Get the latest deployer-pushed external reference price and mark price for a HIP
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsOracle.getHip3OracleExternalPrice({ symbol: "km:US500" });
+  const response = await client.hip3BuilderPerpsOracle.getHip3OracleExternalPrice({
+    symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseHip3OracleExternalPrice
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsOracle.GetHip3OracleExternalPriceError, discriminated with 'err.payload.kind'
@@ -2816,7 +3335,7 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsOracle
-  .getHip3OracleExternalPrice({ symbol: "km:US500" })
+  .getHip3OracleExternalPrice({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -2837,6 +3356,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol with builder prefix. Case-sensitive. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -2897,6 +3417,7 @@ try {
     symbol: "km:US500",
     timestamp: 1739750400000,
     depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseOrderBook
 } catch (err) {
@@ -2914,7 +3435,12 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsOrderBook
-  .getHip3Orderbook({ symbol: "km:US500", timestamp: 1739750400000, depth: 20 })
+  .getHip3Orderbook({
+    symbol: "km:US500",
+    timestamp: 1739750400000,
+    depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -2935,8 +3461,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol name (e.g., xyz:XYZ100) |
-| <code>timestamp?</code> | <code>number</code> | Unix timestamp in milliseconds. If not provided, returns latest snapshot. |
+| <code>timestamp?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Instant to read. If not provided, returns latest snapshot. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>depth?</code> | <code>number</code> | Requested price levels per side for this native venue snapshot. Hyperliquid native L2 data is capped at 20 levels per side; values above 20 do not return full depth on this route. Use the /l2 routes for full-depth aggregated L2. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -2989,7 +3516,10 @@ Get historical venue-native HIP-3 L2 order book snapshots within a time range. H
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsOrderBook.getHip3OrderbookHistory({ symbol: "km:US500" });
+  const response = await client.hip3BuilderPerpsOrderBook.getHip3OrderbookHistory({
+    symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseOrderBookArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsOrderBook.GetHip3OrderbookHistoryError, discriminated with 'err.payload.kind'
@@ -3006,7 +3536,7 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsOrderBook
-  .getHip3OrderbookHistory({ symbol: "km:US500" })
+  .getHip3OrderbookHistory({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -3027,11 +3557,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive. |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>depth?</code> | <code>number</code> | Requested price levels per side for this native venue snapshot. Hyperliquid native L2 data is capped at 20 levels per side; values above 20 do not return full depth on this route. Use the /l2 routes for full-depth aggregated L2. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -3076,7 +3607,11 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get per-minute order flow aggregation for a HIP-3 symbol. Shows order placement and cancellation rates over time.
+Get order flow aggregation for a HIP-3 symbol, in buckets of `interval` (1m by default). Shows order placement and cancellation rates over time.
+
+**Buckets:** each bucket is labelled by its open time in UTC, and buckets open on multiples of the bucket width since the Unix epoch. A bucket with no order events is omitted. A bucket counts only the events inside `[start, end)`, so when `start` or `end` falls inside a bucket, that first or last bucket is partial; `start` and `end` on bucket opens give whole buckets.
+
+**Pagination:** results are oldest first. When `meta.has_more` is `true`, pass the string `meta.next_cursor` unchanged as `cursor` with the same filters to get the next page. Stop when `meta.has_more` is `false`.
 
 </dd>
 </dl>
@@ -3092,6 +3627,7 @@ try {
     symbol: "km:US500",
     start: 1767225600000,
     end: 1767225600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type V1HyperliquidHip3OrdersFlowResponse
 } catch (err) {
@@ -3109,7 +3645,12 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsOrders
-  .getHip3OrderFlow({ symbol: "km:US500", start: 1767225600000, end: 1767225600000 })
+  .getHip3OrderFlow({
+    symbol: "km:US500",
+    start: 1767225600000,
+    end: 1767225600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -3130,11 +3671,13 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500) |
-| <code>start?</code> | <code>number</code> | Start timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>end?</code> | <code>number</code> | End timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 1000, max: 10000)<br>**Default**: 1000 |
-| <code>granularity?</code> | <code>[Granularity](src/models/granularity.ts)</code> | Aggregation granularity |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp, inclusive (default: 24 hours before now). Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp, exclusive (default: now). Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Pagination cursor: use the string `meta.next_cursor` returned when `meta.has_more` is `true`, passed back unchanged with the same filters. Do not parse or construct it. Stop when `meta.has_more` is `false`. |
+| <code>limit?</code> | <code>number</code> | Maximum number of buckets, oldest first (default: 1000, max: 10000)<br>**Default**: 1000 |
+| <code>interval?</code> | <code>[Interval0XarchiveHip3BuilderPerpsOrdersApi](src/models/interval0-xarchive-hip3-builder-perps-orders-api.ts)</code> | Bucket width: `1m` (default), `5m`, `15m` or `1h`. Case-sensitive. Any other value answers 400.<br>**Default**: "1m" |
+| <code>granularity?</code> | <code>[Granularity](src/models/granularity.ts)</code> | Deprecated alias of `interval`. `interval` wins when both are sent.<br>**Default**: "1m" |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -3191,6 +3734,9 @@ try {
     symbol: "km:US500",
     start: 1767225600000,
     end: 1767225600000,
+    status: "filled",
+    orderType: "Limit",
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type V1HyperliquidHip3OrdersHistoryResponse
 } catch (err) {
@@ -3208,7 +3754,14 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsOrders
-  .getHip3OrderHistory({ symbol: "km:US500", start: 1767225600000, end: 1767225600000 })
+  .getHip3OrderHistory({
+    symbol: "km:US500",
+    start: 1767225600000,
+    end: 1767225600000,
+    status: "filled",
+    orderType: "Limit",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -3229,14 +3782,15 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500) |
-| <code>start?</code> | <code>number</code> | Start timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>end?</code> | <code>number</code> | End timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 1000, max: 10000)<br>**Default**: 1000 |
-| <code>status?</code> | <code>[Status0XArchiveHip3BuilderPerpsOrdersApi](src/models/status0-xarchive-hip3-builder-perps-orders-api.ts)</code> | Filter by order status |
-| <code>orderType?</code> | <code>[OrderType](src/models/order-type.ts)</code> | Filter by order type |
-| <code>triggered?</code> | <code>boolean</code> | Filter by whether order was triggered |
-| <code>user?</code> | <code>string</code> | Filter by user wallet address |
+| <code>status?</code> | <code>string</code> | Keep events whose status equals this value exactly (case-sensitive), as Hyperliquid names it: for example `open`, `filled`, `canceled`, `triggered`, `rejected`, `marginCanceled`, `reduceOnlyCanceled`, `selfTradeCanceled` or `siblingFilledCanceled`. |
+| <code>orderType?</code> | <code>string</code> | Keep events whose order type equals this value exactly (case-sensitive), as Hyperliquid names it: for example `Limit`, `Stop Market`, `Stop Limit`, `Take Profit Market` or `Take Profit Limit`. |
+| <code>triggered?</code> | <code>boolean</code> | `true` keeps only events with status `triggered`; `false` keeps every other event. Omit it for all events. |
+| <code>user?</code> | <code>string</code> | Keep events for this wallet address. Exact match: send the address as it appears in responses (lowercase `0x` hex). |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -3293,6 +3847,7 @@ try {
     symbol: "km:US500",
     start: 1767225600000,
     end: 1767225600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type V1HyperliquidHip3OrdersTpslResponse
 } catch (err) {
@@ -3310,7 +3865,12 @@ try {
 
 ```ts
 const result = await client.hip3BuilderPerpsOrders
-  .getHip3Tpsl({ symbol: "km:US500", start: 1767225600000, end: 1767225600000 })
+  .getHip3Tpsl({
+    symbol: "km:US500",
+    start: 1767225600000,
+    end: 1767225600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -3331,11 +3891,13 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500) |
-| <code>start?</code> | <code>number</code> | Start timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>end?</code> | <code>number</code> | End timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 1000, max: 10000)<br>**Default**: 1000 |
 | <code>user?</code> | <code>string</code> | Filter by user wallet address |
+| <code>triggered?</code> | <code>boolean</code> | `true` keeps only events with status `triggered`; `false` keeps every other event. Omit it for all events. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -3353,6 +3915,205 @@ if (result.ok) {
 **As ApiResult**: `await client.hip3BuilderPerpsOrders.getHip3Tpsl(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;V1HyperliquidHip3OrdersTpslResponse, Hip3BuilderPerpsOrders.GetHip3TpslError&gt;</code>, with `result.value` of type <code>[V1HyperliquidHip3OrdersTpslResponse](src/models/v1-hyperliquid-hip3-orders-tpsl-response.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getHip3Twap(request: Hip3BuilderPerpsOrders.GetHip3TwapRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseTwapArray, Hip3BuilderPerpsOrders.GetHip3TwapError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+TWAP order status events: `activated`, `waitingForTrigger`, `finished`, `terminated`, `stopped`, and `error`. Each event carries the TWAP size, executed size and notional, duration, and trigger settings. This route returns the events of one HIP-3 market. History starts June 17, 2026 18:00 UTC; a window that ends before then returns an empty page with `meta.coverage_from` and `meta.notice`. Events are ordered oldest first. Page with `meta.next_cursor` until `meta.has_more` is false. A page never ends partway through a millisecond, so it can hold fewer events than `limit`.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.hip3BuilderPerpsOrders.getHip3Twap({
+    symbol: "xyz:XYZ100",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseTwapArray
+} catch (err) {
+  // TODO: Handle 'err' of type Hip3BuilderPerpsOrders.GetHip3TwapError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.hip3BuilderPerpsOrders
+  .getHip3Twap({ symbol: "xyz:XYZ100", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseTwapArray
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>symbol</code> | <code>string</code> | HIP-3 symbol (case-sensitive, e.g., xyz:XYZ100) |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to 24 hours ago. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to now. |
+| <code>cursor?</code> | <code>string</code> | Value of `meta.next_cursor` from the previous page. The next page starts after it. |
+| <code>limit?</code> | <code>number</code> | Maximum number of events to return (default: 100, max: 1000; larger values are capped at 1000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.hip3BuilderPerpsOrders.getHip3Twap(request)`
+
+- **OnSuccess**: <code>[ApiResponseTwapArray](src/models/api-response-twap-array.ts)</code>
+- **OnError**: throws <code>[Hip3BuilderPerpsOrders.GetHip3TwapError](src/resources/hip3-builder-perps-orders.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.hip3BuilderPerpsOrders.getHip3Twap(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseTwapArray, Hip3BuilderPerpsOrders.GetHip3TwapError&gt;</code>, with `result.value` of type <code>[ApiResponseTwapArray](src/models/api-response-twap-array.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getHip3UserTwap(request: Hip3BuilderPerpsOrders.GetHip3UserTwapRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseTwapArray, Hip3BuilderPerpsOrders.GetHip3UserTwapError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+TWAP order status events: `activated`, `waitingForTrigger`, `finished`, `terminated`, `stopped`, and `error`. Each event carries the TWAP size, executed size and notional, duration, and trigger settings. This route returns the events of one wallet on HIP-3 markets. History starts June 17, 2026 18:00 UTC. Events are ordered oldest first. Page with `meta.next_cursor` until `meta.has_more` is false. A page never ends partway through a millisecond, so it can hold fewer events than `limit`.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.hip3BuilderPerpsOrders.getHip3UserTwap({
+    user: "0x31ca8395cf837de08b24da3f660e77761dfb974b",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseTwapArray
+} catch (err) {
+  // TODO: Handle 'err' of type Hip3BuilderPerpsOrders.GetHip3UserTwapError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.hip3BuilderPerpsOrders
+  .getHip3UserTwap({
+    user: "0x31ca8395cf837de08b24da3f660e77761dfb974b",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseTwapArray
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>user</code> | <code>string</code> | Wallet address: 0x followed by 40 hex characters (case-insensitive). |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to 24 hours ago. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to now. |
+| <code>cursor?</code> | <code>string</code> | Value of `meta.next_cursor` from the previous page. The next page starts after it. |
+| <code>limit?</code> | <code>number</code> | Maximum number of events to return (default: 100, max: 1000; larger values are capped at 1000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.hip3BuilderPerpsOrders.getHip3UserTwap(request)`
+
+- **OnSuccess**: <code>[ApiResponseTwapArray](src/models/api-response-twap-array.ts)</code>
+- **OnError**: throws <code>[Hip3BuilderPerpsOrders.GetHip3UserTwapError](src/resources/hip3-builder-perps-orders.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.hip3BuilderPerpsOrders.getHip3UserTwap(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseTwapArray, Hip3BuilderPerpsOrders.GetHip3UserTwapError&gt;</code>, with `result.value` of type <code>[ApiResponseTwapArray](src/models/api-response-twap-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -3536,7 +4297,7 @@ if (result.ok) {
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-3 symbol in `dex:COIN` form (e.g. xyz:TSLA). |
 | <code>hour?</code> | <code>number</code> | Committed hourly snapshot to read, as an exact UTC hour in Unix milliseconds. Echoed as `meta.snapshot_ts`. Defaults to the latest live snapshot. |
-| <code>side?</code> | <code>[SideLong](src/models/side-long.ts)</code> | Only long or only short positions. |
+| <code>side?</code> | <code>[Side0XarchiveHip3BuilderPerpsPositionsApi](src/models/side0-xarchive-hip3-builder-perps-positions-api.ts)</code> | Only long or only short positions. |
 | <code>minValue?</code> | <code>number</code> | Only positions worth at least this much in USD. |
 | <code>limit?</code> | <code>number</code> | Maximum rows per page (default 100, max 2000).<br>**Default**: 100 |
 | <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. Keep every other parameter unchanged. |
@@ -3860,6 +4621,117 @@ if (result.ok) {
 **As ApiResult**: `await client.hip3BuilderPerpsPositions.getHip3WalletAccountHistory(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseAccountSummaryArray, Hip3BuilderPerpsPositions.GetHip3WalletAccountHistoryError&gt;</code>, with `result.value` of type <code>[ApiResponseAccountSummaryArray](src/models/api-response-account-summary-array.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getHip3WalletFunding(request: Hip3BuilderPerpsPositions.GetHip3WalletFundingRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseFundingPaymentArray, Hip3BuilderPerpsPositions.GetHip3WalletFundingError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+Funding one wallet paid or received in `[start, end)` on HIP-3 dex markets: one row per position per hourly settlement, ordered by timestamp, then symbol. `funding_amount` is the wallet's cash flow in the market's collateral: positive when received, negative when paid. One request covers at most 31 days; page through longer histories one window at a time. Funding payments start October 13, 2025 13:00 UTC; an empty window before that carries `meta.coverage_from` and `meta.notice`. Billed at 1 credit per 1,000 rows returned, minimum 1 credit per request.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.hip3BuilderPerpsPositions.getHip3WalletFunding({
+    address: "0x5b5d51203a0f9079f8aeb098a6523a13f298c060",
+    start: new Date(Date.UTC(2026, 10, 6, 0, 0, 0)),
+    end: new Date(Date.UTC(2026, 10, 6, 2, 0, 0)),
+    symbol: "xyz:GOLD",
+    dex: "xyz",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseFundingPaymentArray
+} catch (err) {
+  // TODO: Handle 'err' of type Hip3BuilderPerpsPositions.GetHip3WalletFundingError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.hip3BuilderPerpsPositions
+  .getHip3WalletFunding({
+    address: "0x5b5d51203a0f9079f8aeb098a6523a13f298c060",
+    start: new Date(Date.UTC(2026, 10, 6, 0, 0, 0)),
+    end: new Date(Date.UTC(2026, 10, 6, 2, 0, 0)),
+    symbol: "xyz:GOLD",
+    dex: "xyz",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseFundingPaymentArray
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>address</code> | <code>string</code> | Wallet address: 0x followed by 40 hex characters (case-insensitive). |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Inclusive start. Defaults to 24 hours before `end`. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Exclusive end. Defaults to now. At most 31 days after `start`. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>symbol?</code> | <code>string</code> | Only this market, in `dex:COIN` form (e.g. xyz:TSLA). Must agree with `dex` when both are set. |
+| <code>dex?</code> | <code>string</code> | Restrict to one HIP-3 dex (for example `xyz`). |
+| <code>limit?</code> | <code>number</code> | Maximum rows per page (default 500, max 5000).<br>**Default**: 500 |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. Keep every other parameter unchanged. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.hip3BuilderPerpsPositions.getHip3WalletFunding(request)`
+
+- **OnSuccess**: <code>[ApiResponseFundingPaymentArray](src/models/api-response-funding-payment-array.ts)</code>
+- **OnError**: throws <code>[Hip3BuilderPerpsPositions.GetHip3WalletFundingError](src/resources/hip3-builder-perps-positions.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.hip3BuilderPerpsPositions.getHip3WalletFunding(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseFundingPaymentArray, Hip3BuilderPerpsPositions.GetHip3WalletFundingError&gt;</code>, with `result.value` of type <code>[ApiResponseFundingPaymentArray](src/models/api-response-funding-payment-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -4213,7 +5085,10 @@ Get the most recent trades for a HIP-3 Builder Perps coin, ordered by timestamp 
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsTrades.getHip3RecentTrades({ symbol: "km:US500" });
+  const response = await client.hip3BuilderPerpsTrades.getHip3RecentTrades({
+    symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseTradeArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsTrades.GetHip3RecentTradesError, discriminated with 'err.payload.kind'
@@ -4229,7 +5104,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip3BuilderPerpsTrades.getHip3RecentTrades({ symbol: "km:US500" }).asApiResult();
+const result = await client.hip3BuilderPerpsTrades
+  .getHip3RecentTrades({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseTradeArray
@@ -4249,7 +5126,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive. |
-| <code>limit?</code> | <code>number</code> | Number of trades to return (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>limit?</code> | <code>number</code> | Maximum number of trades (default: 100, max: 50000).<br>**Default**: 100 |
+| <code>side?</code> | <code>[SideBuy](src/models/side-buy.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -4304,7 +5183,10 @@ Get historical trades (fills) for a HIP-3 Builder Perps coin within a time range
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsTrades.getHip3Trades({ symbol: "km:US500" });
+  const response = await client.hip3BuilderPerpsTrades.getHip3Trades({
+    symbol: "km:US500",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseTradeArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsTrades.GetHip3TradesError, discriminated with 'err.payload.kind'
@@ -4320,7 +5202,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip3BuilderPerpsTrades.getHip3Trades({ symbol: "km:US500" }).asApiResult();
+const result = await client.hip3BuilderPerpsTrades
+  .getHip3Trades({ symbol: "km:US500", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseTradeArray
@@ -4340,10 +5224,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive. |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>side?</code> | <code>[SideBuy](src/models/side-buy.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of trades (default: 100, max: 50000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -4400,7 +5286,10 @@ Return precomputed daily behavioral metrics for active HIP-3 wallets with filter
 
 ```ts
 try {
-  const response = await client.hip3BuilderPerpsWallets.classifyHip3Wallets({ date: "2026-06-16" });
+  const response = await client.hip3BuilderPerpsWallets.classifyHip3Wallets({
+    date: "2026-06-16",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseWalletClassifyData
 } catch (err) {
   // TODO: Handle 'err' of type Hip3BuilderPerpsWallets.ClassifyHip3WalletsError, discriminated with 'err.payload.kind'
@@ -4416,7 +5305,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip3BuilderPerpsWallets.classifyHip3Wallets({ date: "2026-06-16" }).asApiResult();
+const result = await client.hip3BuilderPerpsWallets
+  .classifyHip3Wallets({ date: "2026-06-16", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseWalletClassifyData
@@ -4446,6 +5337,7 @@ if (result.ok) {
 | <code>minCancelRate?</code> | <code>number</code> | Minimum cancel rate, from 0.0 to 1.0. |
 | <code>maxCancelRate?</code> | <code>number</code> | Maximum cancel rate, from 0.0 to 1.0. |
 | <code>date?</code> | <code>string</code> (date) | Daily snapshot date (YYYY-MM-DD). Defaults to yesterday. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -4463,6 +5355,107 @@ if (result.ok) {
 **As ApiResult**: `await client.hip3BuilderPerpsWallets.classifyHip3Wallets(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseWalletClassifyData, Hip3BuilderPerpsWallets.ClassifyHip3WalletsError&gt;</code>, with `result.value` of type <code>[ApiResponseWalletClassifyData](src/models/api-response-wallet-classify-data.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getHip3WalletProfile(request: Hip3BuilderPerpsWallets.GetHip3WalletProfileRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseWalletProfile, Hip3BuilderPerpsWallets.GetHip3WalletProfileError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+Behavioral metrics for one wallet on HIP-3 markets over the last `hours`: order mix (cancel, fill, IOC, post-only, TP/SL, and trigger ratios), order sizes, cancel speed, fill volume and maker share, fees, realized PnL, liquidations, and TWAP, client order ID, priority gas, and builder usage. Without `coin`, metrics come from daily aggregates: every UTC day that overlaps the window counts in full, and `unique_coins_traded` and `unique_fill_coins` are the largest single-day counts. With `coin`, the window is exact.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.hip3BuilderPerpsWallets.getHip3WalletProfile({
+    address: "0x31ca8395cf837de08b24da3f660e77761dfb974b",
+    coin: "xyz:XYZ100",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseWalletProfile
+} catch (err) {
+  // TODO: Handle 'err' of type Hip3BuilderPerpsWallets.GetHip3WalletProfileError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.hip3BuilderPerpsWallets
+  .getHip3WalletProfile({
+    address: "0x31ca8395cf837de08b24da3f660e77761dfb974b",
+    coin: "xyz:XYZ100",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseWalletProfile
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>address</code> | <code>string</code> | Wallet address: 0x followed by 40 hex characters (case-insensitive). |
+| <code>coin?</code> | <code>string</code> | Limit the metrics to one HIP-3 market (case-sensitive, e.g., xyz:XYZ100). Omit for all HIP-3 markets. |
+| <code>hours?</code> | <code>number</code> | Lookback window in hours, from 1 to 168 (7 days). Larger values are capped at 168.<br>**Default**: 24 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.hip3BuilderPerpsWallets.getHip3WalletProfile(request)`
+
+- **OnSuccess**: <code>[ApiResponseWalletProfile](src/models/api-response-wallet-profile.ts)</code>
+- **OnError**: throws <code>[Hip3BuilderPerpsWallets.GetHip3WalletProfileError](src/resources/hip3-builder-perps-wallets.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.hip3BuilderPerpsWallets.getHip3WalletProfile(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseWalletProfile, Hip3BuilderPerpsWallets.GetHip3WalletProfileError&gt;</code>, with `result.value` of type <code>[ApiResponseWalletProfile](src/models/api-response-wallet-profile.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -4502,7 +5495,10 @@ Projected forced-liquidation levels computed from clearinghouse positions and ma
 
 ```ts
 try {
-  const response = await client.hip3Liquidations.getHip3LiquidationLevels({ symbol: "xyz:TSLA" });
+  const response = await client.hip3Liquidations.getHip3LiquidationLevels({
+    symbol: "xyz:TSLA",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseLiquidationLevels
 } catch (err) {
   // TODO: Handle 'err' of type Hip3Liquidations.GetHip3LiquidationLevelsError, discriminated with 'err.payload.kind'
@@ -4518,7 +5514,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip3Liquidations.getHip3LiquidationLevels({ symbol: "xyz:TSLA" }).asApiResult();
+const result = await client.hip3Liquidations
+  .getHip3LiquidationLevels({ symbol: "xyz:TSLA", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseLiquidationLevels
@@ -4540,8 +5538,9 @@ if (result.ok) {
 | <code>symbol</code> | <code>string</code> | Trading pair symbol. |
 | <code>rangePct?</code> | <code>number</code> | Percentage range around the snapshot mid/mark price. Clamped between 1 and 50. Default 10.<br>**Default**: 10 |
 | <code>buckets?</code> | <code>number</code> | Number of price buckets. Clamped between 10 and 200. Default 50.<br>**Default**: 50 |
-| <code>side?</code> | <code>[Side0XArchiveHip3LiquidationsApi](src/models/side0-xarchive-hip3-liquidations-api.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
-| <code>at?</code> | <code>number</code> | Point-in-time read: epoch milliseconds (UTC). Serves the newest snapshot at or before this instant. Omit for the latest snapshot. History begins 2026-07-27; earlier instants return 404. |
+| <code>side?</code> | <code>[Side0XarchiveHip3LiquidationsApi](src/models/side0-xarchive-hip3-liquidations-api.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
+| <code>at?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Point-in-time read. Serves the newest snapshot at or before this instant. Omit for the latest snapshot. History begins 2026-07-27; earlier instants return 404. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -4594,7 +5593,10 @@ Historical liquidation-levels snapshots (about every 5 minutes, retained from 20
 
 ```ts
 try {
-  const response = await client.hip3Liquidations.getHip3LiquidationLevelsHistory({ symbol: "xyz:TSLA" });
+  const response = await client.hip3Liquidations.getHip3LiquidationLevelsHistory({
+    symbol: "xyz:TSLA",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseLiquidationLevelsHistory
 } catch (err) {
   // TODO: Handle 'err' of type Hip3Liquidations.GetHip3LiquidationLevelsHistoryError, discriminated with 'err.payload.kind'
@@ -4611,7 +5613,7 @@ try {
 
 ```ts
 const result = await client.hip3Liquidations
-  .getHip3LiquidationLevelsHistory({ symbol: "xyz:TSLA" })
+  .getHip3LiquidationLevelsHistory({ symbol: "xyz:TSLA", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -4632,14 +5634,15 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol. |
-| <code>start?</code> | <code>number</code> | Range start, epoch milliseconds inclusive. Default: 24 hours before end. |
-| <code>end?</code> | <code>number</code> | Range end, epoch milliseconds inclusive. Default: now. |
-| <code>cursor?</code> | <code>string</code> | Cursor from meta.next_cursor of the previous page (a snapshot_ts in epoch milliseconds, exclusive). The page continues strictly after it. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Range start, inclusive. Default: 24 hours before end. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Range end, inclusive. Default: now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. The page continues strictly after it. |
 | <code>limit?</code> | <code>number</code> | Snapshots per page. Default 24, maximum 100. When a page is full, meta.next_cursor carries the cursor for the next page.<br>**Default**: 24 |
 | <code>summary?</code> | <code>boolean</code> | When true, omits only `levels` while retaining `snapshot_ts`, `block_number`, `mid_price`, `total_long`, `total_short`, and `flagged_notional`. Cheap way to discover which snapshots exist before fetching full histograms.<br>**Default**: false |
 | <code>rangePct?</code> | <code>number</code> | Percentage range around the snapshot mid/mark price. Clamped between 1 and 50. Default 10.<br>**Default**: 10 |
 | <code>buckets?</code> | <code>number</code> | Number of price buckets. Clamped between 10 and 200. Default 50.<br>**Default**: 50 |
-| <code>side?</code> | <code>[Side0XArchiveHip3LiquidationsApi](src/models/side0-xarchive-hip3-liquidations-api.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
+| <code>side?</code> | <code>[Side0XarchiveHip3LiquidationsApi](src/models/side0-xarchive-hip3-liquidations-api.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -4684,7 +5687,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Currently pending stop-loss and take-profit trigger orders grouped into price buckets near the current mid/mark price. These are voluntary trigger orders, not projected forced liquidations; for forced-liquidation levels use /liquidations/{symbol}/levels. Current-state map with an as_of freshness timestamp. Historical snapshots (15-minute cadence, retained from 2026-07-27) are at the /history variant.
+Currently pending stop-loss and take-profit trigger orders grouped into price buckets near the current mid/mark price. These are voluntary trigger orders, not projected forced liquidations; for forced-liquidation levels use /liquidations/{symbol}/levels. Current-state map: `as_of` is the block time of the newest trigger-order event it reflects and `as_of_block` the last block it reflects, both `null` when unknown. Historical snapshots (15-minute cadence, retained from 2026-07-27) are at the /history variant.
 
 </dd>
 </dl>
@@ -4696,7 +5699,10 @@ Currently pending stop-loss and take-profit trigger orders grouped into price bu
 
 ```ts
 try {
-  const response = await client.hip3Orders.getHip3TriggerLevels({ symbol: "xyz:TSLA" });
+  const response = await client.hip3Orders.getHip3TriggerLevels({
+    symbol: "xyz:TSLA",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseTriggerLevels
 } catch (err) {
   // TODO: Handle 'err' of type Hip3Orders.GetHip3TriggerLevelsError, discriminated with 'err.payload.kind'
@@ -4712,7 +5718,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip3Orders.getHip3TriggerLevels({ symbol: "xyz:TSLA" }).asApiResult();
+const result = await client.hip3Orders
+  .getHip3TriggerLevels({ symbol: "xyz:TSLA", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseTriggerLevels
@@ -4734,7 +5742,8 @@ if (result.ok) {
 | <code>symbol</code> | <code>string</code> | Trading pair symbol. |
 | <code>rangePct?</code> | <code>number</code> | Percentage range around the snapshot mid/mark price. Clamped between 1 and 50. Default 10.<br>**Default**: 10 |
 | <code>buckets?</code> | <code>number</code> | Number of price buckets. Clamped between 10 and 200. Default 50.<br>**Default**: 50 |
-| <code>side?</code> | <code>[Side0XArchiveHip3LiquidationsApi](src/models/side0-xarchive-hip3-liquidations-api.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
+| <code>side?</code> | <code>[Side0XarchiveHip3LiquidationsApi](src/models/side0-xarchive-hip3-liquidations-api.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -4787,7 +5796,10 @@ Historical trigger-levels snapshots (15-minute cadence, retained from 2026-07-27
 
 ```ts
 try {
-  const response = await client.hip3Orders.getHip3TriggerLevelsHistory({ symbol: "xyz:TSLA" });
+  const response = await client.hip3Orders.getHip3TriggerLevelsHistory({
+    symbol: "xyz:TSLA",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseTriggerLevelsHistory
 } catch (err) {
   // TODO: Handle 'err' of type Hip3Orders.GetHip3TriggerLevelsHistoryError, discriminated with 'err.payload.kind'
@@ -4803,7 +5815,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip3Orders.getHip3TriggerLevelsHistory({ symbol: "xyz:TSLA" }).asApiResult();
+const result = await client.hip3Orders
+  .getHip3TriggerLevelsHistory({ symbol: "xyz:TSLA", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseTriggerLevelsHistory
@@ -4823,14 +5837,15 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol. |
-| <code>start?</code> | <code>number</code> | Range start, epoch milliseconds inclusive. Default: 24 hours before end. |
-| <code>end?</code> | <code>number</code> | Range end, epoch milliseconds inclusive. Default: now. |
-| <code>cursor?</code> | <code>string</code> | Cursor from meta.next_cursor of the previous page (a snapshot_ts in epoch milliseconds, exclusive). The page continues strictly after it. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Range start, inclusive. Default: 24 hours before end. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Range end, inclusive. Default: now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. The page continues strictly after it. |
 | <code>limit?</code> | <code>number</code> | Snapshots per page. Default 24, maximum 100. When a page is full, meta.next_cursor carries the cursor for the next page.<br>**Default**: 24 |
 | <code>summary?</code> | <code>boolean</code> | When true, items contain snapshot_ts, mid price and totals only (no levels array). Cheap way to discover which snapshots exist before fetching full histograms.<br>**Default**: false |
 | <code>rangePct?</code> | <code>number</code> | Percentage range around the snapshot mid/mark price. Clamped between 1 and 50. Default 10.<br>**Default**: 10 |
 | <code>buckets?</code> | <code>number</code> | Number of price buckets. Clamped between 10 and 200. Default 50.<br>**Default**: 50 |
-| <code>side?</code> | <code>[Side0XArchiveHip3LiquidationsApi](src/models/side0-xarchive-hip3-liquidations-api.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
+| <code>side?</code> | <code>[Side0XarchiveHip3LiquidationsApi](src/models/side0-xarchive-hip3-liquidations-api.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -4893,7 +5908,10 @@ Historical OHLCV candle data for a HIP-4 outcome side, aggregated from archived 
 
 ```ts
 try {
-  const response = await client.hip4OutcomesCandles.getHip4Candles({ symbol: "0" });
+  const response = await client.hip4OutcomesCandles.getHip4Candles({
+    symbol: "0",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCandleArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesCandles.GetHip4CandlesError, discriminated with 'err.payload.kind'
@@ -4909,7 +5927,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesCandles.getHip4Candles({ symbol: "0" }).asApiResult();
+const result = await client.hip4OutcomesCandles
+  .getHip4Candles({ symbol: "0", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseCandleArray
@@ -4929,11 +5949,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (numeric `0`, `1`, `10`, `11`, ...) where id = `10*outcome_id + side`. The `#`-prefixed form (`#0`, `#10`) is also accepted. |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>interval?</code> | <code>[Interval0XArchiveHip3BuilderPerpsCandlesApi](src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts)</code> | Candle interval (default: 1h)<br>**Default**: "1h" |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>interval?</code> | <code>[Interval0XarchiveHip3BuilderPerpsCandlesApi](src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts)</code> | Candle interval (default: 1h)<br>**Default**: "1h" |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of candles (default: 100, max: 10000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -4990,7 +6011,10 @@ Check when HIP-4 order book, trade, and outcome-side open-interest data was last
 
 ```ts
 try {
-  const response = await client.hip4OutcomesConvenience.getHip4Freshness({ symbol: "0" });
+  const response = await client.hip4OutcomesConvenience.getHip4Freshness({
+    symbol: "0",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCoinFreshness
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesConvenience.GetHip4FreshnessError, discriminated with 'err.payload.kind'
@@ -5006,7 +6030,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesConvenience.getHip4Freshness({ symbol: "0" }).asApiResult();
+const result = await client.hip4OutcomesConvenience
+  .getHip4Freshness({ symbol: "0", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseCoinFreshness
@@ -5026,6 +6052,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -5078,7 +6105,10 @@ Get mark/mid price history for a HIP-4 outcome side. Lightweight projection of o
 
 ```ts
 try {
-  const response = await client.hip4OutcomesConvenience.getHip4PriceHistory({ symbol: "0" });
+  const response = await client.hip4OutcomesConvenience.getHip4PriceHistory({
+    symbol: "0",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponsePriceSnapshotArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesConvenience.GetHip4PriceHistoryError, discriminated with 'err.payload.kind'
@@ -5094,7 +6124,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesConvenience.getHip4PriceHistory({ symbol: "0" }).asApiResult();
+const result = await client.hip4OutcomesConvenience
+  .getHip4PriceHistory({ symbol: "0", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponsePriceSnapshotArray
@@ -5114,11 +6146,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
-| <code>start?</code> | <code>number</code> | Start timestamp in milliseconds |
-| <code>end?</code> | <code>number</code> | End timestamp in milliseconds |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -5171,7 +6204,10 @@ Get a combined market summary for a HIP-4 outcome side: latest mark price (impli
 
 ```ts
 try {
-  const response = await client.hip4OutcomesConvenience.getHip4Summary({ symbol: "0" });
+  const response = await client.hip4OutcomesConvenience.getHip4Summary({
+    symbol: "0",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCoinSummary
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesConvenience.GetHip4SummaryError, discriminated with 'err.payload.kind'
@@ -5187,7 +6223,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesConvenience.getHip4Summary({ symbol: "0" }).asApiResult();
+const result = await client.hip4OutcomesConvenience
+  .getHip4Summary({ symbol: "0", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseCoinSummary
@@ -5207,6 +6245,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -5263,7 +6302,10 @@ Get a single HIP-4 per-side instrument by coin id (e.g., `0`, `1`). The `#`-pref
 
 ```ts
 try {
-  const response = await client.hip4OutcomesInstruments.getHip4Instrument({ symbol: "0" });
+  const response = await client.hip4OutcomesInstruments.getHip4Instrument({
+    symbol: "0",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseHip4Outcome
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesInstruments.GetHip4InstrumentError, discriminated with 'err.payload.kind'
@@ -5279,7 +6321,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesInstruments.getHip4Instrument({ symbol: "0" }).asApiResult();
+const result = await client.hip4OutcomesInstruments
+  .getHip4Instrument({ symbol: "0", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseHip4Outcome
@@ -5299,6 +6343,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -5329,7 +6374,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>listHip4Instruments(options?: RequestOptions): ApiPromise&lt;ApiResponseHip4OutcomeArray, Hip4OutcomesInstruments.ListHip4InstrumentsError&gt;</code></summary>
+<summary><code>listHip4Instruments(request?: Hip4OutcomesInstruments.ListHip4InstrumentsRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseHip4OutcomeArray, Hip4OutcomesInstruments.ListHip4InstrumentsError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -5351,7 +6396,9 @@ List all HIP-4 outcome-market per-side instruments (one row per `#N` coin). Each
 
 ```ts
 try {
-  const response = await client.hip4OutcomesInstruments.listHip4Instruments();
+  const response = await client.hip4OutcomesInstruments.listHip4Instruments({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseHip4OutcomeArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesInstruments.ListHip4InstrumentsError, discriminated with 'err.payload.kind'
@@ -5367,7 +6414,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesInstruments.listHip4Instruments().asApiResult();
+const result = await client.hip4OutcomesInstruments
+  .listHip4Instruments({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseHip4OutcomeArray
@@ -5379,17 +6428,31 @@ if (result.ok) {
 </dd>
 </dl>
 
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. Paging is opt-in: with neither `cursor` nor `limit` the whole universe is returned in one response. |
+| <code>limit?</code> | <code>number</code> | Instruments per page when paging (default: 100, max: 1000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
 ### Response
 
 <dl>
 <dd>
 
-**Direct**: `await client.hip4OutcomesInstruments.listHip4Instruments()`
+**Direct**: `await client.hip4OutcomesInstruments.listHip4Instruments(request)`
 
 - **OnSuccess**: <code>[ApiResponseHip4OutcomeArray](src/models/api-response-hip4-outcome-array.ts)</code>
 - **OnError**: throws <code>[Hip4OutcomesInstruments.ListHip4InstrumentsError](src/resources/hip4-outcomes-instruments.ts)</code>, with `err.payload` discriminated on `kind`
 
-**As ApiResult**: `await client.hip4OutcomesInstruments.listHip4Instruments().asApiResult()`
+**As ApiResult**: `await client.hip4OutcomesInstruments.listHip4Instruments(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseHip4OutcomeArray, Hip4OutcomesInstruments.ListHip4InstrumentsError&gt;</code>, with `result.value` of type <code>[ApiResponseHip4OutcomeArray](src/models/api-response-hip4-outcome-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
@@ -5431,7 +6494,10 @@ Get the latest per-side open interest value for a HIP-4 outcome side. Mirrors HI
 
 ```ts
 try {
-  const response = await client.hip4OutcomesOpenInterest.getCurrentHip4OpenInterest({ symbol: "0" });
+  const response = await client.hip4OutcomesOpenInterest.getCurrentHip4OpenInterest({
+    symbol: "0",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseHip4OpenInterest
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesOpenInterest.GetCurrentHip4OpenInterestError, discriminated with 'err.payload.kind'
@@ -5448,7 +6514,7 @@ try {
 
 ```ts
 const result = await client.hip4OutcomesOpenInterest
-  .getCurrentHip4OpenInterest({ symbol: "0" })
+  .getCurrentHip4OpenInterest({ symbol: "0", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -5469,6 +6535,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -5521,7 +6588,10 @@ Get historical per-side open interest data for a HIP-4 outcome side. Mirrors HIP
 
 ```ts
 try {
-  const response = await client.hip4OutcomesOpenInterest.getHip4OpenInterest({ symbol: "0" });
+  const response = await client.hip4OutcomesOpenInterest.getHip4OpenInterest({
+    symbol: "0",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseHip4OpenInterestArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesOpenInterest.GetHip4OpenInterestError, discriminated with 'err.payload.kind'
@@ -5537,7 +6607,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesOpenInterest.getHip4OpenInterest({ symbol: "0" }).asApiResult();
+const result = await client.hip4OutcomesOpenInterest
+  .getHip4OpenInterest({ symbol: "0", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseHip4OpenInterestArray
@@ -5557,11 +6629,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval. When omitted, returns raw ~10 sec outcome-side open-interest updates. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -5622,6 +6695,7 @@ try {
     symbol: "0",
     start: 1777680000000,
     end: 1777766400000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type V1HyperliquidHip4OrderbookL4DiffsResponse
 } catch (err) {
@@ -5639,7 +6713,12 @@ try {
 
 ```ts
 const result = await client.hip4OutcomesOrderBook
-  .getHip4L4Diffs({ symbol: "0", start: 1777680000000, end: 1777766400000 })
+  .getHip4L4Diffs({
+    symbol: "0",
+    start: 1777680000000,
+    end: 1777766400000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -5660,10 +6739,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
-| <code>start?</code> | <code>number</code> | Start of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>end?</code> | <code>number</code> | End of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 1000, max: 10000)<br>**Default**: 1000 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -5720,6 +6800,7 @@ try {
     symbol: "0",
     start: 1777680000000,
     end: 1777766400000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseL4OrderBookArray
 } catch (err) {
@@ -5737,7 +6818,12 @@ try {
 
 ```ts
 const result = await client.hip4OutcomesOrderBook
-  .getHip4L4History({ symbol: "0", start: 1777680000000, end: 1777766400000 })
+  .getHip4L4History({
+    symbol: "0",
+    start: 1777680000000,
+    end: 1777766400000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -5758,10 +6844,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
-| <code>start?</code> | <code>number</code> | Start of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>end?</code> | <code>number</code> | End of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>cursor?</code> | <code>number</code> | Timestamp cursor in Unix milliseconds from the previous response metadata. |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of checkpoints (default: 10, max: 10).<br>**Default**: 10 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -5818,6 +6905,7 @@ try {
     symbol: "0",
     timestamp: 1777680000000,
     depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseL4OrderBook
 } catch (err) {
@@ -5835,7 +6923,12 @@ try {
 
 ```ts
 const result = await client.hip4OutcomesOrderBook
-  .getHip4L4Orderbook({ symbol: "0", timestamp: 1777680000000, depth: 20 })
+  .getHip4L4Orderbook({
+    symbol: "0",
+    timestamp: 1777680000000,
+    depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -5856,8 +6949,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
-| <code>timestamp?</code> | <code>number</code> | Unix timestamp in milliseconds for the HIP-4 snapshot. If omitted, returns the latest snapshot. ISO 8601 strings are rejected. |
+| <code>timestamp?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Instant of the HIP-4 snapshot. If omitted, returns the latest snapshot. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>depth?</code> | <code>number</code> | Maximum number of resting orders retained per side for this HIP-4 L4 snapshot. Omit for the full stored depth. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -5910,7 +7004,11 @@ Get the latest L2 order book snapshot for a HIP-4 outcome side, or at a specific
 
 ```ts
 try {
-  const response = await client.hip4OutcomesOrderBook.getHip4Orderbook({ symbol: "0", depth: 20 });
+  const response = await client.hip4OutcomesOrderBook.getHip4Orderbook({
+    symbol: "0",
+    depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseOrderBook
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesOrderBook.GetHip4OrderbookError, discriminated with 'err.payload.kind'
@@ -5926,7 +7024,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesOrderBook.getHip4Orderbook({ symbol: "0", depth: 20 }).asApiResult();
+const result = await client.hip4OutcomesOrderBook
+  .getHip4Orderbook({ symbol: "0", depth: 20, XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseOrderBook
@@ -5946,8 +7046,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
-| <code>timestamp?</code> | <code>number</code> | Unix timestamp in milliseconds. If not provided, returns latest snapshot. |
+| <code>timestamp?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Instant to read. If not provided, returns latest snapshot. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>depth?</code> | <code>number</code> | Requested price levels per side. The HIP-4 native L2 route is capped at 20 levels per side. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -6000,7 +7101,10 @@ Get historical L2 order book snapshots within a time range with cursor paginatio
 
 ```ts
 try {
-  const response = await client.hip4OutcomesOrderBook.getHip4OrderbookHistory({ symbol: "0" });
+  const response = await client.hip4OutcomesOrderBook.getHip4OrderbookHistory({
+    symbol: "0",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseOrderBookArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesOrderBook.GetHip4OrderbookHistoryError, discriminated with 'err.payload.kind'
@@ -6016,7 +7120,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesOrderBook.getHip4OrderbookHistory({ symbol: "0" }).asApiResult();
+const result = await client.hip4OutcomesOrderBook
+  .getHip4OrderbookHistory({ symbol: "0", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseOrderBookArray
@@ -6036,11 +7142,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>depth?</code> | <code>number</code> | Requested price levels per side. The HIP-4 native L2 route is capped at 20 levels per side. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -6085,7 +7192,11 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get per-minute order flow aggregation for a HIP-4 outcome side. Shows order placement and cancellation rates over time.
+Get order flow aggregation for a HIP-4 outcome side, in buckets of `interval` (1m by default). Shows order placement and cancellation rates over time.
+
+**Buckets:** each bucket is labelled by its open time in UTC, and buckets open on multiples of the bucket width since the Unix epoch. A bucket with no order events is omitted. A bucket counts only the events inside `[start, end)`, so when `start` or `end` falls inside a bucket, that first or last bucket is partial; `start` and `end` on bucket opens give whole buckets.
+
+**Pagination:** results are oldest first. When `meta.has_more` is `true`, pass the string `meta.next_cursor` unchanged as `cursor` with the same filters to get the next page. Stop when `meta.has_more` is `false`.
 
 </dd>
 </dl>
@@ -6101,6 +7212,7 @@ try {
     symbol: "0",
     start: 1767225600000,
     end: 1767225600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type V1HyperliquidHip4OrdersFlowResponse
 } catch (err) {
@@ -6118,7 +7230,12 @@ try {
 
 ```ts
 const result = await client.hip4OutcomesOrders
-  .getHip4OrderFlow({ symbol: "0", start: 1767225600000, end: 1767225600000 })
+  .getHip4OrderFlow({
+    symbol: "0",
+    start: 1767225600000,
+    end: 1767225600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -6139,11 +7256,13 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
-| <code>start?</code> | <code>number</code> | Start timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>end?</code> | <code>number</code> | End timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 1000, max: 10000)<br>**Default**: 1000 |
-| <code>granularity?</code> | <code>[Granularity](src/models/granularity.ts)</code> | Aggregation granularity |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp, inclusive (default: 24 hours before now). Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp, exclusive (default: now). Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Pagination cursor: use the string `meta.next_cursor` returned when `meta.has_more` is `true`, passed back unchanged with the same filters. Do not parse or construct it. Stop when `meta.has_more` is `false`. |
+| <code>limit?</code> | <code>number</code> | Maximum number of buckets, oldest first (default: 1000, max: 10000)<br>**Default**: 1000 |
+| <code>interval?</code> | <code>[Interval0XarchiveHip3BuilderPerpsOrdersApi](src/models/interval0-xarchive-hip3-builder-perps-orders-api.ts)</code> | Bucket width: `1m` (default), `5m`, `15m` or `1h`. Case-sensitive. Any other value answers 400.<br>**Default**: "1m" |
+| <code>granularity?</code> | <code>[Granularity](src/models/granularity.ts)</code> | Deprecated alias of `interval`. `interval` wins when both are sent.<br>**Default**: "1m" |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -6200,6 +7319,9 @@ try {
     symbol: "0",
     start: 1767225600000,
     end: 1767225600000,
+    status: "filled",
+    orderType: "Limit",
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type V1HyperliquidHip4OrdersHistoryResponse
 } catch (err) {
@@ -6217,7 +7339,14 @@ try {
 
 ```ts
 const result = await client.hip4OutcomesOrders
-  .getHip4OrderHistory({ symbol: "0", start: 1767225600000, end: 1767225600000 })
+  .getHip4OrderHistory({
+    symbol: "0",
+    start: 1767225600000,
+    end: 1767225600000,
+    status: "filled",
+    orderType: "Limit",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -6238,14 +7367,15 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
-| <code>start?</code> | <code>number</code> | Start timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>end?</code> | <code>number</code> | End timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 1000, max: 10000)<br>**Default**: 1000 |
-| <code>status?</code> | <code>[Status0XArchiveHip3BuilderPerpsOrdersApi](src/models/status0-xarchive-hip3-builder-perps-orders-api.ts)</code> | Filter by order status |
-| <code>orderType?</code> | <code>[OrderType](src/models/order-type.ts)</code> | Filter by order type |
-| <code>triggered?</code> | <code>boolean</code> | Filter by whether order was triggered |
-| <code>user?</code> | <code>string</code> | Filter by user wallet address |
+| <code>status?</code> | <code>string</code> | Keep events whose status equals this value exactly (case-sensitive), as Hyperliquid names it: for example `open`, `filled`, `canceled`, `triggered`, `rejected`, `marginCanceled`, `reduceOnlyCanceled`, `selfTradeCanceled` or `siblingFilledCanceled`. |
+| <code>orderType?</code> | <code>string</code> | Keep events whose order type equals this value exactly (case-sensitive), as Hyperliquid names it: for example `Limit`, `Stop Market`, `Stop Limit`, `Take Profit Market` or `Take Profit Limit`. |
+| <code>triggered?</code> | <code>boolean</code> | `true` keeps only events with status `triggered`; `false` keeps every other event. Omit it for all events. |
+| <code>user?</code> | <code>string</code> | Keep events for this wallet address. Exact match: send the address as it appears in responses (lowercase `0x` hex). |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -6302,6 +7432,7 @@ try {
     symbol: "0",
     start: 1767225600000,
     end: 1767225600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type V1HyperliquidHip4OrdersTpslResponse
 } catch (err) {
@@ -6319,7 +7450,12 @@ try {
 
 ```ts
 const result = await client.hip4OutcomesOrders
-  .getHip4Tpsl({ symbol: "0", start: 1767225600000, end: 1767225600000 })
+  .getHip4Tpsl({
+    symbol: "0",
+    start: 1767225600000,
+    end: 1767225600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -6340,11 +7476,13 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
-| <code>start?</code> | <code>number</code> | Start timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>end?</code> | <code>number</code> | End timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 1000, max: 10000)<br>**Default**: 1000 |
 | <code>user?</code> | <code>string</code> | Filter by user wallet address |
+| <code>triggered?</code> | <code>boolean</code> | `true` keeps only events with status `triggered`; `false` keeps every other event. Omit it for all events. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -6362,6 +7500,205 @@ if (result.ok) {
 **As ApiResult**: `await client.hip4OutcomesOrders.getHip4Tpsl(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;V1HyperliquidHip4OrdersTpslResponse, Hip4OutcomesOrders.GetHip4TpslError&gt;</code>, with `result.value` of type <code>[V1HyperliquidHip4OrdersTpslResponse](src/models/v1-hyperliquid-hip4-orders-tpsl-response.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getHip4Twap(request: Hip4OutcomesOrders.GetHip4TwapRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseTwapArray, Hip4OutcomesOrders.GetHip4TwapError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+TWAP order status events: `activated`, `waitingForTrigger`, `finished`, `terminated`, `stopped`, and `error`. Each event carries the TWAP size, executed size and notional, duration, and trigger settings. This route returns the events of one HIP-4 outcome side. HIP-4 TWAP orders placed before capture began were not recorded; history starts at the first captured TWAP. Events are ordered oldest first. Page with `meta.next_cursor` until `meta.has_more` is false. A page never ends partway through a millisecond, so it can hold fewer events than `limit`.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.hip4OutcomesOrders.getHip4Twap({
+    symbol: "0",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseTwapArray
+} catch (err) {
+  // TODO: Handle 'err' of type Hip4OutcomesOrders.GetHip4TwapError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.hip4OutcomesOrders
+  .getHip4Twap({ symbol: "0", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseTwapArray
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to 24 hours ago. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to now. |
+| <code>cursor?</code> | <code>string</code> | Value of `meta.next_cursor` from the previous page. The next page starts after it. |
+| <code>limit?</code> | <code>number</code> | Maximum number of events to return (default: 100, max: 1000; larger values are capped at 1000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.hip4OutcomesOrders.getHip4Twap(request)`
+
+- **OnSuccess**: <code>[ApiResponseTwapArray](src/models/api-response-twap-array.ts)</code>
+- **OnError**: throws <code>[Hip4OutcomesOrders.GetHip4TwapError](src/resources/hip4-outcomes-orders.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.hip4OutcomesOrders.getHip4Twap(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseTwapArray, Hip4OutcomesOrders.GetHip4TwapError&gt;</code>, with `result.value` of type <code>[ApiResponseTwapArray](src/models/api-response-twap-array.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getHip4UserTwap(request: Hip4OutcomesOrders.GetHip4UserTwapRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseTwapArray, Hip4OutcomesOrders.GetHip4UserTwapError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+TWAP order status events: `activated`, `waitingForTrigger`, `finished`, `terminated`, `stopped`, and `error`. Each event carries the TWAP size, executed size and notional, duration, and trigger settings. This route returns the events of one wallet on HIP-4 outcome markets. HIP-4 TWAP orders placed before capture began were not recorded; history starts at the first captured TWAP. Events are ordered oldest first. Page with `meta.next_cursor` until `meta.has_more` is false. A page never ends partway through a millisecond, so it can hold fewer events than `limit`.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.hip4OutcomesOrders.getHip4UserTwap({
+    user: "0x31ca8395cf837de08b24da3f660e77761dfb974b",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseTwapArray
+} catch (err) {
+  // TODO: Handle 'err' of type Hip4OutcomesOrders.GetHip4UserTwapError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.hip4OutcomesOrders
+  .getHip4UserTwap({
+    user: "0x31ca8395cf837de08b24da3f660e77761dfb974b",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseTwapArray
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>user</code> | <code>string</code> | Wallet address: 0x followed by 40 hex characters (case-insensitive). |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to 24 hours ago. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to now. |
+| <code>cursor?</code> | <code>string</code> | Value of `meta.next_cursor` from the previous page. The next page starts after it. |
+| <code>limit?</code> | <code>number</code> | Maximum number of events to return (default: 100, max: 1000; larger values are capped at 1000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.hip4OutcomesOrders.getHip4UserTwap(request)`
+
+- **OnSuccess**: <code>[ApiResponseTwapArray](src/models/api-response-twap-array.ts)</code>
+- **OnError**: throws <code>[Hip4OutcomesOrders.GetHip4UserTwapError](src/resources/hip4-outcomes-orders.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.hip4OutcomesOrders.getHip4UserTwap(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseTwapArray, Hip4OutcomesOrders.GetHip4UserTwapError&gt;</code>, with `result.value` of type <code>[ApiResponseTwapArray](src/models/api-response-twap-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -6401,7 +7738,10 @@ Get a single HIP-4 outcome by `outcome_id`. Response uses `Hip4OutcomeAggregate`
 
 ```ts
 try {
-  const response = await client.hip4OutcomesOutcomes.getHip4Outcome({ outcomeId: 0 });
+  const response = await client.hip4OutcomesOutcomes.getHip4Outcome({
+    outcomeId: 0,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseHip4OutcomeAggregate
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesOutcomes.GetHip4OutcomeError, discriminated with 'err.payload.kind'
@@ -6417,7 +7757,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesOutcomes.getHip4Outcome({ outcomeId: 0 }).asApiResult();
+const result = await client.hip4OutcomesOutcomes
+  .getHip4Outcome({ outcomeId: 0, XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseHip4OutcomeAggregate
@@ -6437,6 +7779,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>outcomeId</code> | <code>number</code> | Numeric outcome ID (integer >= 0). Each outcome has two sides: side 0 (Yes) and side 1 (No). |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -6491,6 +7834,7 @@ Look up a HIP-4 outcome aggregate by synthesized outcome slug or side slug, for 
 try {
   const response = await client.hip4OutcomesOutcomes.getHip4OutcomeBySlug({
     slug: "btc-above-78213-may-04-0600",
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseHip4OutcomeAggregate
 } catch (err) {
@@ -6508,7 +7852,7 @@ try {
 
 ```ts
 const result = await client.hip4OutcomesOutcomes
-  .getHip4OutcomeBySlug({ slug: "btc-above-78213-may-04-0600" })
+  .getHip4OutcomeBySlug({ slug: "btc-above-78213-may-04-0600", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -6529,6 +7873,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>slug</code> | <code>string</code> | HIP-4 outcome or side slug. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -6581,7 +7926,9 @@ List HIP-4 outcome markets (one row per outcome, both sides combined). Optional 
 
 ```ts
 try {
-  const response = await client.hip4OutcomesOutcomes.listHip4Outcomes();
+  const response = await client.hip4OutcomesOutcomes.listHip4Outcomes({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseHip4OutcomeAggregateArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesOutcomes.ListHip4OutcomesError, discriminated with 'err.payload.kind'
@@ -6597,7 +7944,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesOutcomes.listHip4Outcomes().asApiResult();
+const result = await client.hip4OutcomesOutcomes
+  .listHip4Outcomes({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseHip4OutcomeAggregateArray
@@ -6617,8 +7966,10 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>isSettled?</code> | <code>boolean</code> | Filter by settlement status. Omit to return both live and settled outcomes. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
+| <code>slug?</code> | <code>string</code> | Return only the outcome whose per-outcome or per-side slug matches (a list of at most one). ASCII, 1 to 200 characters. Combines with `is_settled`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -6675,7 +8026,10 @@ Get one HIP-4 question grouping by question ID.
 
 ```ts
 try {
-  const response = await client.hip4OutcomesQuestions.getHip4Question({ questionId: 0 });
+  const response = await client.hip4OutcomesQuestions.getHip4Question({
+    questionId: 0,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseHip4Question
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesQuestions.GetHip4QuestionError, discriminated with 'err.payload.kind'
@@ -6691,7 +8045,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesQuestions.getHip4Question({ questionId: 0 }).asApiResult();
+const result = await client.hip4OutcomesQuestions
+  .getHip4Question({ questionId: 0, XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseHip4Question
@@ -6711,6 +8067,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>questionId</code> | <code>number</code> | Numeric HIP-4 question ID. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -6763,7 +8120,9 @@ List HIP-4 question groupings. A question groups one or more binary outcome mark
 
 ```ts
 try {
-  const response = await client.hip4OutcomesQuestions.listHip4Questions();
+  const response = await client.hip4OutcomesQuestions.listHip4Questions({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseHip4QuestionArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesQuestions.ListHip4QuestionsError, discriminated with 'err.payload.kind'
@@ -6779,7 +8138,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesQuestions.listHip4Questions().asApiResult();
+const result = await client.hip4OutcomesQuestions
+  .listHip4Questions({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseHip4QuestionArray
@@ -6798,8 +8159,9 @@ if (result.ok) {
 
 | Name | Type | Description |
 | --- | --- | --- |
-| <code>cursor?</code> | <code>number</code> | Question ID cursor for pagination. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -6856,7 +8218,10 @@ Get the most recent trades for a HIP-4 outcome side, ordered by timestamp descen
 
 ```ts
 try {
-  const response = await client.hip4OutcomesTrades.getHip4RecentTrades({ symbol: "0" });
+  const response = await client.hip4OutcomesTrades.getHip4RecentTrades({
+    symbol: "0",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseTradeArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesTrades.GetHip4RecentTradesError, discriminated with 'err.payload.kind'
@@ -6872,7 +8237,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesTrades.getHip4RecentTrades({ symbol: "0" }).asApiResult();
+const result = await client.hip4OutcomesTrades
+  .getHip4RecentTrades({ symbol: "0", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseTradeArray
@@ -6892,7 +8259,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
-| <code>limit?</code> | <code>number</code> | Number of trades to return (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>limit?</code> | <code>number</code> | Maximum number of trades (default: 100, max: 50000).<br>**Default**: 100 |
+| <code>side?</code> | <code>[SideBuy](src/models/side-buy.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -6947,7 +8316,10 @@ Get historical trades (fills) for a HIP-4 outcome side within a time range. Data
 
 ```ts
 try {
-  const response = await client.hip4OutcomesTrades.getHip4Trades({ symbol: "0" });
+  const response = await client.hip4OutcomesTrades.getHip4Trades({
+    symbol: "0",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseTradeArray
 } catch (err) {
   // TODO: Handle 'err' of type Hip4OutcomesTrades.GetHip4TradesError, discriminated with 'err.payload.kind'
@@ -6963,7 +8335,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hip4OutcomesTrades.getHip4Trades({ symbol: "0" }).asApiResult();
+const result = await client.hip4OutcomesTrades
+  .getHip4Trades({ symbol: "0", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseTradeArray
@@ -6983,10 +8357,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | HIP-4 coin id (e.g., `0` for outcome 0 Yes side, `1` for No side). The `#`-prefixed form (`#0`, `#1`) is also accepted. |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>side?</code> | <code>[SideBuy](src/models/side-buy.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of trades (default: 100, max: 50000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -7021,7 +8397,214 @@ if (result.ok) {
 > Source: [HyperliquidBreadth](src/resources/hyperliquid-breadth.ts)
 
 <details>
-<summary><code>getBreadthAboveVwap(request?: HyperliquidBreadth.GetBreadthAboveVwapRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseBreadthSnapshotArray0XArchiveHyperliquidBreadthApi, HyperliquidBreadth.GetBreadthAboveVwapError&gt;</code></summary>
+<summary><code>getBreadthAboveMa(request: HyperliquidBreadth.GetBreadthAboveMaRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseMaBreadthReadingArray, HyperliquidBreadth.GetBreadthAboveMaError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+Get the share of Hyperliquid core perps above their n-day moving average, bucket by bucket, with the quartiles of how far above or below they are. `n` is required: 5, 20, 50 or 200. Method `ma-breadth/1`: every perp Hyperliquid core has listed is a candidate from its first one-minute candle on. A candidate's price is its last one-minute close before the reading; one with no close in the 24 hours before is excluded as `excluded_stale_price`, which is where a delisted perp is counted. Its average is the mean of its daily closes (each UTC day's last one-minute close, carried through a day without one) over the n UTC days before the reading's day; a younger perp is excluded as `excluded_short_history`. `value_pct` and `distance` are null when nothing is eligible, never 0. `coverage_ratio` depends on n and falls as perps delist: it is not a data-quality measure and is not comparable with breadth above session VWAP. Included with the Build, Pro, Scale and Enterprise plans. A key on another plan receives 403 `forbidden` naming the dataset, the plans that include it and where to upgrade, and is not charged.
+
+**Coverage:** each n starts on its own date: n = 5 from 2025-03-27, n = 20 from 2025-04-11, n = 50 from 2025-05-11 and n = 200 from 2025-10-08, each at 00:00 UTC. A window that ends before its n's start is empty with `meta.coverage_from` and `meta.notice`; a window that straddles it is served from it.
+
+**Buckets:** each bucket carries its last reading, as of its end (`calculated_at`); the bucket still forming carries the reading as of the newest settled minute, about 4 minutes before now. Percentages are never averaged across buckets. Buckets open on UTC epoch boundaries (`1d` is the UTC day).
+
+**Pagination:** a page holds up to `limit` buckets whose open is in `[start, end]`, oldest first. Set both `start` and `end` when paging, because the default window moves with the clock, and pass `meta.next_cursor` back with the other parameters unchanged until `meta.has_more` is `false`. The cursor is opaque and is not a `calculated_at` value.
+
+**Finality:** `is_final` is true once every candle the reading uses is final; such a reading changes only if those candles are rebuilt.
+
+**Credits:** 1 credit per request.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.hyperliquidBreadth.getBreadthAboveMa({
+    n: NVariantBhuskm._5,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseMaBreadthReadingArray
+} catch (err) {
+  // TODO: Handle 'err' of type HyperliquidBreadth.GetBreadthAboveMaError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.hyperliquidBreadth
+  .getBreadthAboveMa({ n: NVariantBhuskm._5, XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseMaBreadthReadingArray
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>n</code> | <code>[NVariantBhuskm](src/models/nvariant-bhuskm.ts)</code> | The moving average's length in days. Required; there is no default, because each length answers a different question and starts on its own date. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the window, inclusive. Defaults to 24 hours before `end`, so set it explicitly when paging: the default moves with the clock. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the window, inclusive. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Bucket width (default: 1m), on UTC epoch boundaries. Each bucket carries its last reading; percentages are never averaged.<br>**Default**: "1m" |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Buckets per page (default: 100, max: 1,000). A larger value is read as 1,000.<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.hyperliquidBreadth.getBreadthAboveMa(request)`
+
+- **OnSuccess**: <code>[ApiResponseMaBreadthReadingArray](src/models/api-response-ma-breadth-reading-array.ts)</code>
+- **OnError**: throws <code>[HyperliquidBreadth.GetBreadthAboveMaError](src/resources/hyperliquid-breadth.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.hyperliquidBreadth.getBreadthAboveMa(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseMaBreadthReadingArray, HyperliquidBreadth.GetBreadthAboveMaError&gt;</code>, with `result.value` of type <code>[ApiResponseMaBreadthReadingArray](src/models/api-response-ma-breadth-reading-array.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getBreadthAboveMaCurrent(request: HyperliquidBreadth.GetBreadthAboveMaCurrentRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseMaBreadthReading, HyperliquidBreadth.GetBreadthAboveMaCurrentError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+Get the newest one-minute reading of the share of Hyperliquid core perps above their n-day moving average, as of the newest settled minute, about 4 minutes before now. It takes `n` only and answers 400 `invalid_parameter` for any window parameter; use the history route for a window. `n` is required: 5, 20, 50 or 200. Method `ma-breadth/1`: every perp Hyperliquid core has listed is a candidate from its first one-minute candle on. A candidate's price is its last one-minute close before the reading; one with no close in the 24 hours before is excluded as `excluded_stale_price`, which is where a delisted perp is counted. Its average is the mean of its daily closes (each UTC day's last one-minute close, carried through a day without one) over the n UTC days before the reading's day; a younger perp is excluded as `excluded_short_history`. `value_pct` and `distance` are null when nothing is eligible, never 0. `coverage_ratio` depends on n and falls as perps delist: it is not a data-quality measure and is not comparable with breadth above session VWAP. Included with the Build, Pro, Scale and Enterprise plans. A key on another plan receives 403 `forbidden` naming the dataset, the plans that include it and where to upgrade, and is not charged.
+
+**Coverage:** each n starts on its own date: n = 5 from 2025-03-27, n = 20 from 2025-04-11, n = 50 from 2025-05-11 and n = 200 from 2025-10-08, each at 00:00 UTC.
+
+**Credits:** 1 credit per request.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.hyperliquidBreadth.getBreadthAboveMaCurrent({
+    n: NVariantBhuskm._5,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseMaBreadthReading
+} catch (err) {
+  // TODO: Handle 'err' of type HyperliquidBreadth.GetBreadthAboveMaCurrentError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.hyperliquidBreadth
+  .getBreadthAboveMaCurrent({ n: NVariantBhuskm._5, XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseMaBreadthReading
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>n</code> | <code>[NVariantBhuskm](src/models/nvariant-bhuskm.ts)</code> | The moving average's length in days. Required; there is no default, because each length answers a different question and starts on its own date. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.hyperliquidBreadth.getBreadthAboveMaCurrent(request)`
+
+- **OnSuccess**: <code>[ApiResponseMaBreadthReading](src/models/api-response-ma-breadth-reading.ts)</code>
+- **OnError**: throws <code>[HyperliquidBreadth.GetBreadthAboveMaCurrentError](src/resources/hyperliquid-breadth.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.hyperliquidBreadth.getBreadthAboveMaCurrent(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseMaBreadthReading, HyperliquidBreadth.GetBreadthAboveMaCurrentError&gt;</code>, with `result.value` of type <code>[ApiResponseMaBreadthReading](src/models/api-response-ma-breadth-reading.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getBreadthAboveVwap(request?: HyperliquidBreadth.GetBreadthAboveVwapRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseBreadthSnapshotArray, HyperliquidBreadth.GetBreadthAboveVwapError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -7046,7 +8629,7 @@ try {
   const response = await client.hyperliquidBreadth.getBreadthAboveVwap({
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponseBreadthSnapshotArray0XArchiveHyperliquidBreadthApi
+  // TODO: Handle 'response' of type ApiResponseBreadthSnapshotArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidBreadth.GetBreadthAboveVwapError, discriminated with 'err.payload.kind'
 }
@@ -7066,7 +8649,7 @@ const result = await client.hyperliquidBreadth
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseBreadthSnapshotArray0XArchiveHyperliquidBreadthApi
+  // TODO: Use 'result.value' of type ApiResponseBreadthSnapshotArray
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -7086,7 +8669,7 @@ if (result.ok) {
 | <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of snapshots (default: 100, max: 1000).<br>**Default**: 100 |
-| <code>interval?</code> | <code>[Interval0XArchiveHyperliquidBreadthApi](src/models/interval0-xarchive-hyperliquid-breadth-api.ts)</code> | Optional aggregation interval. Downsampled intervals select the last stored snapshot in each bucket; percentages are never averaged. |
+| <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Optional aggregation interval. Downsampled intervals select the last stored snapshot in each bucket; percentages are never averaged. |
 | <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
@@ -7099,12 +8682,12 @@ if (result.ok) {
 
 **Direct**: `await client.hyperliquidBreadth.getBreadthAboveVwap(request)`
 
-- **OnSuccess**: <code>[ApiResponseBreadthSnapshotArray0XArchiveHyperliquidBreadthApi](src/models/api-response-breadth-snapshot-array0-xarchive-hyperliquid-breadth-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseBreadthSnapshotArray](src/models/api-response-breadth-snapshot-array.ts)</code>
 - **OnError**: throws <code>[HyperliquidBreadth.GetBreadthAboveVwapError](src/resources/hyperliquid-breadth.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.hyperliquidBreadth.getBreadthAboveVwap(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseBreadthSnapshotArray0XArchiveHyperliquidBreadthApi, HyperliquidBreadth.GetBreadthAboveVwapError&gt;</code>, with `result.value` of type <code>[ApiResponseBreadthSnapshotArray0XArchiveHyperliquidBreadthApi](src/models/api-response-breadth-snapshot-array0-xarchive-hyperliquid-breadth-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseBreadthSnapshotArray, HyperliquidBreadth.GetBreadthAboveVwapError&gt;</code>, with `result.value` of type <code>[ApiResponseBreadthSnapshotArray](src/models/api-response-breadth-snapshot-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -7118,7 +8701,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getBreadthAboveVwapCurrent(request?: HyperliquidBreadth.GetBreadthAboveVwapCurrentRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseBreadthSnapshot0XArchiveHyperliquidBreadthApi, HyperliquidBreadth.GetBreadthAboveVwapCurrentError&gt;</code></summary>
+<summary><code>getBreadthAboveVwapCurrent(request?: HyperliquidBreadth.GetBreadthAboveVwapCurrentRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseBreadthSnapshot, HyperliquidBreadth.GetBreadthAboveVwapCurrentError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -7143,7 +8726,7 @@ try {
   const response = await client.hyperliquidBreadth.getBreadthAboveVwapCurrent({
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponseBreadthSnapshot0XArchiveHyperliquidBreadthApi
+  // TODO: Handle 'response' of type ApiResponseBreadthSnapshot
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidBreadth.GetBreadthAboveVwapCurrentError, discriminated with 'err.payload.kind'
 }
@@ -7163,7 +8746,7 @@ const result = await client.hyperliquidBreadth
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseBreadthSnapshot0XArchiveHyperliquidBreadthApi
+  // TODO: Use 'result.value' of type ApiResponseBreadthSnapshot
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -7191,12 +8774,12 @@ if (result.ok) {
 
 **Direct**: `await client.hyperliquidBreadth.getBreadthAboveVwapCurrent(request)`
 
-- **OnSuccess**: <code>[ApiResponseBreadthSnapshot0XArchiveHyperliquidBreadthApi](src/models/api-response-breadth-snapshot0-xarchive-hyperliquid-breadth-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseBreadthSnapshot](src/models/api-response-breadth-snapshot.ts)</code>
 - **OnError**: throws <code>[HyperliquidBreadth.GetBreadthAboveVwapCurrentError](src/resources/hyperliquid-breadth.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.hyperliquidBreadth.getBreadthAboveVwapCurrent(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseBreadthSnapshot0XArchiveHyperliquidBreadthApi, HyperliquidBreadth.GetBreadthAboveVwapCurrentError&gt;</code>, with `result.value` of type <code>[ApiResponseBreadthSnapshot0XArchiveHyperliquidBreadthApi](src/models/api-response-breadth-snapshot0-xarchive-hyperliquid-breadth-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseBreadthSnapshot, HyperliquidBreadth.GetBreadthAboveVwapCurrentError&gt;</code>, with `result.value` of type <code>[ApiResponseBreadthSnapshot](src/models/api-response-breadth-snapshot.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -7240,7 +8823,10 @@ Get historical OHLCV candle data. Data available from March 2025.
 
 ```ts
 try {
-  const response = await client.hyperliquidCandles.getHyperliquidCandles({ symbol: "BTC" });
+  const response = await client.hyperliquidCandles.getHyperliquidCandles({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCandleArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidCandles.GetHyperliquidCandlesError, discriminated with 'err.payload.kind'
@@ -7256,7 +8842,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidCandles.getHyperliquidCandles({ symbol: "BTC" }).asApiResult();
+const result = await client.hyperliquidCandles
+  .getHyperliquidCandles({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseCandleArray
@@ -7276,11 +8864,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>interval?</code> | <code>[Interval0XArchiveHip3BuilderPerpsCandlesApi](src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts)</code> | Candle interval (default: 1h)<br>**Default**: "1h" |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 10000)<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>interval?</code> | <code>[Interval0XarchiveHip3BuilderPerpsCandlesApi](src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts)</code> | Candle interval (default: 1h)<br>**Default**: "1h" |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of candles (default: 100, max: 10000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -7325,7 +8914,13 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get hourly cumulative volume delta buckets for a Hyperliquid core symbol. Live responses currently meter this route at 1 credit per request. Use `start`, `end`, and `interval` to bound the returned window.
+Get cumulative volume delta buckets for a Hyperliquid core symbol: taker buy and sell notional per bucket, their difference, and a running total. Intervals of 1h and longer roll up hourly totals; 1m, 5m, 15m and 30m are summed from taker fills. Live responses currently meter this route at 1 credit per request. Use `start`, `end`, and `interval` to bound the returned window.
+
+**Buckets:** each bucket is labelled by its open time in UTC and is omitted when it holds no trades. 4h, 1d and 1w buckets open on UTC epoch boundaries, so 1w buckets open on Thursdays. Below 1h, a bucket is returned when it opens inside `[start, end]`, and it always covers its full interval. From 1h up, each bucket sums the hours that open inside `[start, end]`, so at 4h, 1d and 1w the first and last buckets of a window can be partial.
+
+**Pagination:** a page holds up to `limit` buckets (default 500, max 10000). While more buckets may follow inside `[start, end]`, `meta.next_cursor` is set: pass it back as `cursor` with `start`, `end` and `interval` unchanged, and stop when it is absent. Below 1h a page can hold fewer than `limit` buckets and still carry a cursor, so stop on the cursor, not on a short page. At the default `limit`, a window of up to 500 buckets is always one page. Without `start` or `cursor`, the response is the newest `limit` buckets of the 24 hours before `end` (or before now, when `end` is later), with no cursor.
+
+**Running total:** `cumulative_delta` is a running total of `delta` from the first bucket of each response, so it restarts on every page. To join pages, rebuild it from `delta`. A response that is one page of several says so in `meta.notice`.
 
 </dd>
 </dl>
@@ -7337,7 +8932,10 @@ Get hourly cumulative volume delta buckets for a Hyperliquid core symbol. Live r
 
 ```ts
 try {
-  const response = await client.hyperliquidConvenience.getHyperliquidCvd({ symbol: "BTC" });
+  const response = await client.hyperliquidConvenience.getHyperliquidCvd({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCvdBucketArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidConvenience.GetHyperliquidCvdError, discriminated with 'err.payload.kind'
@@ -7353,7 +8951,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidConvenience.getHyperliquidCvd({ symbol: "BTC" }).asApiResult();
+const result = await client.hyperliquidConvenience
+  .getHyperliquidCvd({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseCvdBucketArray
@@ -7373,9 +8973,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults depend on the route family. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>interval?</code> | <code>[IntervalGetHyperliquidCvd](src/models/interval-get-hyperliquid-cvd.ts)</code> | Aggregation interval. Supported public buckets are 1h, 4h, 1d, and 1w.<br>**Default**: "1h" |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. When omitted, and no `cursor` is sent, the window is the 24 hours before `end` and the newest `limit` buckets of it are returned. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>interval?</code> | <code>[IntervalGetHyperliquidCvd](src/models/interval-get-hyperliquid-cvd.ts)</code> | Bucket width (default: 1h). Intervals of 1h and longer roll up hourly totals; 1m, 5m, 15m and 30m are summed from taker fills. Any other value returns 400.<br>**Default**: "1h" |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. Returns the buckets that open after it. Send it with the same `start`, `end` and `interval`. |
+| <code>limit?</code> | <code>number</code> | Buckets per page (default: 500, max: 10000)<br>**Default**: 500 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -7428,7 +9031,10 @@ Check when data was last updated for each data type for a specific coin.
 
 ```ts
 try {
-  const response = await client.hyperliquidConvenience.getHyperliquidFreshness({ symbol: "BTC" });
+  const response = await client.hyperliquidConvenience.getHyperliquidFreshness({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCoinFreshness
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidConvenience.GetHyperliquidFreshnessError, discriminated with 'err.payload.kind'
@@ -7444,7 +9050,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidConvenience.getHyperliquidFreshness({ symbol: "BTC" }).asApiResult();
+const result = await client.hyperliquidConvenience
+  .getHyperliquidFreshness({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseCoinFreshness
@@ -7464,6 +9072,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Coin symbol (e.g., BTC, ETH, SOL) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -7516,7 +9125,10 @@ Get pre-aggregated liquidation volumes in time-bucketed intervals. Returns total
 
 ```ts
 try {
-  const response = await client.hyperliquidConvenience.getHyperliquidLiquidationVolume({ symbol: "BTC" });
+  const response = await client.hyperliquidConvenience.getHyperliquidLiquidationVolume({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseLiquidationVolumeArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidConvenience.GetHyperliquidLiquidationVolumeError, discriminated with 'err.payload.kind'
@@ -7533,7 +9145,7 @@ try {
 
 ```ts
 const result = await client.hyperliquidConvenience
-  .getHyperliquidLiquidationVolume({ symbol: "BTC" })
+  .getHyperliquidLiquidationVolume({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -7554,11 +9166,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Coin symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in milliseconds |
-| <code>end?</code> | <code>number</code> | End timestamp in milliseconds |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -7611,7 +9224,10 @@ Get mark/oracle price history. Lightweight projection of open interest data retu
 
 ```ts
 try {
-  const response = await client.hyperliquidConvenience.getHyperliquidPriceHistory({ symbol: "BTC" });
+  const response = await client.hyperliquidConvenience.getHyperliquidPriceHistory({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponsePriceSnapshotArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidConvenience.GetHyperliquidPriceHistoryError, discriminated with 'err.payload.kind'
@@ -7628,7 +9244,7 @@ try {
 
 ```ts
 const result = await client.hyperliquidConvenience
-  .getHyperliquidPriceHistory({ symbol: "BTC" })
+  .getHyperliquidPriceHistory({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -7649,11 +9265,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Coin symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in milliseconds |
-| <code>end?</code> | <code>number</code> | End timestamp in milliseconds |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -7706,7 +9323,10 @@ Get a combined market summary including price, funding, OI, volume, and liquidat
 
 ```ts
 try {
-  const response = await client.hyperliquidConvenience.getHyperliquidSummary({ symbol: "BTC" });
+  const response = await client.hyperliquidConvenience.getHyperliquidSummary({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCoinSummary
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidConvenience.GetHyperliquidSummaryError, discriminated with 'err.payload.kind'
@@ -7722,7 +9342,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidConvenience.getHyperliquidSummary({ symbol: "BTC" }).asApiResult();
+const result = await client.hyperliquidConvenience
+  .getHyperliquidSummary({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseCoinSummary
@@ -7742,6 +9364,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Coin symbol (e.g., BTC, ETH, SOL) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -7802,7 +9425,7 @@ try {
     symbol: "BTC",
     start: 1767225600000,
     end: 1767229200000,
-    cursor: "1767225600000_1023882395",
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseL2OrderBookDiffArray
 } catch (err) {
@@ -7824,7 +9447,7 @@ const result = await client.hyperliquidFullDepthL2OrderBook
     symbol: "BTC",
     start: 1767225600000,
     end: 1767229200000,
-    cursor: "1767225600000_1023882395",
+    XArchiveVersion0: XArchiveVersion0._20261001,
   })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
@@ -7846,10 +9469,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination in `timestamp_ms_block_number` form from the previous response's `next_cursor`. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of diff events (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -7890,7 +9514,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get paginated full-depth L2 checkpoint snapshots derived from L4 data for Hyperliquid from March 10, 2026 onward. The route returns full checkpoint depth; it does not currently accept a per-request depth override.
+Get paginated full-depth L2 checkpoint snapshots derived from L4 data for Hyperliquid from April 1, 2026 01:09 UTC onward. The route returns full checkpoint depth; it does not currently accept a per-request depth override.
 
 </dd>
 </dl>
@@ -7906,6 +9530,8 @@ try {
     symbol: "BTC",
     start: 1767225600000,
     end: 1767229200000,
+    depth: 200,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseFullDepthL2OrderBookArray
 } catch (err) {
@@ -7923,7 +9549,13 @@ try {
 
 ```ts
 const result = await client.hyperliquidFullDepthL2OrderBook
-  .getHyperliquidFullDepthL2History({ symbol: "BTC", start: 1767225600000, end: 1767229200000 })
+  .getHyperliquidFullDepthL2History({
+    symbol: "BTC",
+    start: 1767225600000,
+    end: 1767229200000,
+    depth: 200,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -7944,10 +9576,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination (timestamp from previous response's `next_cursor`) |
-| <code>limit?</code> | <code>number</code> | Maximum number of checkpoint snapshots (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of checkpoint snapshots (default: 100, max: 100).<br>**Default**: 100 |
+| <code>depth?</code> | <code>number</code> | Price levels per side in each snapshot, capped by the plan's order book depth. Omit it for the plan's depth. `bid_levels` and `ask_levels` still report the book's own level counts. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -7988,7 +9622,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get a full-depth aggregated L2 order book snapshot derived from L4 data for Hyperliquid. Use this route when you need full-depth aggregated L2 from March 10, 2026 onward. The native /orderbook route remains capped at 20 venue-native levels.
+Get a full-depth aggregated L2 order book snapshot derived from L4 data for Hyperliquid. Use this route when you need full-depth aggregated L2 from April 1, 2026 01:09 UTC onward. The native /orderbook route remains capped at 20 venue-native levels.
 
 </dd>
 </dl>
@@ -8004,6 +9638,7 @@ try {
     symbol: "BTC",
     timestamp: 1767225600000,
     depth: 200,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseFullDepthL2OrderBook
 } catch (err) {
@@ -8021,7 +9656,12 @@ try {
 
 ```ts
 const result = await client.hyperliquidFullDepthL2OrderBook
-  .getHyperliquidFullDepthL2Orderbook({ symbol: "BTC", timestamp: 1767225600000, depth: 200 })
+  .getHyperliquidFullDepthL2Orderbook({
+    symbol: "BTC",
+    timestamp: 1767225600000,
+    depth: 200,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -8042,8 +9682,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>timestamp?</code> | <code>number</code> | Unix timestamp in milliseconds. If not provided, returns the latest full-depth L2 snapshot. |
+| <code>timestamp?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Instant to read. If not provided, returns the latest full-depth L2 snapshot. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>depth?</code> | <code>number</code> | Requested aggregated L2 levels per side. This dedicated route returns all available aggregated levels for the selected symbol and checkpoint. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -8100,7 +9741,10 @@ Get the latest funding rate for a coin.
 
 ```ts
 try {
-  const response = await client.hyperliquidFunding.getCurrentHyperliquidFunding({ symbol: "BTC" });
+  const response = await client.hyperliquidFunding.getCurrentHyperliquidFunding({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseFundingRate
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidFunding.GetCurrentHyperliquidFundingError, discriminated with 'err.payload.kind'
@@ -8116,7 +9760,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidFunding.getCurrentHyperliquidFunding({ symbol: "BTC" }).asApiResult();
+const result = await client.hyperliquidFunding
+  .getCurrentHyperliquidFunding({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseFundingRate
@@ -8136,6 +9782,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -8176,7 +9823,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get historical funding rates. Funding is settled every 8 hours on Hyperliquid. Data available from May 2023.
+Get historical funding rates. Hyperliquid settles funding every hour. Data available from May 2023.
 
 </dd>
 </dl>
@@ -8188,7 +9835,10 @@ Get historical funding rates. Funding is settled every 8 hours on Hyperliquid. D
 
 ```ts
 try {
-  const response = await client.hyperliquidFunding.getHyperliquidFundingHistory({ symbol: "BTC" });
+  const response = await client.hyperliquidFunding.getHyperliquidFundingHistory({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseFundingRateArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidFunding.GetHyperliquidFundingHistoryError, discriminated with 'err.payload.kind'
@@ -8204,7 +9854,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidFunding.getHyperliquidFundingHistory({ symbol: "BTC" }).asApiResult();
+const result = await client.hyperliquidFunding
+  .getHyperliquidFundingHistory({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseFundingRateArray
@@ -8224,11 +9876,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval. When omitted, returns raw ~1 min updates. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -8285,7 +9938,10 @@ Get details for a specific Hyperliquid trading instrument.
 
 ```ts
 try {
-  const response = await client.hyperliquidInstruments.getHyperliquidInstrument({ symbol: "BTC" });
+  const response = await client.hyperliquidInstruments.getHyperliquidInstrument({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseInstrument
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidInstruments.GetHyperliquidInstrumentError, discriminated with 'err.payload.kind'
@@ -8301,7 +9957,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidInstruments.getHyperliquidInstrument({ symbol: "BTC" }).asApiResult();
+const result = await client.hyperliquidInstruments
+  .getHyperliquidInstrument({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseInstrument
@@ -8321,6 +9979,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -8351,7 +10010,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>listHyperliquidInstruments(options?: RequestOptions): ApiPromise&lt;ApiResponseInstrumentArray, HyperliquidInstruments.ListHyperliquidInstrumentsError&gt;</code></summary>
+<summary><code>listHyperliquidInstruments(request?: HyperliquidInstruments.ListHyperliquidInstrumentsRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseInstrumentArray, HyperliquidInstruments.ListHyperliquidInstrumentsError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -8373,7 +10032,9 @@ Get all available Hyperliquid trading instruments with their specifications.
 
 ```ts
 try {
-  const response = await client.hyperliquidInstruments.listHyperliquidInstruments();
+  const response = await client.hyperliquidInstruments.listHyperliquidInstruments({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseInstrumentArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidInstruments.ListHyperliquidInstrumentsError, discriminated with 'err.payload.kind'
@@ -8389,7 +10050,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidInstruments.listHyperliquidInstruments().asApiResult();
+const result = await client.hyperliquidInstruments
+  .listHyperliquidInstruments({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseInstrumentArray
@@ -8401,17 +10064,29 @@ if (result.ok) {
 </dd>
 </dl>
 
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
 ### Response
 
 <dl>
 <dd>
 
-**Direct**: `await client.hyperliquidInstruments.listHyperliquidInstruments()`
+**Direct**: `await client.hyperliquidInstruments.listHyperliquidInstruments(request)`
 
 - **OnSuccess**: <code>[ApiResponseInstrumentArray](src/models/api-response-instrument-array.ts)</code>
 - **OnError**: throws <code>[HyperliquidInstruments.ListHyperliquidInstrumentsError](src/resources/hyperliquid-instruments.ts)</code>, with `err.payload` discriminated on `kind`
 
-**As ApiResult**: `await client.hyperliquidInstruments.listHyperliquidInstruments().asApiResult()`
+**As ApiResult**: `await client.hyperliquidInstruments.listHyperliquidInstruments(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseInstrumentArray, HyperliquidInstruments.ListHyperliquidInstrumentsError&gt;</code>, with `result.value` of type <code>[ApiResponseInstrumentArray](src/models/api-response-instrument-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
@@ -8457,6 +10132,7 @@ try {
     symbol: "BTC",
     start: 1767225600000,
     end: 1767312000000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type V1HyperliquidOrderbookL4DiffsResponse
 } catch (err) {
@@ -8474,7 +10150,12 @@ try {
 
 ```ts
 const result = await client.hyperliquidL4OrderBook
-  .getHyperliquidL4Diffs({ symbol: "BTC", start: 1767225600000, end: 1767312000000 })
+  .getHyperliquidL4Diffs({
+    symbol: "BTC",
+    start: 1767225600000,
+    end: 1767312000000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -8495,10 +10176,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>end?</code> | <code>number</code> | End of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 1000, max: 10000)<br>**Default**: 1000 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -8555,6 +10237,7 @@ try {
     symbol: "BTC",
     start: 1767225600000,
     end: 1767312000000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseL4OrderBookArray
 } catch (err) {
@@ -8572,7 +10255,12 @@ try {
 
 ```ts
 const result = await client.hyperliquidL4OrderBook
-  .getHyperliquidL4History({ symbol: "BTC", start: 1767225600000, end: 1767312000000 })
+  .getHyperliquidL4History({
+    symbol: "BTC",
+    start: 1767225600000,
+    end: 1767312000000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -8593,10 +10281,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>end?</code> | <code>number</code> | End of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>cursor?</code> | <code>number</code> | Timestamp cursor in Unix milliseconds from the previous response metadata. |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of checkpoints (default: 10, max: 10).<br>**Default**: 10 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -8653,6 +10342,7 @@ try {
     symbol: "BTC",
     timestamp: 1767225600000,
     depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseL4OrderBook
 } catch (err) {
@@ -8670,7 +10360,12 @@ try {
 
 ```ts
 const result = await client.hyperliquidL4OrderBook
-  .getHyperliquidL4Orderbook({ symbol: "BTC", timestamp: 1767225600000, depth: 20 })
+  .getHyperliquidL4Orderbook({
+    symbol: "BTC",
+    timestamp: 1767225600000,
+    depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -8691,8 +10386,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>timestamp?</code> | <code>number</code> | Unix timestamp in milliseconds for the Hyperliquid snapshot. If omitted, returns the latest snapshot. ISO 8601 strings are rejected. |
+| <code>timestamp?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Instant of the Hyperliquid snapshot. If omitted, returns the latest snapshot. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>depth?</code> | <code>number</code> | Maximum number of resting orders retained per side for this Hyperliquid L4 snapshot. Omit for the full stored depth. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -8749,7 +10445,10 @@ Projected forced-liquidation levels computed from clearinghouse positions and ma
 
 ```ts
 try {
-  const response = await client.hyperliquidLiquidations.getHyperliquidLiquidationLevels({ symbol: "BTC" });
+  const response = await client.hyperliquidLiquidations.getHyperliquidLiquidationLevels({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseLiquidationLevels
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidLiquidations.GetHyperliquidLiquidationLevelsError, discriminated with 'err.payload.kind'
@@ -8766,7 +10465,7 @@ try {
 
 ```ts
 const result = await client.hyperliquidLiquidations
-  .getHyperliquidLiquidationLevels({ symbol: "BTC" })
+  .getHyperliquidLiquidationLevels({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -8789,8 +10488,9 @@ if (result.ok) {
 | <code>symbol</code> | <code>string</code> | Trading pair symbol. |
 | <code>rangePct?</code> | <code>number</code> | Percentage range around the snapshot mid/mark price. Clamped between 1 and 50. Default 10.<br>**Default**: 10 |
 | <code>buckets?</code> | <code>number</code> | Number of price buckets. Clamped between 10 and 200. Default 50.<br>**Default**: 50 |
-| <code>side?</code> | <code>[Side0XArchiveHip3LiquidationsApi](src/models/side0-xarchive-hip3-liquidations-api.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
-| <code>at?</code> | <code>number</code> | Point-in-time read: epoch milliseconds (UTC). Serves the newest snapshot at or before this instant. Omit for the latest snapshot. History begins 2026-07-27; earlier instants return 404. |
+| <code>side?</code> | <code>[Side0XarchiveHip3LiquidationsApi](src/models/side0-xarchive-hip3-liquidations-api.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
+| <code>at?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Point-in-time read. Serves the newest snapshot at or before this instant. Omit for the latest snapshot. History begins 2026-07-27; earlier instants return 404. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -8845,6 +10545,7 @@ Historical liquidation-levels snapshots (about every 5 minutes, retained from 20
 try {
   const response = await client.hyperliquidLiquidations.getHyperliquidLiquidationLevelsHistory({
     symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseLiquidationLevelsHistory
 } catch (err) {
@@ -8862,7 +10563,7 @@ try {
 
 ```ts
 const result = await client.hyperliquidLiquidations
-  .getHyperliquidLiquidationLevelsHistory({ symbol: "BTC" })
+  .getHyperliquidLiquidationLevelsHistory({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -8883,14 +10584,15 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol. |
-| <code>start?</code> | <code>number</code> | Range start, epoch milliseconds inclusive. Default: 24 hours before end. |
-| <code>end?</code> | <code>number</code> | Range end, epoch milliseconds inclusive. Default: now. |
-| <code>cursor?</code> | <code>string</code> | Cursor from meta.next_cursor of the previous page (a snapshot_ts in epoch milliseconds, exclusive). The page continues strictly after it. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Range start, inclusive. Default: 24 hours before end. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Range end, inclusive. Default: now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. The page continues strictly after it. |
 | <code>limit?</code> | <code>number</code> | Snapshots per page. Default 24, maximum 100. When a page is full, meta.next_cursor carries the cursor for the next page.<br>**Default**: 24 |
 | <code>summary?</code> | <code>boolean</code> | When true, omits only `levels` while retaining `snapshot_ts`, `block_number`, `mid_price`, `total_long`, `total_short`, and `flagged_notional`. Cheap way to discover which snapshots exist before fetching full histograms.<br>**Default**: false |
 | <code>rangePct?</code> | <code>number</code> | Percentage range around the snapshot mid/mark price. Clamped between 1 and 50. Default 10.<br>**Default**: 10 |
 | <code>buckets?</code> | <code>number</code> | Number of price buckets. Clamped between 10 and 200. Default 50.<br>**Default**: 50 |
-| <code>side?</code> | <code>[Side0XArchiveHip3LiquidationsApi](src/models/side0-xarchive-hip3-liquidations-api.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
+| <code>side?</code> | <code>[Side0XarchiveHip3LiquidationsApi](src/models/side0-xarchive-hip3-liquidations-api.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -8931,7 +10633,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get historical liquidation events for a coin. The observed global floor is July 27, 2025; exact starts vary by symbol.
+Get historical liquidation events for a coin. Served from December 22, 2025; older rows exist but are not served.
 
 </dd>
 </dl>
@@ -8943,7 +10645,10 @@ Get historical liquidation events for a coin. The observed global floor is July 
 
 ```ts
 try {
-  const response = await client.hyperliquidLiquidations.getHyperliquidLiquidations({ symbol: "BTC" });
+  const response = await client.hyperliquidLiquidations.getHyperliquidLiquidations({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseLiquidationArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidLiquidations.GetHyperliquidLiquidationsError, discriminated with 'err.payload.kind'
@@ -8960,7 +10665,7 @@ try {
 
 ```ts
 const result = await client.hyperliquidLiquidations
-  .getHyperliquidLiquidations({ symbol: "BTC" })
+  .getHyperliquidLiquidations({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -8981,10 +10686,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (format: timestamp_tradeId) |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -9025,7 +10731,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get historical liquidation events for a specific user address. Returns liquidations where the user was the liquidated party. The observed global floor is July 27, 2025; exact starts vary by symbol.
+Get historical liquidation events for a specific user address. Returns liquidations where the user was the liquidated party. Served from December 22, 2025; older rows exist but are not served.
 
 </dd>
 </dl>
@@ -9039,6 +10745,7 @@ Get historical liquidation events for a specific user address. Returns liquidati
 try {
   const response = await client.hyperliquidLiquidations.getHyperliquidLiquidationsByUser({
     user: "0x84eec0068b37919cc8f13d7454073ac167374cc0",
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseLiquidationArray
 } catch (err) {
@@ -9056,7 +10763,10 @@ try {
 
 ```ts
 const result = await client.hyperliquidLiquidations
-  .getHyperliquidLiquidationsByUser({ user: "0x84eec0068b37919cc8f13d7454073ac167374cc0" })
+  .getHyperliquidLiquidationsByUser({
+    user: "0x84eec0068b37919cc8f13d7454073ac167374cc0",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -9077,11 +10787,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>user</code> | <code>string</code> | User wallet address (e.g., 0x...) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>symbol?</code> | <code>string</code> | Optional symbol filter (e.g., BTC, ETH) |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (timestamp in milliseconds) |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>coin?</code> | <code>string</code> | Optional market filter (for example `BTC`). This route names it `coin`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -9138,7 +10849,10 @@ Get the latest open interest value and market context.
 
 ```ts
 try {
-  const response = await client.hyperliquidOpenInterest.getCurrentHyperliquidOpenInterest({ symbol: "BTC" });
+  const response = await client.hyperliquidOpenInterest.getCurrentHyperliquidOpenInterest({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseOpenInterest
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidOpenInterest.GetCurrentHyperliquidOpenInterestError, discriminated with 'err.payload.kind'
@@ -9155,7 +10869,7 @@ try {
 
 ```ts
 const result = await client.hyperliquidOpenInterest
-  .getCurrentHyperliquidOpenInterest({ symbol: "BTC" })
+  .getCurrentHyperliquidOpenInterest({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -9176,6 +10890,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -9228,7 +10943,10 @@ Get historical open interest data with associated market context (mark price, or
 
 ```ts
 try {
-  const response = await client.hyperliquidOpenInterest.getHyperliquidOpenInterest({ symbol: "BTC" });
+  const response = await client.hyperliquidOpenInterest.getHyperliquidOpenInterest({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseOpenInterestArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidOpenInterest.GetHyperliquidOpenInterestError, discriminated with 'err.payload.kind'
@@ -9245,7 +10963,7 @@ try {
 
 ```ts
 const result = await client.hyperliquidOpenInterest
-  .getHyperliquidOpenInterest({ symbol: "BTC" })
+  .getHyperliquidOpenInterest({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -9266,11 +10984,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval. When omitted, returns raw ~1 min updates. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -9331,6 +11050,7 @@ try {
     symbol: "BTC",
     timestamp: 1704067200000,
     depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseOrderBook
 } catch (err) {
@@ -9348,7 +11068,12 @@ try {
 
 ```ts
 const result = await client.hyperliquidOrderBook
-  .getHyperliquidOrderbook({ symbol: "BTC", timestamp: 1704067200000, depth: 20 })
+  .getHyperliquidOrderbook({
+    symbol: "BTC",
+    timestamp: 1704067200000,
+    depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -9369,8 +11094,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>timestamp?</code> | <code>number</code> | Unix timestamp in milliseconds. If not provided, returns latest snapshot. |
+| <code>timestamp?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Instant to read. If not provided, returns latest snapshot. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>depth?</code> | <code>number</code> | Requested price levels per side for this native venue snapshot. Hyperliquid native L2 data is capped at 20 levels per side; values above 20 do not return full depth on this route. Use the /l2 routes for full-depth aggregated L2. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -9423,7 +11149,10 @@ Get historical venue-native Hyperliquid L2 order book snapshots within a time ra
 
 ```ts
 try {
-  const response = await client.hyperliquidOrderBook.getHyperliquidOrderbookHistory({ symbol: "BTC" });
+  const response = await client.hyperliquidOrderBook.getHyperliquidOrderbookHistory({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseOrderBookArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidOrderBook.GetHyperliquidOrderbookHistoryError, discriminated with 'err.payload.kind'
@@ -9440,7 +11169,7 @@ try {
 
 ```ts
 const result = await client.hyperliquidOrderBook
-  .getHyperliquidOrderbookHistory({ symbol: "BTC" })
+  .getHyperliquidOrderbookHistory({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -9461,11 +11190,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination (timestamp from previous response's `next_cursor`) |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>depth?</code> | <code>number</code> | Requested price levels per side for this native venue snapshot. Hyperliquid native L2 data is capped at 20 levels per side; values above 20 do not return full depth on this route. Use the /l2 routes for full-depth aggregated L2. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -9510,7 +11240,11 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get per-minute order flow aggregation for a symbol. Shows order placement and cancellation rates over time.
+Get order flow aggregation for a symbol, in buckets of `interval` (1m by default). Shows order placement and cancellation rates over time.
+
+**Buckets:** each bucket is labelled by its open time in UTC, and buckets open on multiples of the bucket width since the Unix epoch. A bucket with no order events is omitted. A bucket counts only the events inside `[start, end)`, so when `start` or `end` falls inside a bucket, that first or last bucket is partial; `start` and `end` on bucket opens give whole buckets.
+
+**Pagination:** results are oldest first. When `meta.has_more` is `true`, pass the string `meta.next_cursor` unchanged as `cursor` with the same filters to get the next page. Stop when `meta.has_more` is `false`.
 
 </dd>
 </dl>
@@ -9526,6 +11260,7 @@ try {
     symbol: "BTC",
     start: 1767225600000,
     end: 1767225600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type V1HyperliquidOrdersFlowResponse
 } catch (err) {
@@ -9543,7 +11278,12 @@ try {
 
 ```ts
 const result = await client.hyperliquidOrders
-  .getHyperliquidOrderFlow({ symbol: "BTC", start: 1767225600000, end: 1767225600000 })
+  .getHyperliquidOrderFlow({
+    symbol: "BTC",
+    start: 1767225600000,
+    end: 1767225600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -9564,11 +11304,13 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>end?</code> | <code>number</code> | End timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 1000, max: 10000)<br>**Default**: 1000 |
-| <code>granularity?</code> | <code>[Granularity](src/models/granularity.ts)</code> | Aggregation granularity |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp, inclusive (default: 24 hours before now). Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp, exclusive (default: now). Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Pagination cursor: use the string `meta.next_cursor` returned when `meta.has_more` is `true`, passed back unchanged with the same filters. Do not parse or construct it. Stop when `meta.has_more` is `false`. |
+| <code>limit?</code> | <code>number</code> | Maximum number of buckets, oldest first (default: 1000, max: 10000)<br>**Default**: 1000 |
+| <code>interval?</code> | <code>[Interval0XarchiveHip3BuilderPerpsOrdersApi](src/models/interval0-xarchive-hip3-builder-perps-orders-api.ts)</code> | Bucket width: `1m` (default), `5m`, `15m` or `1h`. Case-sensitive. Any other value answers 400.<br>**Default**: "1m" |
+| <code>granularity?</code> | <code>[Granularity](src/models/granularity.ts)</code> | Deprecated alias of `interval`. `interval` wins when both are sent.<br>**Default**: "1m" |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -9625,6 +11367,9 @@ try {
     symbol: "BTC",
     start: 1767225600000,
     end: 1767225600000,
+    status: "filled",
+    orderType: "Limit",
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type V1HyperliquidOrdersHistoryResponse
 } catch (err) {
@@ -9642,7 +11387,14 @@ try {
 
 ```ts
 const result = await client.hyperliquidOrders
-  .getHyperliquidOrderHistory({ symbol: "BTC", start: 1767225600000, end: 1767225600000 })
+  .getHyperliquidOrderHistory({
+    symbol: "BTC",
+    start: 1767225600000,
+    end: 1767225600000,
+    status: "filled",
+    orderType: "Limit",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -9663,14 +11415,15 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>end?</code> | <code>number</code> | End timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 1000, max: 10000)<br>**Default**: 1000 |
-| <code>status?</code> | <code>[Status0XArchiveHip3BuilderPerpsOrdersApi](src/models/status0-xarchive-hip3-builder-perps-orders-api.ts)</code> | Filter by order status |
-| <code>orderType?</code> | <code>[OrderType](src/models/order-type.ts)</code> | Filter by order type |
-| <code>triggered?</code> | <code>boolean</code> | Filter by whether order was triggered |
-| <code>user?</code> | <code>string</code> | Filter by user wallet address |
+| <code>status?</code> | <code>string</code> | Keep events whose status equals this value exactly (case-sensitive), as Hyperliquid names it: for example `open`, `filled`, `canceled`, `triggered`, `rejected`, `marginCanceled`, `reduceOnlyCanceled`, `selfTradeCanceled` or `siblingFilledCanceled`. |
+| <code>orderType?</code> | <code>string</code> | Keep events whose order type equals this value exactly (case-sensitive), as Hyperliquid names it: for example `Limit`, `Stop Market`, `Stop Limit`, `Take Profit Market` or `Take Profit Limit`. |
+| <code>triggered?</code> | <code>boolean</code> | `true` keeps only events with status `triggered`; `false` keeps every other event. Omit it for all events. |
+| <code>user?</code> | <code>string</code> | Keep events for this wallet address. Exact match: send the address as it appears in responses (lowercase `0x` hex). |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -9727,6 +11480,7 @@ try {
     symbol: "BTC",
     start: 1767225600000,
     end: 1767225600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type V1HyperliquidOrdersTpslResponse
 } catch (err) {
@@ -9744,7 +11498,12 @@ try {
 
 ```ts
 const result = await client.hyperliquidOrders
-  .getHyperliquidTpsl({ symbol: "BTC", start: 1767225600000, end: 1767225600000 })
+  .getHyperliquidTpsl({
+    symbol: "BTC",
+    start: 1767225600000,
+    end: 1767225600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -9765,11 +11524,13 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>end?</code> | <code>number</code> | End timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 1000, max: 10000)<br>**Default**: 1000 |
 | <code>user?</code> | <code>string</code> | Filter by user wallet address |
+| <code>triggered?</code> | <code>boolean</code> | `true` keeps only events with status `triggered`; `false` keeps every other event. Omit it for all events. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -9810,7 +11571,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Currently pending stop-loss and take-profit trigger orders grouped into price buckets near the current mid/mark price. These are voluntary trigger orders, not projected forced liquidations; for forced-liquidation levels use /liquidations/{symbol}/levels. Current-state map with an as_of freshness timestamp. Historical snapshots (15-minute cadence, retained from 2026-07-27) are at the /history variant.
+Currently pending stop-loss and take-profit trigger orders grouped into price buckets near the current mid/mark price. These are voluntary trigger orders, not projected forced liquidations; for forced-liquidation levels use /liquidations/{symbol}/levels. Current-state map: `as_of` is the block time of the newest trigger-order event it reflects and `as_of_block` the last block it reflects, both `null` when unknown. Historical snapshots (15-minute cadence, retained from 2026-07-27) are at the /history variant.
 
 </dd>
 </dl>
@@ -9822,7 +11583,10 @@ Currently pending stop-loss and take-profit trigger orders grouped into price bu
 
 ```ts
 try {
-  const response = await client.hyperliquidOrders.getHyperliquidTriggerLevels({ symbol: "BTC" });
+  const response = await client.hyperliquidOrders.getHyperliquidTriggerLevels({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseTriggerLevels
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidOrders.GetHyperliquidTriggerLevelsError, discriminated with 'err.payload.kind'
@@ -9838,7 +11602,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidOrders.getHyperliquidTriggerLevels({ symbol: "BTC" }).asApiResult();
+const result = await client.hyperliquidOrders
+  .getHyperliquidTriggerLevels({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseTriggerLevels
@@ -9860,7 +11626,8 @@ if (result.ok) {
 | <code>symbol</code> | <code>string</code> | Trading pair symbol. |
 | <code>rangePct?</code> | <code>number</code> | Percentage range around the snapshot mid/mark price. Clamped between 1 and 50. Default 10.<br>**Default**: 10 |
 | <code>buckets?</code> | <code>number</code> | Number of price buckets. Clamped between 10 and 200. Default 50.<br>**Default**: 50 |
-| <code>side?</code> | <code>[Side0XArchiveHip3LiquidationsApi](src/models/side0-xarchive-hip3-liquidations-api.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
+| <code>side?</code> | <code>[SideBid](src/models/side-bid.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -9913,7 +11680,10 @@ Historical trigger-levels snapshots (15-minute cadence, retained from 2026-07-27
 
 ```ts
 try {
-  const response = await client.hyperliquidOrders.getHyperliquidTriggerLevelsHistory({ symbol: "BTC" });
+  const response = await client.hyperliquidOrders.getHyperliquidTriggerLevelsHistory({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseTriggerLevelsHistory
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidOrders.GetHyperliquidTriggerLevelsHistoryError, discriminated with 'err.payload.kind'
@@ -9930,7 +11700,7 @@ try {
 
 ```ts
 const result = await client.hyperliquidOrders
-  .getHyperliquidTriggerLevelsHistory({ symbol: "BTC" })
+  .getHyperliquidTriggerLevelsHistory({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -9951,14 +11721,15 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol. |
-| <code>start?</code> | <code>number</code> | Range start, epoch milliseconds inclusive. Default: 24 hours before end. |
-| <code>end?</code> | <code>number</code> | Range end, epoch milliseconds inclusive. Default: now. |
-| <code>cursor?</code> | <code>string</code> | Cursor from meta.next_cursor of the previous page (a snapshot_ts in epoch milliseconds, exclusive). The page continues strictly after it. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Range start, inclusive. Default: 24 hours before end. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Range end, inclusive. Default: now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. The page continues strictly after it. |
 | <code>limit?</code> | <code>number</code> | Snapshots per page. Default 24, maximum 100. When a page is full, meta.next_cursor carries the cursor for the next page.<br>**Default**: 24 |
 | <code>summary?</code> | <code>boolean</code> | When true, items contain snapshot_ts, mid price and totals only (no levels array). Cheap way to discover which snapshots exist before fetching full histograms.<br>**Default**: false |
 | <code>rangePct?</code> | <code>number</code> | Percentage range around the snapshot mid/mark price. Clamped between 1 and 50. Default 10.<br>**Default**: 10 |
 | <code>buckets?</code> | <code>number</code> | Number of price buckets. Clamped between 10 and 200. Default 50.<br>**Default**: 50 |
-| <code>side?</code> | <code>[Side0XArchiveHip3LiquidationsApi](src/models/side0-xarchive-hip3-liquidations-api.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
+| <code>side?</code> | <code>[SideBid](src/models/side-bid.ts)</code> | Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or ask) side; the other side is zeroed. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -9976,6 +11747,205 @@ if (result.ok) {
 **As ApiResult**: `await client.hyperliquidOrders.getHyperliquidTriggerLevelsHistory(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseTriggerLevelsHistory, HyperliquidOrders.GetHyperliquidTriggerLevelsHistoryError&gt;</code>, with `result.value` of type <code>[ApiResponseTriggerLevelsHistory](src/models/api-response-trigger-levels-history.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getHyperliquidTwap(request: HyperliquidOrders.GetHyperliquidTwapRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseTwapArray, HyperliquidOrders.GetHyperliquidTwapError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+TWAP order status events: `activated`, `waitingForTrigger`, `finished`, `terminated`, `stopped`, and `error`. Each event carries the TWAP size, executed size and notional, duration, and trigger settings. This route returns the events of one Hyperliquid perpetual market. History starts June 17, 2026 18:00 UTC; a window that ends before then returns an empty page with `meta.coverage_from` and `meta.notice`. Events are ordered oldest first. Page with `meta.next_cursor` until `meta.has_more` is false. A page never ends partway through a millisecond, so it can hold fewer events than `limit`.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.hyperliquidOrders.getHyperliquidTwap({
+    symbol: "HYPE",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseTwapArray
+} catch (err) {
+  // TODO: Handle 'err' of type HyperliquidOrders.GetHyperliquidTwapError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.hyperliquidOrders
+  .getHyperliquidTwap({ symbol: "HYPE", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseTwapArray
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>symbol</code> | <code>string</code> | Hyperliquid perpetual symbol, case-insensitive (e.g., BTC, HYPE) |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to 24 hours ago. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to now. |
+| <code>cursor?</code> | <code>string</code> | Value of `meta.next_cursor` from the previous page. The next page starts after it. |
+| <code>limit?</code> | <code>number</code> | Maximum number of events to return (default: 100, max: 1000; larger values are capped at 1000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.hyperliquidOrders.getHyperliquidTwap(request)`
+
+- **OnSuccess**: <code>[ApiResponseTwapArray](src/models/api-response-twap-array.ts)</code>
+- **OnError**: throws <code>[HyperliquidOrders.GetHyperliquidTwapError](src/resources/hyperliquid-orders.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.hyperliquidOrders.getHyperliquidTwap(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseTwapArray, HyperliquidOrders.GetHyperliquidTwapError&gt;</code>, with `result.value` of type <code>[ApiResponseTwapArray](src/models/api-response-twap-array.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getHyperliquidUserTwap(request: HyperliquidOrders.GetHyperliquidUserTwapRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseTwapArray, HyperliquidOrders.GetHyperliquidUserTwapError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+TWAP order status events: `activated`, `waitingForTrigger`, `finished`, `terminated`, `stopped`, and `error`. Each event carries the TWAP size, executed size and notional, duration, and trigger settings. This route returns the events of one wallet on Hyperliquid perpetuals. History starts June 17, 2026 18:00 UTC. Events are ordered oldest first. Page with `meta.next_cursor` until `meta.has_more` is false. A page never ends partway through a millisecond, so it can hold fewer events than `limit`.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.hyperliquidOrders.getHyperliquidUserTwap({
+    user: "0x31ca8395cf837de08b24da3f660e77761dfb974b",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseTwapArray
+} catch (err) {
+  // TODO: Handle 'err' of type HyperliquidOrders.GetHyperliquidUserTwapError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.hyperliquidOrders
+  .getHyperliquidUserTwap({
+    user: "0x31ca8395cf837de08b24da3f660e77761dfb974b",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseTwapArray
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>user</code> | <code>string</code> | Wallet address: 0x followed by 40 hex characters (case-insensitive). |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to 24 hours ago. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to now. |
+| <code>cursor?</code> | <code>string</code> | Value of `meta.next_cursor` from the previous page. The next page starts after it. |
+| <code>limit?</code> | <code>number</code> | Maximum number of events to return (default: 100, max: 1000; larger values are capped at 1000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.hyperliquidOrders.getHyperliquidUserTwap(request)`
+
+- **OnSuccess**: <code>[ApiResponseTwapArray](src/models/api-response-twap-array.ts)</code>
+- **OnError**: throws <code>[HyperliquidOrders.GetHyperliquidUserTwapError](src/resources/hyperliquid-orders.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.hyperliquidOrders.getHyperliquidUserTwap(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseTwapArray, HyperliquidOrders.GetHyperliquidUserTwapError&gt;</code>, with `result.value` of type <code>[ApiResponseTwapArray](src/models/api-response-twap-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -10159,7 +12129,7 @@ if (result.ok) {
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Hyperliquid perpetual symbol (e.g. BTC). |
 | <code>hour?</code> | <code>number</code> | Committed hourly snapshot to read, as an exact UTC hour in Unix milliseconds. Echoed as `meta.snapshot_ts`. Defaults to the latest live snapshot. |
-| <code>side?</code> | <code>[SideLong](src/models/side-long.ts)</code> | Only long or only short positions. |
+| <code>side?</code> | <code>[Side0XarchiveHip3BuilderPerpsPositionsApi](src/models/side0-xarchive-hip3-builder-perps-positions-api.ts)</code> | Only long or only short positions. |
 | <code>minValue?</code> | <code>number</code> | Only positions worth at least this much in USD. |
 | <code>limit?</code> | <code>number</code> | Maximum rows per page (default 100, max 2000).<br>**Default**: 100 |
 | <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. Keep every other parameter unchanged. |
@@ -10477,6 +12447,114 @@ if (result.ok) {
 **As ApiResult**: `await client.hyperliquidPositions.getHyperliquidWalletAccountHistory(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseAccountSummaryArray, HyperliquidPositions.GetHyperliquidWalletAccountHistoryError&gt;</code>, with `result.value` of type <code>[ApiResponseAccountSummaryArray](src/models/api-response-account-summary-array.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getHyperliquidWalletFunding(request: HyperliquidPositions.GetHyperliquidWalletFundingRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseFundingPaymentArray, HyperliquidPositions.GetHyperliquidWalletFundingError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+Funding one wallet paid or received in `[start, end)`: one row per position per hourly settlement, ordered by timestamp, then symbol. `funding_amount` is the wallet's cash flow in the market's collateral: positive when received, negative when paid. One request covers at most 31 days; page through longer histories one window at a time. Funding payments start September 27, 2025 10:00 UTC; an empty window before that carries `meta.coverage_from` and `meta.notice`. Billed at 1 credit per 1,000 rows returned, minimum 1 credit per request.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.hyperliquidPositions.getHyperliquidWalletFunding({
+    address: "0x5b5d51203a0f9079f8aeb098a6523a13f298c060",
+    start: new Date(Date.UTC(2026, 10, 6, 0, 0, 0)),
+    end: new Date(Date.UTC(2026, 10, 6, 2, 0, 0)),
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseFundingPaymentArray
+} catch (err) {
+  // TODO: Handle 'err' of type HyperliquidPositions.GetHyperliquidWalletFundingError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.hyperliquidPositions
+  .getHyperliquidWalletFunding({
+    address: "0x5b5d51203a0f9079f8aeb098a6523a13f298c060",
+    start: new Date(Date.UTC(2026, 10, 6, 0, 0, 0)),
+    end: new Date(Date.UTC(2026, 10, 6, 2, 0, 0)),
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseFundingPaymentArray
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>address</code> | <code>string</code> | Wallet address: 0x followed by 40 hex characters (case-insensitive). |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Inclusive start. Defaults to 24 hours before `end`. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Exclusive end. Defaults to now. At most 31 days after `start`. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>symbol?</code> | <code>string</code> | Only this perpetual (e.g. BTC). |
+| <code>limit?</code> | <code>number</code> | Maximum rows per page (default 500, max 5000).<br>**Default**: 500 |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. Keep every other parameter unchanged. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.hyperliquidPositions.getHyperliquidWalletFunding(request)`
+
+- **OnSuccess**: <code>[ApiResponseFundingPaymentArray](src/models/api-response-funding-payment-array.ts)</code>
+- **OnError**: throws <code>[HyperliquidPositions.GetHyperliquidWalletFundingError](src/resources/hyperliquid-positions.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.hyperliquidPositions.getHyperliquidWalletFunding(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseFundingPaymentArray, HyperliquidPositions.GetHyperliquidWalletFundingError&gt;</code>, with `result.value` of type <code>[ApiResponseFundingPaymentArray](src/models/api-response-funding-payment-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -10821,7 +12899,10 @@ Check when Spot order book, trade, L4, orders, and TWAP data was last updated fo
 
 ```ts
 try {
-  const response = await client.hyperliquidSpot.getHyperliquidSpotFreshness({ symbol: "HYPE-USDC" });
+  const response = await client.hyperliquidSpot.getHyperliquidSpotFreshness({
+    symbol: "HYPE-USDC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseSpotFreshness
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidSpot.GetHyperliquidSpotFreshnessError, discriminated with 'err.payload.kind'
@@ -10838,7 +12919,7 @@ try {
 
 ```ts
 const result = await client.hyperliquidSpot
-  .getHyperliquidSpotFreshness({ symbol: "HYPE-USDC" })
+  .getHyperliquidSpotFreshness({ symbol: "HYPE-USDC", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -10859,6 +12940,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Hyperliquid Spot pair symbol, for example HYPE-USDC |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -10915,6 +12997,7 @@ try {
     symbol: "HYPE-USDC",
     start: 1704067200000,
     end: 1704070800000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type V1HyperliquidSpotOrderbookL4DiffsResponse
 } catch (err) {
@@ -10932,7 +13015,12 @@ try {
 
 ```ts
 const result = await client.hyperliquidSpot
-  .getHyperliquidSpotL4Diffs({ symbol: "HYPE-USDC", start: 1704067200000, end: 1704070800000 })
+  .getHyperliquidSpotL4Diffs({
+    symbol: "HYPE-USDC",
+    start: 1704067200000,
+    end: 1704070800000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -10953,10 +13041,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Hyperliquid Spot pair symbol, for example HYPE-USDC |
-| <code>start?</code> | <code>number</code> | Start of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>end?</code> | <code>number</code> | End of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination. Use the value from the previous response metadata. |
-| <code>limit?</code> | <code>number</code> | Maximum number of records to return.<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of diffs (default: 1000, max: 10000).<br>**Default**: 1000 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -11013,6 +13102,7 @@ try {
     symbol: "HYPE-USDC",
     start: 1704067200000,
     end: 1704070800000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseL4OrderBookArray
 } catch (err) {
@@ -11030,7 +13120,12 @@ try {
 
 ```ts
 const result = await client.hyperliquidSpot
-  .getHyperliquidSpotL4History({ symbol: "HYPE-USDC", start: 1704067200000, end: 1704070800000 })
+  .getHyperliquidSpotL4History({
+    symbol: "HYPE-USDC",
+    start: 1704067200000,
+    end: 1704070800000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -11051,10 +13146,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Hyperliquid Spot pair symbol, for example HYPE-USDC |
-| <code>start?</code> | <code>number</code> | Start of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>end?</code> | <code>number</code> | End of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are rejected. |
-| <code>cursor?</code> | <code>number</code> | Timestamp cursor in Unix milliseconds from the previous response metadata. |
-| <code>limit?</code> | <code>number</code> | Maximum number of records to return (default: 10, hard cap: 10).<br>**Default**: 10 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of checkpoints (default: 10, max: 10).<br>**Default**: 10 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -11111,6 +13207,7 @@ try {
     symbol: "HYPE-USDC",
     timestamp: 1767225600000,
     depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseL4OrderBook
 } catch (err) {
@@ -11128,7 +13225,12 @@ try {
 
 ```ts
 const result = await client.hyperliquidSpot
-  .getHyperliquidSpotL4Orderbook({ symbol: "HYPE-USDC", timestamp: 1767225600000, depth: 20 })
+  .getHyperliquidSpotL4Orderbook({
+    symbol: "HYPE-USDC",
+    timestamp: 1767225600000,
+    depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -11149,8 +13251,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Hyperliquid Spot pair symbol, for example HYPE-USDC |
-| <code>timestamp?</code> | <code>number</code> | Unix timestamp in milliseconds for the Hyperliquid Spot snapshot. If omitted, returns the latest snapshot. ISO 8601 strings are rejected. |
+| <code>timestamp?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Instant of the Hyperliquid Spot snapshot. If omitted, returns the latest snapshot. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>depth?</code> | <code>number</code> | Maximum number of resting orders retained per side for this Hyperliquid Spot L4 snapshot. Omit for the full stored depth. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -11207,6 +13310,7 @@ try {
     symbol: "HYPE-USDC",
     start: 1767225600000,
     end: 1767225600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type V1HyperliquidSpotOrdersHistoryResponse
 } catch (err) {
@@ -11224,7 +13328,12 @@ try {
 
 ```ts
 const result = await client.hyperliquidSpot
-  .getHyperliquidSpotOrderHistory({ symbol: "HYPE-USDC", start: 1767225600000, end: 1767225600000 })
+  .getHyperliquidSpotOrderHistory({
+    symbol: "HYPE-USDC",
+    start: 1767225600000,
+    end: 1767225600000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -11245,10 +13354,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Hyperliquid Spot pair symbol, for example HYPE-USDC |
-| <code>start?</code> | <code>number</code> | Start timestamp, Unix milliseconds (e.g. 1767225600000) |
-| <code>end?</code> | <code>number</code> | End timestamp, Unix milliseconds |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination. Use the value from the previous response metadata. |
-| <code>limit?</code> | <code>number</code> | Maximum number of records to return.<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of records (default: 100, max: 1000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -11303,7 +13413,9 @@ Get the latest Hyperliquid Spot order book snapshot for a pair, or a historical 
 try {
   const response = await client.hyperliquidSpot.getHyperliquidSpotOrderbook({
     symbol: "HYPE-USDC",
+    timestamp: 1704067200000,
     depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseOrderBook
 } catch (err) {
@@ -11321,7 +13433,12 @@ try {
 
 ```ts
 const result = await client.hyperliquidSpot
-  .getHyperliquidSpotOrderbook({ symbol: "HYPE-USDC", depth: 20 })
+  .getHyperliquidSpotOrderbook({
+    symbol: "HYPE-USDC",
+    timestamp: 1704067200000,
+    depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -11342,8 +13459,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Hyperliquid Spot pair symbol, for example HYPE-USDC |
-| <code>timestamp?</code> | <code>[TimestampModel](src/models/unions/timestamp-model.ts)</code> | Timestamp for historical lookup. Supports the timestamp format used by the route family. |
+| <code>timestamp?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Instant for the historical lookup. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>depth?</code> | <code>number</code> | Number of price levels per side. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -11396,7 +13514,10 @@ Get metadata for one Hyperliquid Spot pair.
 
 ```ts
 try {
-  const response = await client.hyperliquidSpot.getHyperliquidSpotPair({ symbol: "HYPE-USDC" });
+  const response = await client.hyperliquidSpot.getHyperliquidSpotPair({
+    symbol: "HYPE-USDC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseSpotPair
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidSpot.GetHyperliquidSpotPairError, discriminated with 'err.payload.kind'
@@ -11412,7 +13533,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidSpot.getHyperliquidSpotPair({ symbol: "HYPE-USDC" }).asApiResult();
+const result = await client.hyperliquidSpot
+  .getHyperliquidSpotPair({ symbol: "HYPE-USDC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseSpotPair
@@ -11432,6 +13555,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Hyperliquid Spot pair symbol, for example HYPE-USDC |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -11462,7 +13586,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getHyperliquidSpotPairs(options?: RequestOptions): ApiPromise&lt;ApiResponseSpotPairArray, HyperliquidSpot.GetHyperliquidSpotPairsError&gt;</code></summary>
+<summary><code>getHyperliquidSpotPairs(request?: HyperliquidSpot.GetHyperliquidSpotPairsRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseSpotPairArray, HyperliquidSpot.GetHyperliquidSpotPairsError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -11484,7 +13608,9 @@ List Hyperliquid Spot pairs available through 0xArchive.
 
 ```ts
 try {
-  const response = await client.hyperliquidSpot.getHyperliquidSpotPairs();
+  const response = await client.hyperliquidSpot.getHyperliquidSpotPairs({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseSpotPairArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidSpot.GetHyperliquidSpotPairsError, discriminated with 'err.payload.kind'
@@ -11500,7 +13626,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidSpot.getHyperliquidSpotPairs().asApiResult();
+const result = await client.hyperliquidSpot
+  .getHyperliquidSpotPairs({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseSpotPairArray
@@ -11512,17 +13640,29 @@ if (result.ok) {
 </dd>
 </dl>
 
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
 ### Response
 
 <dl>
 <dd>
 
-**Direct**: `await client.hyperliquidSpot.getHyperliquidSpotPairs()`
+**Direct**: `await client.hyperliquidSpot.getHyperliquidSpotPairs(request)`
 
 - **OnSuccess**: <code>[ApiResponseSpotPairArray](src/models/api-response-spot-pair-array.ts)</code>
 - **OnError**: throws <code>[HyperliquidSpot.GetHyperliquidSpotPairsError](src/resources/hyperliquid-spot.ts)</code>, with `err.payload` discriminated on `kind`
 
-**As ApiResult**: `await client.hyperliquidSpot.getHyperliquidSpotPairs().asApiResult()`
+**As ApiResult**: `await client.hyperliquidSpot.getHyperliquidSpotPairs(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseSpotPairArray, HyperliquidSpot.GetHyperliquidSpotPairsError&gt;</code>, with `result.value` of type <code>[ApiResponseSpotPairArray](src/models/api-response-spot-pair-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
@@ -11560,7 +13700,12 @@ Get bounded historical trades for a Hyperliquid Spot pair.
 
 ```ts
 try {
-  const response = await client.hyperliquidSpot.getHyperliquidSpotTrades({ symbol: "HYPE-USDC" });
+  const response = await client.hyperliquidSpot.getHyperliquidSpotTrades({
+    symbol: "HYPE-USDC",
+    start: 1704067200000,
+    end: 1704070800000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseTradeArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidSpot.GetHyperliquidSpotTradesError, discriminated with 'err.payload.kind'
@@ -11576,7 +13721,14 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidSpot.getHyperliquidSpotTrades({ symbol: "HYPE-USDC" }).asApiResult();
+const result = await client.hyperliquidSpot
+  .getHyperliquidSpotTrades({
+    symbol: "HYPE-USDC",
+    start: 1704067200000,
+    end: 1704070800000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseTradeArray
@@ -11596,10 +13748,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Hyperliquid Spot pair symbol, for example HYPE-USDC |
-| <code>start?</code> | <code>[Start](src/models/unions/start.ts)</code> | Start timestamp for bounded historical queries. |
-| <code>end?</code> | <code>[End](src/models/unions/end.ts)</code> | End timestamp for bounded historical queries. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination. Use the value from the previous response metadata. |
-| <code>limit?</code> | <code>number</code> | Maximum number of records to return.<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp for bounded historical queries. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp for bounded historical queries. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>side?</code> | <code>[SideBuy](src/models/side-buy.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of trades (default: 100, max: 50000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -11652,7 +13806,12 @@ Get TWAP data for a Hyperliquid Spot pair.
 
 ```ts
 try {
-  const response = await client.hyperliquidSpot.getHyperliquidSpotTwap({ symbol: "HYPE-USDC" });
+  const response = await client.hyperliquidSpot.getHyperliquidSpotTwap({
+    symbol: "HYPE-USDC",
+    start: 1704067200000,
+    end: 1704070800000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseSpotTwapArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidSpot.GetHyperliquidSpotTwapError, discriminated with 'err.payload.kind'
@@ -11668,7 +13827,14 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidSpot.getHyperliquidSpotTwap({ symbol: "HYPE-USDC" }).asApiResult();
+const result = await client.hyperliquidSpot
+  .getHyperliquidSpotTwap({
+    symbol: "HYPE-USDC",
+    start: 1704067200000,
+    end: 1704070800000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseSpotTwapArray
@@ -11688,10 +13854,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Hyperliquid Spot pair symbol, for example HYPE-USDC |
-| <code>start?</code> | <code>[Start](src/models/unions/start.ts)</code> | Start timestamp for bounded historical queries. |
-| <code>end?</code> | <code>[End](src/models/unions/end.ts)</code> | End timestamp for bounded historical queries. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination. Use the value from the previous response metadata. |
-| <code>limit?</code> | <code>number</code> | Maximum number of records to return.<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp for bounded historical queries. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp for bounded historical queries. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of records (default: 100, max: 1000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -11746,6 +13913,9 @@ Get TWAP data scoped to a Hyperliquid user address.
 try {
   const response = await client.hyperliquidSpot.getHyperliquidSpotUserTwap({
     user: "0x0000000000000000000000000000000000000000",
+    start: 1704067200000,
+    end: 1704070800000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseSpotTwapArray
 } catch (err) {
@@ -11763,7 +13933,12 @@ try {
 
 ```ts
 const result = await client.hyperliquidSpot
-  .getHyperliquidSpotUserTwap({ user: "0x0000000000000000000000000000000000000000" })
+  .getHyperliquidSpotUserTwap({
+    user: "0x0000000000000000000000000000000000000000",
+    start: 1704067200000,
+    end: 1704070800000,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -11784,10 +13959,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>user</code> | <code>string</code> | Hyperliquid user address. |
-| <code>start?</code> | <code>[Start](src/models/unions/start.ts)</code> | Start timestamp for bounded historical queries. |
-| <code>end?</code> | <code>[End](src/models/unions/end.ts)</code> | End timestamp for bounded historical queries. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination. Use the value from the previous response metadata. |
-| <code>limit?</code> | <code>number</code> | Maximum number of records to return.<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp for bounded historical queries. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp for bounded historical queries. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of records (default: 100, max: 1000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -11840,7 +14016,10 @@ Get the most recent trades for a Hyperliquid spot pair, ordered by timestamp des
 
 ```ts
 try {
-  const response = await client.hyperliquidSpot.getSpotTradesRecent({ symbol: "HYPE-USDC" });
+  const response = await client.hyperliquidSpot.getSpotTradesRecent({
+    symbol: "HYPE-USDC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseTradeArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidSpot.GetSpotTradesRecentError, discriminated with 'err.payload.kind'
@@ -11856,7 +14035,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidSpot.getSpotTradesRecent({ symbol: "HYPE-USDC" }).asApiResult();
+const result = await client.hyperliquidSpot
+  .getSpotTradesRecent({ symbol: "HYPE-USDC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseTradeArray
@@ -11876,7 +14057,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Spot trading pair symbol in dashed form (e.g., HYPE-USDC, PURR-USDC) |
-| <code>limit?</code> | <code>number</code> | Number of trades to return (default: 100, max: 10000)<br>**Default**: 100 |
+| <code>limit?</code> | <code>number</code> | Maximum number of trades (default: 100, max: 50000).<br>**Default**: 100 |
+| <code>side?</code> | <code>[SideBuy](src/models/side-buy.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -11937,7 +14120,10 @@ Historical OHLCV candle data for a Hyperliquid spot pair, aggregated from archiv
 
 ```ts
 try {
-  const response = await client.hyperliquidSpotCandles.getSpotCandles({ symbol: "PURR-USDC" });
+  const response = await client.hyperliquidSpotCandles.getSpotCandles({
+    symbol: "PURR-USDC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCandleArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidSpotCandles.GetSpotCandlesError, discriminated with 'err.payload.kind'
@@ -11953,7 +14139,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidSpotCandles.getSpotCandles({ symbol: "PURR-USDC" }).asApiResult();
+const result = await client.hyperliquidSpotCandles
+  .getSpotCandles({ symbol: "PURR-USDC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseCandleArray
@@ -11973,11 +14161,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Spot pair symbol. Accepts dashed canonical (`PURR-USDC`, `HYPE-USDC`), the wire-format coin (`@107`), or a bare base-token name (`HFUN`). |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>interval?</code> | <code>[Interval0XArchiveHip3BuilderPerpsCandlesApi](src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts)</code> | Candle interval (default: 1h)<br>**Default**: "1h" |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>interval?</code> | <code>[Interval0XarchiveHip3BuilderPerpsCandlesApi](src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts)</code> | Candle interval (default: 1h)<br>**Default**: "1h" |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of candles (default: 100, max: 10000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -12037,6 +14226,7 @@ try {
   const response = await client.hyperliquidSpotOrderBook.getHyperliquidSpotOrderbookHistory({
     symbol: "HYPE-USDC",
     depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseOrderBookArray
 } catch (err) {
@@ -12054,7 +14244,11 @@ try {
 
 ```ts
 const result = await client.hyperliquidSpotOrderBook
-  .getHyperliquidSpotOrderbookHistory({ symbol: "HYPE-USDC", depth: 20 })
+  .getHyperliquidSpotOrderbookHistory({
+    symbol: "HYPE-USDC",
+    depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -12075,11 +14269,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Hyperliquid Spot pair symbol, for example HYPE-USDC. |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults depend on the route family. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination. Use the value from the previous response metadata. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults depend on the route family. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>depth?</code> | <code>number</code> | Number of price levels per side. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -12138,7 +14333,10 @@ Get historical trades (fills) for a coin within a time range. Includes full exec
 
 ```ts
 try {
-  const response = await client.hyperliquidTrades.getHyperliquidTrades({ symbol: "BTC" });
+  const response = await client.hyperliquidTrades.getHyperliquidTrades({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseTradeArray
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidTrades.GetHyperliquidTradesError, discriminated with 'err.payload.kind'
@@ -12154,7 +14352,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.hyperliquidTrades.getHyperliquidTrades({ symbol: "BTC" }).asApiResult();
+const result = await client.hyperliquidTrades
+  .getHyperliquidTrades({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseTradeArray
@@ -12174,10 +14374,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>side?</code> | <code>[SideGetHyperliquidTrades](src/models/side-get-hyperliquid-trades.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of trades (default: 100, max: 50000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -12234,7 +14436,10 @@ Return precomputed daily behavioral metrics for active Hyperliquid wallets with 
 
 ```ts
 try {
-  const response = await client.hyperliquidWallets.classifyHyperliquidWallets({ date: "2026-06-16" });
+  const response = await client.hyperliquidWallets.classifyHyperliquidWallets({
+    date: "2026-06-16",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseWalletClassifyData
 } catch (err) {
   // TODO: Handle 'err' of type HyperliquidWallets.ClassifyHyperliquidWalletsError, discriminated with 'err.payload.kind'
@@ -12251,7 +14456,7 @@ try {
 
 ```ts
 const result = await client.hyperliquidWallets
-  .classifyHyperliquidWallets({ date: "2026-06-16" })
+  .classifyHyperliquidWallets({ date: "2026-06-16", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -12282,6 +14487,7 @@ if (result.ok) {
 | <code>minCancelRate?</code> | <code>number</code> | Minimum cancel rate, from 0.0 to 1.0. |
 | <code>maxCancelRate?</code> | <code>number</code> | Maximum cancel rate, from 0.0 to 1.0. |
 | <code>date?</code> | <code>string</code> (date) | Daily snapshot date (YYYY-MM-DD). Defaults to yesterday. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -12311,6 +14517,107 @@ if (result.ok) {
 
 </details>
 
+<details>
+<summary><code>getHyperliquidWalletProfile(request: HyperliquidWallets.GetHyperliquidWalletProfileRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseWalletProfile, HyperliquidWallets.GetHyperliquidWalletProfileError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+Behavioral metrics for one wallet on Hyperliquid perpetuals over the last `hours`: order mix (cancel, fill, IOC, post-only, TP/SL, and trigger ratios), order sizes, cancel speed, fill volume and maker share, fees, realized PnL, liquidations, and TWAP, client order ID, priority gas, and builder usage. Without `coin`, metrics come from daily aggregates: every UTC day that overlaps the window counts in full, and `unique_coins_traded` and `unique_fill_coins` are the largest single-day counts. With `coin`, the window is exact.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.hyperliquidWallets.getHyperliquidWalletProfile({
+    address: "0x31ca8395cf837de08b24da3f660e77761dfb974b",
+    coin: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseWalletProfile
+} catch (err) {
+  // TODO: Handle 'err' of type HyperliquidWallets.GetHyperliquidWalletProfileError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.hyperliquidWallets
+  .getHyperliquidWalletProfile({
+    address: "0x31ca8395cf837de08b24da3f660e77761dfb974b",
+    coin: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseWalletProfile
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>address</code> | <code>string</code> | Wallet address: 0x followed by 40 hex characters (case-insensitive). |
+| <code>coin?</code> | <code>string</code> | Limit the metrics to one perpetual market (case-insensitive, e.g., BTC). Omit for all markets. |
+| <code>hours?</code> | <code>number</code> | Lookback window in hours, from 1 to 168 (7 days). Larger values are capped at 168.<br>**Default**: 24 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.hyperliquidWallets.getHyperliquidWalletProfile(request)`
+
+- **OnSuccess**: <code>[ApiResponseWalletProfile](src/models/api-response-wallet-profile.ts)</code>
+- **OnError**: throws <code>[HyperliquidWallets.GetHyperliquidWalletProfileError](src/resources/hyperliquid-wallets.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.hyperliquidWallets.getHyperliquidWalletProfile(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseWalletProfile, HyperliquidWallets.GetHyperliquidWalletProfileError&gt;</code>, with `result.value` of type <code>[ApiResponseWalletProfile](src/models/api-response-wallet-profile.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
 ## Legacy
 
 > Source: [Legacy](src/resources/legacy.ts)
@@ -12326,7 +14633,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Deprecated:** Use `/v1/hyperliquid/funding/{symbol}/current` or `/v1/lighter/funding/{symbol}/current` instead.
+**Deprecated:** use `/v1/hyperliquid/funding/{symbol}/current`, which serves the same Hyperliquid data. Responses carry `Deprecation: true` and `Link: ; rel="successor-version"`. No removal date is set.
 
 Get the latest funding rate for a coin.
 
@@ -12340,7 +14647,10 @@ Get the latest funding rate for a coin.
 
 ```ts
 try {
-  const response = await client.legacy.getCurrentFunding({ symbol: "BTC" });
+  const response = await client.legacy.getCurrentFunding({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseFundingRate
 } catch (err) {
   // TODO: Handle 'err' of type Legacy.GetCurrentFundingError, discriminated with 'err.payload.kind'
@@ -12356,7 +14666,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.legacy.getCurrentFunding({ symbol: "BTC" }).asApiResult();
+const result = await client.legacy
+  .getCurrentFunding({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseFundingRate
@@ -12376,6 +14688,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -12416,7 +14729,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Deprecated:** Use `/v1/hyperliquid/openinterest/{symbol}/current` or `/v1/lighter/openinterest/{symbol}/current` instead.
+**Deprecated:** use `/v1/hyperliquid/openinterest/{symbol}/current`, which serves the same Hyperliquid data. Responses carry `Deprecation: true` and `Link: ; rel="successor-version"`. No removal date is set.
 
 Get the latest open interest value and market context.
 
@@ -12430,7 +14743,10 @@ Get the latest open interest value and market context.
 
 ```ts
 try {
-  const response = await client.legacy.getCurrentOpenInterest({ symbol: "BTC" });
+  const response = await client.legacy.getCurrentOpenInterest({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseOpenInterest
 } catch (err) {
   // TODO: Handle 'err' of type Legacy.GetCurrentOpenInterestError, discriminated with 'err.payload.kind'
@@ -12446,7 +14762,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.legacy.getCurrentOpenInterest({ symbol: "BTC" }).asApiResult();
+const result = await client.legacy
+  .getCurrentOpenInterest({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseOpenInterest
@@ -12466,6 +14784,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -12506,9 +14825,9 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Deprecated:** Use `/v1/hyperliquid/funding/{symbol}` or `/v1/lighter/funding/{symbol}` instead.
+**Deprecated:** use `/v1/hyperliquid/funding/{symbol}`, which serves the same Hyperliquid data. Responses carry `Deprecation: true` and `Link: ; rel="successor-version"`. No removal date is set.
 
-Get historical funding rates. Funding is settled every 8 hours on Hyperliquid.
+Get historical funding rates. Hyperliquid settles funding every hour.
 
 </dd>
 </dl>
@@ -12520,7 +14839,10 @@ Get historical funding rates. Funding is settled every 8 hours on Hyperliquid.
 
 ```ts
 try {
-  const response = await client.legacy.getFundingHistory({ symbol: "BTC" });
+  const response = await client.legacy.getFundingHistory({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseFundingRateArray
 } catch (err) {
   // TODO: Handle 'err' of type Legacy.GetFundingHistoryError, discriminated with 'err.payload.kind'
@@ -12536,7 +14858,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.legacy.getFundingHistory({ symbol: "BTC" }).asApiResult();
+const result = await client.legacy
+  .getFundingHistory({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseFundingRateArray
@@ -12556,10 +14880,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination (timestamp from previous response's `next_cursor`). If not provided, starts from the beginning of the range. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. If not provided, starts from the beginning of the range. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -12600,7 +14925,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Deprecated:** Use `/v1/hyperliquid/instruments/{symbol}` or `/v1/lighter/instruments/{symbol}` instead.
+**Deprecated:** use `/v1/hyperliquid/instruments/{symbol}`, which serves the same Hyperliquid data. Responses carry `Deprecation: true` and `Link: ; rel="successor-version"`. No removal date is set.
 
 Get details for a specific trading instrument.
 
@@ -12614,7 +14939,10 @@ Get details for a specific trading instrument.
 
 ```ts
 try {
-  const response = await client.legacy.getInstrument({ symbol: "BTC" });
+  const response = await client.legacy.getInstrument({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseInstrument
 } catch (err) {
   // TODO: Handle 'err' of type Legacy.GetInstrumentError, discriminated with 'err.payload.kind'
@@ -12630,7 +14958,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.legacy.getInstrument({ symbol: "BTC" }).asApiResult();
+const result = await client.legacy
+  .getInstrument({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseInstrument
@@ -12650,6 +14980,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -12690,7 +15021,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Deprecated:** Use `/v1/hyperliquid/openinterest/{symbol}` or `/v1/lighter/openinterest/{symbol}` instead.
+**Deprecated:** use `/v1/hyperliquid/openinterest/{symbol}`, which serves the same Hyperliquid data. Responses carry `Deprecation: true` and `Link: ; rel="successor-version"`. No removal date is set.
 
 Get historical open interest data with associated market context (mark price, oracle price, volume, etc.).
 
@@ -12704,7 +15035,10 @@ Get historical open interest data with associated market context (mark price, or
 
 ```ts
 try {
-  const response = await client.legacy.getOpenInterest({ symbol: "BTC" });
+  const response = await client.legacy.getOpenInterest({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseOpenInterestArray
 } catch (err) {
   // TODO: Handle 'err' of type Legacy.GetOpenInterestError, discriminated with 'err.payload.kind'
@@ -12720,7 +15054,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.legacy.getOpenInterest({ symbol: "BTC" }).asApiResult();
+const result = await client.legacy
+  .getOpenInterest({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseOpenInterestArray
@@ -12740,10 +15076,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination (timestamp from previous response's `next_cursor`). If not provided, starts from the beginning of the range. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. If not provided, starts from the beginning of the range. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -12784,7 +15121,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Deprecated:** Use `/v1/hyperliquid/orderbook/{symbol}` for the native 20-level Hyperliquid snapshot or `/v1/hyperliquid/orderbook/{symbol}/l2` for full-depth aggregated L2. Use `/v1/lighter/orderbook/{symbol}` for Lighter.
+**Deprecated:** use `/v1/hyperliquid/orderbook/{symbol}`, which serves the same Hyperliquid data. Responses carry `Deprecation: true` and `Link: ; rel="successor-version"`. No removal date is set.
 
 Get the latest deprecated compatibility order book snapshot for a coin, or at a specific timestamp. This Hyperliquid compatibility route is capped at the native 20 price levels per side.
 
@@ -12798,7 +15135,12 @@ Get the latest deprecated compatibility order book snapshot for a coin, or at a 
 
 ```ts
 try {
-  const response = await client.legacy.getOrderbook({ symbol: "BTC", timestamp: 1704067200000, depth: 20 });
+  const response = await client.legacy.getOrderbook({
+    symbol: "BTC",
+    timestamp: 1704067200000,
+    depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseOrderBook
 } catch (err) {
   // TODO: Handle 'err' of type Legacy.GetOrderbookError, discriminated with 'err.payload.kind'
@@ -12815,7 +15157,12 @@ try {
 
 ```ts
 const result = await client.legacy
-  .getOrderbook({ symbol: "BTC", timestamp: 1704067200000, depth: 20 })
+  .getOrderbook({
+    symbol: "BTC",
+    timestamp: 1704067200000,
+    depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -12836,8 +15183,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>timestamp?</code> | <code>number</code> | Unix timestamp in milliseconds. If not provided, returns latest snapshot. |
+| <code>timestamp?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Instant to read. If not provided, returns latest snapshot. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>depth?</code> | <code>number</code> | Requested price levels per side for this deprecated Hyperliquid compatibility route. Native Hyperliquid L2 data is capped at 20 levels per side; values above 20 do not return full depth here. Use /v1/hyperliquid/orderbook/{symbol}/l2 for full-depth aggregated L2. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -12878,7 +15226,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Deprecated:** Use `/v1/hyperliquid/orderbook/{symbol}/history` for native 20-level Hyperliquid history or `/v1/hyperliquid/orderbook/{symbol}/l2/history` for full-depth L2 checkpoint history. Use `/v1/lighter/orderbook/{symbol}/history` for Lighter.
+**Deprecated:** use `/v1/hyperliquid/orderbook/{symbol}/history`, which serves the same Hyperliquid data. Responses carry `Deprecation: true` and `Link: ; rel="successor-version"`. No removal date is set.
 
 Get historical deprecated compatibility order book snapshots within a time range. Historical windows use `start` and `end` Unix-millisecond query parameters. This Hyperliquid compatibility route is capped at 20 levels per side.
 
@@ -12892,7 +15240,10 @@ Get historical deprecated compatibility order book snapshots within a time range
 
 ```ts
 try {
-  const response = await client.legacy.getOrderbookHistory({ symbol: "BTC" });
+  const response = await client.legacy.getOrderbookHistory({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseOrderBookArray
 } catch (err) {
   // TODO: Handle 'err' of type Legacy.GetOrderbookHistoryError, discriminated with 'err.payload.kind'
@@ -12908,7 +15259,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.legacy.getOrderbookHistory({ symbol: "BTC" }).asApiResult();
+const result = await client.legacy
+  .getOrderbookHistory({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseOrderBookArray
@@ -12928,11 +15281,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination (timestamp from previous response's `next_cursor`). If not provided, starts from the beginning of the range. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. If not provided, starts from the beginning of the range. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>depth?</code> | <code>number</code> | Requested price levels per side for this deprecated Hyperliquid compatibility route. Native Hyperliquid L2 data is capped at 20 levels per side; values above 20 do not return full depth here. Use /v1/hyperliquid/orderbook/{symbol}/l2 for full-depth aggregated L2. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -12973,7 +15327,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Deprecated:** Use `/v1/hyperliquid/trades/{symbol}` or `/v1/lighter/trades/{symbol}` instead.
+**Deprecated:** use `/v1/hyperliquid/trades/{symbol}`, which serves the same Hyperliquid data. Responses carry `Deprecation: true` and `Link: ; rel="successor-version"`. No removal date is set.
 
 Get historical trades (fills) for a coin within a time range. Includes full execution details like fees, PnL, and position direction.
 
@@ -12989,7 +15343,10 @@ Get historical trades (fills) for a coin within a time range. Includes full exec
 
 ```ts
 try {
-  const response = await client.legacy.getTrades({ symbol: "BTC" });
+  const response = await client.legacy.getTrades({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseTradeArray
 } catch (err) {
   // TODO: Handle 'err' of type Legacy.GetTradesError, discriminated with 'err.payload.kind'
@@ -13005,7 +15362,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.legacy.getTrades({ symbol: "BTC" }).asApiResult();
+const result = await client.legacy
+  .getTrades({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseTradeArray
@@ -13025,10 +15384,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | **Recommended.** Cursor for pagination (use the value from previous response's `next_cursor`). The cursor is an opaque string that should be passed as-is. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>side?</code> | <code>[SideBuy](src/models/side-buy.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. The cursor is an opaque string that should be passed as-is. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -13069,7 +15430,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Deprecated:** Use `/v1/hyperliquid/trades/{symbol}` or `/v1/lighter/trades/{symbol}` instead.
+**Deprecated:** use `/v1/hyperliquid/trades/{symbol}`, which serves the same Hyperliquid data. Responses carry `Deprecation: true` and `Link: ; rel="successor-version"`. No removal date is set.
 
 Get historical trades using cursor-based pagination. This is the same as `/v1/trades/{symbol}` with cursor pagination (which is now the default). This endpoint is maintained for backwards compatibility and explicit cursor-only usage.
 
@@ -13083,7 +15444,10 @@ Get historical trades using cursor-based pagination. This is the same as `/v1/tr
 
 ```ts
 try {
-  const response = await client.legacy.getTradesCursor({ symbol: "BTC" });
+  const response = await client.legacy.getTradesCursor({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseTradeArray
 } catch (err) {
   // TODO: Handle 'err' of type Legacy.GetTradesCursorError, discriminated with 'err.payload.kind'
@@ -13099,7 +15463,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.legacy.getTradesCursor({ symbol: "BTC" }).asApiResult();
+const result = await client.legacy
+  .getTradesCursor({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseTradeArray
@@ -13119,10 +15485,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`). The cursor is an opaque string that should be passed as-is. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>side?</code> | <code>[SideBuy](src/models/side-buy.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. The cursor is an opaque string that should be passed as-is. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -13153,7 +15521,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>listInstruments(options?: RequestOptions): ApiPromise&lt;ApiResponseInstrumentArray, Legacy.ListInstrumentsError&gt;</code></summary>
+<summary><code>listInstruments(request?: Legacy.ListInstrumentsRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseInstrumentArray, Legacy.ListInstrumentsError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -13163,7 +15531,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Deprecated:** Use `/v1/hyperliquid/instruments` or `/v1/lighter/instruments` instead.
+**Deprecated:** use `/v1/hyperliquid/instruments`, which serves the same Hyperliquid data. Responses carry `Deprecation: true` and `Link: ; rel="successor-version"`. No removal date is set.
 
 Get all available trading instruments with their specifications.
 
@@ -13177,7 +15545,7 @@ Get all available trading instruments with their specifications.
 
 ```ts
 try {
-  const response = await client.legacy.listInstruments();
+  const response = await client.legacy.listInstruments({ XArchiveVersion0: XArchiveVersion0._20261001 });
   // TODO: Handle 'response' of type ApiResponseInstrumentArray
 } catch (err) {
   // TODO: Handle 'err' of type Legacy.ListInstrumentsError, discriminated with 'err.payload.kind'
@@ -13193,7 +15561,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.legacy.listInstruments().asApiResult();
+const result = await client.legacy
+  .listInstruments({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseInstrumentArray
@@ -13205,17 +15575,29 @@ if (result.ok) {
 </dd>
 </dl>
 
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
 ### Response
 
 <dl>
 <dd>
 
-**Direct**: `await client.legacy.listInstruments()`
+**Direct**: `await client.legacy.listInstruments(request)`
 
 - **OnSuccess**: <code>[ApiResponseInstrumentArray](src/models/api-response-instrument-array.ts)</code>
 - **OnError**: throws <code>[Legacy.ListInstrumentsError](src/resources/legacy.ts)</code>, with `err.payload` discriminated on `kind`
 
-**As ApiResult**: `await client.legacy.listInstruments().asApiResult()`
+**As ApiResult**: `await client.legacy.listInstruments(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseInstrumentArray, Legacy.ListInstrumentsError&gt;</code>, with `result.value` of type <code>[ApiResponseInstrumentArray](src/models/api-response-instrument-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
@@ -13261,7 +15643,10 @@ Get historical OHLCV candle data. Supports multiple intervals from 1 minute to 1
 
 ```ts
 try {
-  const response = await client.lighterCandles.getLighterCandles({ symbol: "ETH" });
+  const response = await client.lighterCandles.getLighterCandles({
+    symbol: "ETH",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCandleArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterCandles.GetLighterCandlesError, discriminated with 'err.payload.kind'
@@ -13277,7 +15662,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.lighterCandles.getLighterCandles({ symbol: "ETH" }).asApiResult();
+const result = await client.lighterCandles
+  .getLighterCandles({ symbol: "ETH", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseCandleArray
@@ -13297,11 +15684,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., ETH, BTC) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>interval?</code> | <code>[Interval0XArchiveHip3BuilderPerpsCandlesApi](src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts)</code> | Candle interval (default: 1h)<br>**Default**: "1h" |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination (use the value from previous response's `next_cursor`) |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 10000)<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>interval?</code> | <code>[Interval0XarchiveHip3BuilderPerpsCandlesApi](src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts)</code> | Candle interval (default: 1h)<br>**Default**: "1h" |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of candles (default: 100, max: 10000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -13358,7 +15746,10 @@ Check when data was last updated for each data type for a specific Lighter coin.
 
 ```ts
 try {
-  const response = await client.lighterConvenience.getLighterFreshness({ symbol: "ETH" });
+  const response = await client.lighterConvenience.getLighterFreshness({
+    symbol: "ETH",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCoinFreshness
 } catch (err) {
   // TODO: Handle 'err' of type LighterConvenience.GetLighterFreshnessError, discriminated with 'err.payload.kind'
@@ -13374,7 +15765,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.lighterConvenience.getLighterFreshness({ symbol: "ETH" }).asApiResult();
+const result = await client.lighterConvenience
+  .getLighterFreshness({ symbol: "ETH", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseCoinFreshness
@@ -13394,6 +15787,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Coin symbol (e.g., BTC, ETH) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -13446,7 +15840,10 @@ Get mark/oracle price history. Lightweight projection of open interest data retu
 
 ```ts
 try {
-  const response = await client.lighterConvenience.getLighterPriceHistory({ symbol: "ETH" });
+  const response = await client.lighterConvenience.getLighterPriceHistory({
+    symbol: "ETH",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponsePriceSnapshotArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterConvenience.GetLighterPriceHistoryError, discriminated with 'err.payload.kind'
@@ -13462,7 +15859,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.lighterConvenience.getLighterPriceHistory({ symbol: "ETH" }).asApiResult();
+const result = await client.lighterConvenience
+  .getLighterPriceHistory({ symbol: "ETH", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponsePriceSnapshotArray
@@ -13482,11 +15881,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Coin symbol (e.g., BTC, ETH) |
-| <code>start?</code> | <code>number</code> | Start timestamp in milliseconds |
-| <code>end?</code> | <code>number</code> | End timestamp in milliseconds |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -13539,7 +15939,10 @@ Get a combined market summary including price, funding, and open interest in a s
 
 ```ts
 try {
-  const response = await client.lighterConvenience.getLighterSummary({ symbol: "ETH" });
+  const response = await client.lighterConvenience.getLighterSummary({
+    symbol: "ETH",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseCoinSummary
 } catch (err) {
   // TODO: Handle 'err' of type LighterConvenience.GetLighterSummaryError, discriminated with 'err.payload.kind'
@@ -13555,7 +15958,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.lighterConvenience.getLighterSummary({ symbol: "ETH" }).asApiResult();
+const result = await client.lighterConvenience
+  .getLighterSummary({ symbol: "ETH", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseCoinSummary
@@ -13575,6 +15980,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Coin symbol (e.g., BTC, ETH) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -13631,7 +16037,10 @@ Get the latest Lighter funding rate for a coin. `funding_rate` is a fractional, 
 
 ```ts
 try {
-  const response = await client.lighterFunding.getCurrentLighterFunding({ symbol: "ETH" });
+  const response = await client.lighterFunding.getCurrentLighterFunding({
+    symbol: "ETH",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseFundingRate
 } catch (err) {
   // TODO: Handle 'err' of type LighterFunding.GetCurrentLighterFundingError, discriminated with 'err.payload.kind'
@@ -13647,7 +16056,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.lighterFunding.getCurrentLighterFunding({ symbol: "ETH" }).asApiResult();
+const result = await client.lighterFunding
+  .getCurrentLighterFunding({ symbol: "ETH", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseFundingRate
@@ -13667,6 +16078,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., ETH, BTC) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -13719,7 +16131,10 @@ Get historical Lighter funding rates. `funding_rate` is a fractional, non-annual
 
 ```ts
 try {
-  const response = await client.lighterFunding.getLighterFundingHistory({ symbol: "ETH" });
+  const response = await client.lighterFunding.getLighterFundingHistory({
+    symbol: "ETH",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseFundingRateArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterFunding.GetLighterFundingHistoryError, discriminated with 'err.payload.kind'
@@ -13735,7 +16150,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.lighterFunding.getLighterFundingHistory({ symbol: "ETH" }).asApiResult();
+const result = await client.lighterFunding
+  .getLighterFundingHistory({ symbol: "ETH", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseFundingRateArray
@@ -13755,11 +16172,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., ETH, BTC) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval. When omitted, returns raw ~10 sec updates. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -13816,7 +16234,10 @@ Get details for a specific Lighter trading instrument. Returns a `LighterInstrum
 
 ```ts
 try {
-  const response = await client.lighterInstruments.getLighterInstrument({ symbol: "ETH" });
+  const response = await client.lighterInstruments.getLighterInstrument({
+    symbol: "ETH",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseLighterInstrument
 } catch (err) {
   // TODO: Handle 'err' of type LighterInstruments.GetLighterInstrumentError, discriminated with 'err.payload.kind'
@@ -13832,7 +16253,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.lighterInstruments.getLighterInstrument({ symbol: "ETH" }).asApiResult();
+const result = await client.lighterInstruments
+  .getLighterInstrument({ symbol: "ETH", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseLighterInstrument
@@ -13852,6 +16275,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., ETH, BTC) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -13882,7 +16306,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>listLighterInstruments(options?: RequestOptions): ApiPromise&lt;ApiResponseLighterInstrumentArray, LighterInstruments.ListLighterInstrumentsError&gt;</code></summary>
+<summary><code>listLighterInstruments(request?: LighterInstruments.ListLighterInstrumentsRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLighterInstrumentArray, LighterInstruments.ListLighterInstrumentsError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -13904,7 +16328,9 @@ Get all available Lighter trading instruments with their specifications. Returns
 
 ```ts
 try {
-  const response = await client.lighterInstruments.listLighterInstruments();
+  const response = await client.lighterInstruments.listLighterInstruments({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseLighterInstrumentArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterInstruments.ListLighterInstrumentsError, discriminated with 'err.payload.kind'
@@ -13920,7 +16346,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.lighterInstruments.listLighterInstruments().asApiResult();
+const result = await client.lighterInstruments
+  .listLighterInstruments({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseLighterInstrumentArray
@@ -13932,17 +16360,29 @@ if (result.ok) {
 </dd>
 </dl>
 
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
 ### Response
 
 <dl>
 <dd>
 
-**Direct**: `await client.lighterInstruments.listLighterInstruments()`
+**Direct**: `await client.lighterInstruments.listLighterInstruments(request)`
 
 - **OnSuccess**: <code>[ApiResponseLighterInstrumentArray](src/models/api-response-lighter-instrument-array.ts)</code>
 - **OnError**: throws <code>[LighterInstruments.ListLighterInstrumentsError](src/resources/lighter-instruments.ts)</code>, with `err.payload` discriminated on `kind`
 
-**As ApiResult**: `await client.lighterInstruments.listLighterInstruments().asApiResult()`
+**As ApiResult**: `await client.lighterInstruments.listLighterInstruments(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLighterInstrumentArray, LighterInstruments.ListLighterInstrumentsError&gt;</code>, with `result.value` of type <code>[ApiResponseLighterInstrumentArray](src/models/api-response-lighter-instrument-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
@@ -13989,6 +16429,7 @@ try {
     timestamp: 1773273600000,
     account: 281474976710654,
     depth: 50,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseL3OrderBook
 } catch (err) {
@@ -14006,7 +16447,13 @@ try {
 
 ```ts
 const result = await client.lighterL3OrderBook
-  .getLighterL3Orderbook({ symbol: "ETH", timestamp: 1773273600000, account: 281474976710654, depth: 50 })
+  .getLighterL3Orderbook({
+    symbol: "ETH",
+    timestamp: 1773273600000,
+    account: 281474976710654,
+    depth: 50,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -14027,9 +16474,10 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>timestamp?</code> | <code>number</code> | Unix timestamp in milliseconds for the requested Lighter snapshot. If omitted, returns the latest snapshot. ISO 8601 strings are rejected. |
+| <code>timestamp?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Instant of the requested Lighter snapshot. If omitted, returns the latest snapshot. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>account?</code> | <code>number</code> | Optional numeric Lighter account index filter. |
 | <code>depth?</code> | <code>number</code> | Optional maximum number of resting orders returned per side. Values are clamped to the 1–250 ingestion cap. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -14070,7 +16518,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get historical Lighter L3 order-level snapshots with price, remaining size, order_index, and owner_account_index. The public checkpoint-history response is an array of snapshots; each snapshot returns up to 250 resting orders per side. Optional `granularity` selects checkpoint, 30s, 10s, 1s, or tick resolution (checkpoint default); optional `account` filters by numeric account index. Data available from March 2026.
+Get historical Lighter L3 order-level snapshots with price, remaining size, order_index, and owner_account_index. The public checkpoint-history response is an array of snapshots; each snapshot returns up to 250 resting orders per side. Snapshots are checkpoints; optional `account` filters by numeric account index. Data available from March 2026.
 
 </dd>
 </dl>
@@ -14087,6 +16535,7 @@ try {
     start: 1773273600000,
     end: 1773273900000,
     account: 281474976710654,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseL3OrderBookArray
 } catch (err) {
@@ -14109,6 +16558,7 @@ const result = await client.lighterL3OrderBook
     start: 1773273600000,
     end: 1773273900000,
     account: 281474976710654,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
@@ -14130,12 +16580,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH, SOL) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24 hours before the request. ISO 8601 strings are rejected. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. ISO 8601 strings are rejected. |
-| <code>cursor?</code> | <code>number</code> | Timestamp cursor in Unix milliseconds from the previous response metadata. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24 hours before the request. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of snapshots per response; effective values are clamped to 1–1000 (default: 100).<br>**Default**: 100 |
-| <code>granularity?</code> | <code>[Granularity0XArchiveLighterL3OrderBookApi](src/models/granularity0-xarchive-lighter-l3-order-book-api.ts)</code> | Optional history resolution. Canonical values are checkpoint (default), 30s, 10s, 1s, and tick.<br>**Default**: "checkpoint" |
 | <code>account?</code> | <code>number</code> | Optional numeric Lighter account index filter. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -14170,7 +16620,7 @@ if (result.ok) {
 > Source: [LighterLiquidations](src/resources/lighter-liquidations.ts)
 
 <details>
-<summary><code>getLighterLiquidationVolume(request: LighterLiquidations.GetLighterLiquidationVolumeRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLiquidationVolumeArray, LighterLiquidations.GetLighterLiquidationVolumeError&gt;</code></summary>
+<summary><code>getLighterLiquidationVolume(request: LighterLiquidations.GetLighterLiquidationVolumeRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLighterLiquidationVolumeArray, LighterLiquidations.GetLighterLiquidationVolumeError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -14192,8 +16642,11 @@ Get aggregated Lighter liquidation volume in time-bucketed intervals. Long/short
 
 ```ts
 try {
-  const response = await client.lighterLiquidations.getLighterLiquidationVolume({ symbol: "BTC" });
-  // TODO: Handle 'response' of type ApiResponseLiquidationVolumeArray
+  const response = await client.lighterLiquidations.getLighterLiquidationVolume({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseLighterLiquidationVolumeArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterLiquidations.GetLighterLiquidationVolumeError, discriminated with 'err.payload.kind'
 }
@@ -14208,10 +16661,12 @@ try {
 <dd>
 
 ```ts
-const result = await client.lighterLiquidations.getLighterLiquidationVolume({ symbol: "BTC" }).asApiResult();
+const result = await client.lighterLiquidations
+  .getLighterLiquidationVolume({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseLiquidationVolumeArray
+  // TODO: Use 'result.value' of type ApiResponseLighterLiquidationVolumeArray
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -14228,11 +16683,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Lighter market symbol. |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults depend on the route family. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination. Use the value from the previous response metadata. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults depend on the route family. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval. Defaults to 1h.<br>**Default**: "1h" |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -14244,12 +16700,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterLiquidations.getLighterLiquidationVolume(request)`
 
-- **OnSuccess**: <code>[ApiResponseLiquidationVolumeArray](src/models/api-response-liquidation-volume-array.ts)</code>
+- **OnSuccess**: <code>[ApiResponseLighterLiquidationVolumeArray](src/models/api-response-lighter-liquidation-volume-array.ts)</code>
 - **OnError**: throws <code>[LighterLiquidations.GetLighterLiquidationVolumeError](src/resources/lighter-liquidations.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterLiquidations.getLighterLiquidationVolume(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLiquidationVolumeArray, LighterLiquidations.GetLighterLiquidationVolumeError&gt;</code>, with `result.value` of type <code>[ApiResponseLiquidationVolumeArray](src/models/api-response-liquidation-volume-array.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLighterLiquidationVolumeArray, LighterLiquidations.GetLighterLiquidationVolumeError&gt;</code>, with `result.value` of type <code>[ApiResponseLighterLiquidationVolumeArray](src/models/api-response-lighter-liquidation-volume-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -14285,7 +16741,10 @@ Get Lighter liquidation events in a bounded time range using cursor pagination. 
 
 ```ts
 try {
-  const response = await client.lighterLiquidations.getLighterLiquidations({ symbol: "BTC" });
+  const response = await client.lighterLiquidations.getLighterLiquidations({
+    symbol: "BTC",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseLighterLiquidationArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterLiquidations.GetLighterLiquidationsError, discriminated with 'err.payload.kind'
@@ -14301,7 +16760,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.lighterLiquidations.getLighterLiquidations({ symbol: "BTC" }).asApiResult();
+const result = await client.lighterLiquidations
+  .getLighterLiquidations({ symbol: "BTC", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseLighterLiquidationArray
@@ -14321,10 +16782,11 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Lighter market symbol. |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults depend on the route family. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination. Use the value from the previous response metadata. |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults depend on the route family. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -14359,7 +16821,7 @@ if (result.ok) {
 > Source: [LighterOnRobinhoodChainCandles](src/resources/lighter-on-robinhood-chain-candles.ts)
 
 <details>
-<summary><code>getRhLighterCandles(request: LighterOnRobinhoodChainCandles.GetRhLighterCandlesRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi, LighterOnRobinhoodChainCandles.GetRhLighterCandlesError&gt;</code></summary>
+<summary><code>getRhLighterCandles(request: LighterOnRobinhoodChainCandles.GetRhLighterCandlesRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseCandleArray, LighterOnRobinhoodChainCandles.GetRhLighterCandlesError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -14389,7 +16851,7 @@ try {
     symbol: "BTC",
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi
+  // TODO: Handle 'response' of type ApiResponseCandleArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterOnRobinhoodChainCandles.GetRhLighterCandlesError, discriminated with 'err.payload.kind'
 }
@@ -14409,7 +16871,7 @@ const result = await client.lighterOnRobinhoodChainCandles
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi
+  // TODO: Use 'result.value' of type ApiResponseCandleArray
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -14428,7 +16890,7 @@ if (result.ok) {
 | <code>symbol</code> | <code>string</code> | Market symbol on Lighter on Robinhood Chain. Perpetuals use the uppercase base symbol (BTC); spot pairs are dashed and USDG-quoted (AAPL-USDG). List markets with GET /v1/rh-lighter/instruments. |
 | <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
-| <code>interval?</code> | <code>[Interval0XArchiveHip3BuilderPerpsCandlesApi](src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts)</code> | Candle interval (default: 1h)<br>**Default**: "1h" |
+| <code>interval?</code> | <code>[Interval0XarchiveHip3BuilderPerpsCandlesApi](src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts)</code> | Candle interval (default: 1h)<br>**Default**: "1h" |
 | <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of candles (default: 100, max: 10000).<br>**Default**: 100 |
 | <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
@@ -14443,12 +16905,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterOnRobinhoodChainCandles.getRhLighterCandles(request)`
 
-- **OnSuccess**: <code>[ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi](src/models/api-response-candle-array0-xarchive-lighter-on-robinhood-chain-candles-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseCandleArray](src/models/api-response-candle-array.ts)</code>
 - **OnError**: throws <code>[LighterOnRobinhoodChainCandles.GetRhLighterCandlesError](src/resources/lighter-on-robinhood-chain-candles.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterOnRobinhoodChainCandles.getRhLighterCandles(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi, LighterOnRobinhoodChainCandles.GetRhLighterCandlesError&gt;</code>, with `result.value` of type <code>[ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi](src/models/api-response-candle-array0-xarchive-lighter-on-robinhood-chain-candles-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseCandleArray, LighterOnRobinhoodChainCandles.GetRhLighterCandlesError&gt;</code>, with `result.value` of type <code>[ApiResponseCandleArray](src/models/api-response-candle-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -14466,7 +16928,7 @@ if (result.ok) {
 > Source: [LighterOnRobinhoodChainConvenience](src/resources/lighter-on-robinhood-chain-convenience.ts)
 
 <details>
-<summary><code>getRhLighterFreshness(request: LighterOnRobinhoodChainConvenience.GetRhLighterFreshnessRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi, LighterOnRobinhoodChainConvenience.GetRhLighterFreshnessError&gt;</code></summary>
+<summary><code>getRhLighterFreshness(request: LighterOnRobinhoodChainConvenience.GetRhLighterFreshnessRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseCoinFreshness, LighterOnRobinhoodChainConvenience.GetRhLighterFreshnessError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -14492,7 +16954,7 @@ try {
     symbol: "BTC",
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi
+  // TODO: Handle 'response' of type ApiResponseCoinFreshness
 } catch (err) {
   // TODO: Handle 'err' of type LighterOnRobinhoodChainConvenience.GetRhLighterFreshnessError, discriminated with 'err.payload.kind'
 }
@@ -14512,7 +16974,7 @@ const result = await client.lighterOnRobinhoodChainConvenience
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi
+  // TODO: Use 'result.value' of type ApiResponseCoinFreshness
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -14541,12 +17003,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterOnRobinhoodChainConvenience.getRhLighterFreshness(request)`
 
-- **OnSuccess**: <code>[ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi](src/models/api-response-coin-freshness0-xarchive-lighter-on-robinhood-chain-convenience-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseCoinFreshness](src/models/api-response-coin-freshness.ts)</code>
 - **OnError**: throws <code>[LighterOnRobinhoodChainConvenience.GetRhLighterFreshnessError](src/resources/lighter-on-robinhood-chain-convenience.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterOnRobinhoodChainConvenience.getRhLighterFreshness(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi, LighterOnRobinhoodChainConvenience.GetRhLighterFreshnessError&gt;</code>, with `result.value` of type <code>[ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi](src/models/api-response-coin-freshness0-xarchive-lighter-on-robinhood-chain-convenience-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseCoinFreshness, LighterOnRobinhoodChainConvenience.GetRhLighterFreshnessError&gt;</code>, with `result.value` of type <code>[ApiResponseCoinFreshness](src/models/api-response-coin-freshness.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -14560,7 +17022,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getRhLighterPriceHistory(request: LighterOnRobinhoodChainConvenience.GetRhLighterPriceHistoryRequest, options?: RequestOptions): ApiPromise&lt;ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi, LighterOnRobinhoodChainConvenience.GetRhLighterPriceHistoryError&gt;</code></summary>
+<summary><code>getRhLighterPriceHistory(request: LighterOnRobinhoodChainConvenience.GetRhLighterPriceHistoryRequest, options?: RequestOptions): ApiPromise&lt;ApiResponsePriceSnapshotArray, LighterOnRobinhoodChainConvenience.GetRhLighterPriceHistoryError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -14586,7 +17048,7 @@ try {
     symbol: "BTC",
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi
+  // TODO: Handle 'response' of type ApiResponsePriceSnapshotArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterOnRobinhoodChainConvenience.GetRhLighterPriceHistoryError, discriminated with 'err.payload.kind'
 }
@@ -14606,7 +17068,7 @@ const result = await client.lighterOnRobinhoodChainConvenience
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi
+  // TODO: Use 'result.value' of type ApiResponsePriceSnapshotArray
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -14625,7 +17087,7 @@ if (result.ok) {
 | <code>symbol</code> | <code>string</code> | Perpetual market symbol on Lighter on Robinhood Chain (uppercase, e.g. BTC). Spot pairs have no open interest, funding, or liquidations. |
 | <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
-| <code>interval?</code> | <code>[Interval0XArchiveHyperliquidBreadthApi](src/models/interval0-xarchive-hyperliquid-breadth-api.ts)</code> | Aggregation interval |
+| <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
@@ -14640,12 +17102,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterOnRobinhoodChainConvenience.getRhLighterPriceHistory(request)`
 
-- **OnSuccess**: <code>[ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi](src/models/api-response-price-snapshot-array0-xarchive-lighter-on-robinhood-chain-convenience-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponsePriceSnapshotArray](src/models/api-response-price-snapshot-array.ts)</code>
 - **OnError**: throws <code>[LighterOnRobinhoodChainConvenience.GetRhLighterPriceHistoryError](src/resources/lighter-on-robinhood-chain-convenience.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterOnRobinhoodChainConvenience.getRhLighterPriceHistory(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi, LighterOnRobinhoodChainConvenience.GetRhLighterPriceHistoryError&gt;</code>, with `result.value` of type <code>[ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi](src/models/api-response-price-snapshot-array0-xarchive-lighter-on-robinhood-chain-convenience-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponsePriceSnapshotArray, LighterOnRobinhoodChainConvenience.GetRhLighterPriceHistoryError&gt;</code>, with `result.value` of type <code>[ApiResponsePriceSnapshotArray](src/models/api-response-price-snapshot-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -14659,7 +17121,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getRhLighterSummary(request: LighterOnRobinhoodChainConvenience.GetRhLighterSummaryRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi, LighterOnRobinhoodChainConvenience.GetRhLighterSummaryError&gt;</code></summary>
+<summary><code>getRhLighterSummary(request: LighterOnRobinhoodChainConvenience.GetRhLighterSummaryRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseCoinSummary, LighterOnRobinhoodChainConvenience.GetRhLighterSummaryError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -14685,7 +17147,7 @@ try {
     symbol: "BTC",
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi
+  // TODO: Handle 'response' of type ApiResponseCoinSummary
 } catch (err) {
   // TODO: Handle 'err' of type LighterOnRobinhoodChainConvenience.GetRhLighterSummaryError, discriminated with 'err.payload.kind'
 }
@@ -14705,7 +17167,7 @@ const result = await client.lighterOnRobinhoodChainConvenience
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi
+  // TODO: Use 'result.value' of type ApiResponseCoinSummary
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -14734,12 +17196,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterOnRobinhoodChainConvenience.getRhLighterSummary(request)`
 
-- **OnSuccess**: <code>[ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi](src/models/api-response-coin-summary0-xarchive-lighter-on-robinhood-chain-convenience-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseCoinSummary](src/models/api-response-coin-summary.ts)</code>
 - **OnError**: throws <code>[LighterOnRobinhoodChainConvenience.GetRhLighterSummaryError](src/resources/lighter-on-robinhood-chain-convenience.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterOnRobinhoodChainConvenience.getRhLighterSummary(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi, LighterOnRobinhoodChainConvenience.GetRhLighterSummaryError&gt;</code>, with `result.value` of type <code>[ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi](src/models/api-response-coin-summary0-xarchive-lighter-on-robinhood-chain-convenience-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseCoinSummary, LighterOnRobinhoodChainConvenience.GetRhLighterSummaryError&gt;</code>, with `result.value` of type <code>[ApiResponseCoinSummary](src/models/api-response-coin-summary.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -14757,7 +17219,7 @@ if (result.ok) {
 > Source: [LighterOnRobinhoodChainFunding](src/resources/lighter-on-robinhood-chain-funding.ts)
 
 <details>
-<summary><code>getCurrentRhLighterFunding(request: LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi, LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingError&gt;</code></summary>
+<summary><code>getCurrentRhLighterFunding(request: LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseFundingRate, LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -14783,7 +17245,7 @@ try {
     symbol: "BTC",
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi
+  // TODO: Handle 'response' of type ApiResponseFundingRate
 } catch (err) {
   // TODO: Handle 'err' of type LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingError, discriminated with 'err.payload.kind'
 }
@@ -14803,7 +17265,7 @@ const result = await client.lighterOnRobinhoodChainFunding
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi
+  // TODO: Use 'result.value' of type ApiResponseFundingRate
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -14832,12 +17294,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterOnRobinhoodChainFunding.getCurrentRhLighterFunding(request)`
 
-- **OnSuccess**: <code>[ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi](src/models/api-response-funding-rate0-xarchive-lighter-on-robinhood-chain-funding-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseFundingRate](src/models/api-response-funding-rate.ts)</code>
 - **OnError**: throws <code>[LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingError](src/resources/lighter-on-robinhood-chain-funding.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterOnRobinhoodChainFunding.getCurrentRhLighterFunding(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi, LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingError&gt;</code>, with `result.value` of type <code>[ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi](src/models/api-response-funding-rate0-xarchive-lighter-on-robinhood-chain-funding-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseFundingRate, LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingError&gt;</code>, with `result.value` of type <code>[ApiResponseFundingRate](src/models/api-response-funding-rate.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -14851,7 +17313,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getRhLighterFundingHistory(request: LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi, LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryError&gt;</code></summary>
+<summary><code>getRhLighterFundingHistory(request: LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseFundingRateArray, LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -14877,7 +17339,7 @@ try {
     symbol: "BTC",
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi
+  // TODO: Handle 'response' of type ApiResponseFundingRateArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryError, discriminated with 'err.payload.kind'
 }
@@ -14897,7 +17359,7 @@ const result = await client.lighterOnRobinhoodChainFunding
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi
+  // TODO: Use 'result.value' of type ApiResponseFundingRateArray
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -14918,7 +17380,7 @@ if (result.ok) {
 | <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
-| <code>interval?</code> | <code>[Interval0XArchiveHyperliquidBreadthApi](src/models/interval0-xarchive-hyperliquid-breadth-api.ts)</code> | Aggregation interval. When omitted, returns raw ~10 sec updates. |
+| <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval. When omitted, returns raw ~10 sec updates. |
 | <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
@@ -14931,12 +17393,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterOnRobinhoodChainFunding.getRhLighterFundingHistory(request)`
 
-- **OnSuccess**: <code>[ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi](src/models/api-response-funding-rate-array0-xarchive-lighter-on-robinhood-chain-funding-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseFundingRateArray](src/models/api-response-funding-rate-array.ts)</code>
 - **OnError**: throws <code>[LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryError](src/resources/lighter-on-robinhood-chain-funding.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterOnRobinhoodChainFunding.getRhLighterFundingHistory(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi, LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryError&gt;</code>, with `result.value` of type <code>[ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi](src/models/api-response-funding-rate-array0-xarchive-lighter-on-robinhood-chain-funding-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseFundingRateArray, LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryError&gt;</code>, with `result.value` of type <code>[ApiResponseFundingRateArray](src/models/api-response-funding-rate-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -14954,7 +17416,7 @@ if (result.ok) {
 > Source: [LighterOnRobinhoodChainInstruments](src/resources/lighter-on-robinhood-chain-instruments.ts)
 
 <details>
-<summary><code>getRhLighterInstrument(request: LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi, LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentError&gt;</code></summary>
+<summary><code>getRhLighterInstrument(request: LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLighterInstrument, LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -14980,7 +17442,7 @@ try {
     symbol: "BTC",
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi
+  // TODO: Handle 'response' of type ApiResponseLighterInstrument
 } catch (err) {
   // TODO: Handle 'err' of type LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentError, discriminated with 'err.payload.kind'
 }
@@ -15000,7 +17462,7 @@ const result = await client.lighterOnRobinhoodChainInstruments
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi
+  // TODO: Use 'result.value' of type ApiResponseLighterInstrument
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -15029,12 +17491,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterOnRobinhoodChainInstruments.getRhLighterInstrument(request)`
 
-- **OnSuccess**: <code>[ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi](src/models/api-response-lighter-instrument0-xarchive-lighter-on-robinhood-chain-instruments-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseLighterInstrument](src/models/api-response-lighter-instrument.ts)</code>
 - **OnError**: throws <code>[LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentError](src/resources/lighter-on-robinhood-chain-instruments.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterOnRobinhoodChainInstruments.getRhLighterInstrument(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi, LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentError&gt;</code>, with `result.value` of type <code>[ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi](src/models/api-response-lighter-instrument0-xarchive-lighter-on-robinhood-chain-instruments-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLighterInstrument, LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentError&gt;</code>, with `result.value` of type <code>[ApiResponseLighterInstrument](src/models/api-response-lighter-instrument.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -15048,7 +17510,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>listRhLighterInstruments(request?: LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi, LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsError&gt;</code></summary>
+<summary><code>listRhLighterInstruments(request?: LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLighterInstrumentArray, LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -15073,7 +17535,7 @@ try {
   const response = await client.lighterOnRobinhoodChainInstruments.listRhLighterInstruments({
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi
+  // TODO: Handle 'response' of type ApiResponseLighterInstrumentArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsError, discriminated with 'err.payload.kind'
 }
@@ -15093,7 +17555,7 @@ const result = await client.lighterOnRobinhoodChainInstruments
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi
+  // TODO: Use 'result.value' of type ApiResponseLighterInstrumentArray
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -15121,12 +17583,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterOnRobinhoodChainInstruments.listRhLighterInstruments(request)`
 
-- **OnSuccess**: <code>[ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi](src/models/api-response-lighter-instrument-array0-xarchive-lighter-on-robinhood-chain-instruments-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseLighterInstrumentArray](src/models/api-response-lighter-instrument-array.ts)</code>
 - **OnError**: throws <code>[LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsError](src/resources/lighter-on-robinhood-chain-instruments.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterOnRobinhoodChainInstruments.listRhLighterInstruments(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi, LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsError&gt;</code>, with `result.value` of type <code>[ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi](src/models/api-response-lighter-instrument-array0-xarchive-lighter-on-robinhood-chain-instruments-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLighterInstrumentArray, LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsError&gt;</code>, with `result.value` of type <code>[ApiResponseLighterInstrumentArray](src/models/api-response-lighter-instrument-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -15211,7 +17673,7 @@ if (result.ok) {
 | <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
-| <code>interval?</code> | <code>[Interval0XArchiveHyperliquidBreadthApi](src/models/interval0-xarchive-hyperliquid-breadth-api.ts)</code> | Aggregation interval. Defaults to 1h.<br>**Default**: "1h" |
+| <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval. Defaults to 1h.<br>**Default**: "1h" |
 | <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
@@ -15243,7 +17705,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getRhLighterLiquidations(request: LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi, LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsError&gt;</code></summary>
+<summary><code>getRhLighterLiquidations(request: LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLighterLiquidationArray, LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -15269,7 +17731,7 @@ try {
     symbol: "BTC",
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi
+  // TODO: Handle 'response' of type ApiResponseLighterLiquidationArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsError, discriminated with 'err.payload.kind'
 }
@@ -15289,7 +17751,7 @@ const result = await client.lighterOnRobinhoodChainLiquidations
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi
+  // TODO: Use 'result.value' of type ApiResponseLighterLiquidationArray
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -15322,12 +17784,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterOnRobinhoodChainLiquidations.getRhLighterLiquidations(request)`
 
-- **OnSuccess**: <code>[ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi](src/models/api-response-lighter-liquidation-array0-xarchive-lighter-on-robinhood-chain-liquidations-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseLighterLiquidationArray](src/models/api-response-lighter-liquidation-array.ts)</code>
 - **OnError**: throws <code>[LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsError](src/resources/lighter-on-robinhood-chain-liquidations.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterOnRobinhoodChainLiquidations.getRhLighterLiquidations(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi, LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsError&gt;</code>, with `result.value` of type <code>[ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi](src/models/api-response-lighter-liquidation-array0-xarchive-lighter-on-robinhood-chain-liquidations-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLighterLiquidationArray, LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsError&gt;</code>, with `result.value` of type <code>[ApiResponseLighterLiquidationArray](src/models/api-response-lighter-liquidation-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -15345,7 +17807,7 @@ if (result.ok) {
 > Source: [LighterOnRobinhoodChainOpenInterest](src/resources/lighter-on-robinhood-chain-open-interest.ts)
 
 <details>
-<summary><code>getCurrentRhLighterOpenInterest(request: LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi, LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestError&gt;</code></summary>
+<summary><code>getCurrentRhLighterOpenInterest(request: LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseOpenInterest, LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -15371,7 +17833,7 @@ try {
     symbol: "BTC",
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi
+  // TODO: Handle 'response' of type ApiResponseOpenInterest
 } catch (err) {
   // TODO: Handle 'err' of type LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestError, discriminated with 'err.payload.kind'
 }
@@ -15391,7 +17853,7 @@ const result = await client.lighterOnRobinhoodChainOpenInterest
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi
+  // TODO: Use 'result.value' of type ApiResponseOpenInterest
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -15420,12 +17882,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterOnRobinhoodChainOpenInterest.getCurrentRhLighterOpenInterest(request)`
 
-- **OnSuccess**: <code>[ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi](src/models/api-response-open-interest0-xarchive-lighter-on-robinhood-chain-open-interest-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseOpenInterest](src/models/api-response-open-interest.ts)</code>
 - **OnError**: throws <code>[LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestError](src/resources/lighter-on-robinhood-chain-open-interest.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterOnRobinhoodChainOpenInterest.getCurrentRhLighterOpenInterest(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi, LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestError&gt;</code>, with `result.value` of type <code>[ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi](src/models/api-response-open-interest0-xarchive-lighter-on-robinhood-chain-open-interest-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseOpenInterest, LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestError&gt;</code>, with `result.value` of type <code>[ApiResponseOpenInterest](src/models/api-response-open-interest.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -15439,7 +17901,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getRhLighterOpenInterest(request: LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi, LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestError&gt;</code></summary>
+<summary><code>getRhLighterOpenInterest(request: LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseOpenInterestArray, LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -15465,7 +17927,7 @@ try {
     symbol: "BTC",
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi
+  // TODO: Handle 'response' of type ApiResponseOpenInterestArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestError, discriminated with 'err.payload.kind'
 }
@@ -15485,7 +17947,7 @@ const result = await client.lighterOnRobinhoodChainOpenInterest
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi
+  // TODO: Use 'result.value' of type ApiResponseOpenInterestArray
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -15506,7 +17968,7 @@ if (result.ok) {
 | <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
-| <code>interval?</code> | <code>[Interval0XArchiveHyperliquidBreadthApi](src/models/interval0-xarchive-hyperliquid-breadth-api.ts)</code> | Aggregation interval. When omitted, returns raw ~10 sec updates. |
+| <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval. When omitted, returns raw ~10 sec updates. |
 | <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
@@ -15519,12 +17981,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterOnRobinhoodChainOpenInterest.getRhLighterOpenInterest(request)`
 
-- **OnSuccess**: <code>[ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi](src/models/api-response-open-interest-array0-xarchive-lighter-on-robinhood-chain-open-interest-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseOpenInterestArray](src/models/api-response-open-interest-array.ts)</code>
 - **OnError**: throws <code>[LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestError](src/resources/lighter-on-robinhood-chain-open-interest.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterOnRobinhoodChainOpenInterest.getRhLighterOpenInterest(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi, LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestError&gt;</code>, with `result.value` of type <code>[ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi](src/models/api-response-open-interest-array0-xarchive-lighter-on-robinhood-chain-open-interest-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseOpenInterestArray, LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestError&gt;</code>, with `result.value` of type <code>[ApiResponseOpenInterestArray](src/models/api-response-open-interest-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -15542,7 +18004,7 @@ if (result.ok) {
 > Source: [LighterOnRobinhoodChainOrderBook](src/resources/lighter-on-robinhood-chain-order-book.ts)
 
 <details>
-<summary><code>getRhLighterOrderbook(request: LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi, LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookError&gt;</code></summary>
+<summary><code>getRhLighterOrderbook(request: LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseOrderBook, LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -15552,7 +18014,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get the latest Lighter on Robinhood Chain L2 order book, or the book at a specific timestamp. Returns price, size, and order count at each level. Served from August 22, 2026 18:43 UTC.
+Get the latest Lighter on Robinhood Chain L2 order book, or the book at a specific timestamp. Returns price, size, and order count at each level. Served from August 22, 2026 18:43 UTC. The book's `timestamp` is the time of its last recorded change at or before the requested instant, or of the checkpoint when nothing changed after it (for the latest book, the newest of these), not the instant requested.
 
 </dd>
 </dl>
@@ -15570,7 +18032,7 @@ try {
     depth: 20,
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi
+  // TODO: Handle 'response' of type ApiResponseOrderBook
 } catch (err) {
   // TODO: Handle 'err' of type LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookError, discriminated with 'err.payload.kind'
 }
@@ -15595,7 +18057,7 @@ const result = await client.lighterOnRobinhoodChainOrderBook
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi
+  // TODO: Use 'result.value' of type ApiResponseOrderBook
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -15626,12 +18088,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterOnRobinhoodChainOrderBook.getRhLighterOrderbook(request)`
 
-- **OnSuccess**: <code>[ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi](src/models/api-response-order-book0-xarchive-lighter-on-robinhood-chain-order-book-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseOrderBook](src/models/api-response-order-book.ts)</code>
 - **OnError**: throws <code>[LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookError](src/resources/lighter-on-robinhood-chain-order-book.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterOnRobinhoodChainOrderBook.getRhLighterOrderbook(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi, LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookError&gt;</code>, with `result.value` of type <code>[ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi](src/models/api-response-order-book0-xarchive-lighter-on-robinhood-chain-order-book-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseOrderBook, LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookError&gt;</code>, with `result.value` of type <code>[ApiResponseOrderBook](src/models/api-response-order-book.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -15645,7 +18107,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getRhLighterOrderbookHistory(request: LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookHistoryRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi, LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookHistoryError&gt;</code></summary>
+<summary><code>getRhLighterOrderbookHistory(request: LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookHistoryRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseOrderBookArray, LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookHistoryError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -15655,7 +18117,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get historical Lighter on Robinhood Chain L2 order book snapshots within a time range with configurable resolution. History starts August 22, 2026 18:43 UTC at every granularity. Use the `granularity` parameter to control data resolution.
+Get historical Lighter on Robinhood Chain L2 order book snapshots within a time range with configurable resolution. History starts August 22, 2026 18:43 UTC at every granularity. Use the `granularity` parameter to control data resolution. At `30s`, `10s` and `1s` granularity, a window that ends after the book's newest recorded change or checkpoint stops there instead of repeating the last book up to `end`.
 
 **Tick-Level Data:**
 When `granularity=tick`, the response format changes. Instead of returning snapshots in the `data` array, it returns:
@@ -15678,7 +18140,7 @@ try {
     symbol: "BTC",
     XArchiveVersion0: XArchiveVersion0._20261001,
   });
-  // TODO: Handle 'response' of type ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi
+  // TODO: Handle 'response' of type ApiResponseOrderBookArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookHistoryError, discriminated with 'err.payload.kind'
 }
@@ -15698,7 +18160,7 @@ const result = await client.lighterOnRobinhoodChainOrderBook
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi
+  // TODO: Use 'result.value' of type ApiResponseOrderBookArray
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -15721,7 +18183,7 @@ if (result.ok) {
 | <code>cursorSeq?</code> | <code>number</code> | `granularity=tick` only: the `data.next_cursor_seq` of the previous page, sent with `cursor`. Many deltas share a millisecond, so tick paging needs both. Ignored at other granularities. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>depth?</code> | <code>number</code> | Requested price levels per side. The Lighter native L2 route includes all served levels. |
-| <code>granularity?</code> | <code>[Granularity0XArchiveLighterL3OrderBookApi](src/models/granularity0-xarchive-lighter-l3-order-book-api.ts)</code> | Data resolution: checkpoint (1min, default), 30s, 10s, 1s, tick. History starts August 22, 2026 18:43 UTC at every granularity. Billed per row returned (about 1 credit per 1,000 rows, minimum 1 credit per request). Higher resolutions return more rows. **Note:** When granularity=tick, the response format changes to return `checkpoint` and `deltas` instead of a `data` array. `60s` and `1m` are accepted for `checkpoint`, and `delta` and `deltas` for `tick`. An unrecognised value is currently served as `checkpoint`.<br>**Default**: "checkpoint" |
+| <code>granularity?</code> | <code>[Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi](src/models/granularity0-xarchive-lighter-on-robinhood-chain-order-book-api.ts)</code> | Data resolution: checkpoint (1min, default), 30s, 10s, 1s, tick. History starts August 22, 2026 18:43 UTC at every granularity. Billed per row returned (about 1 credit per 1,000 rows, minimum 1 credit per request). Higher resolutions return more rows. **Note:** When granularity=tick, the response format changes to return `checkpoint` and `deltas` instead of a `data` array. `60s` and `1m` are accepted for `checkpoint`, and `delta` and `deltas` for `tick`. An unrecognised value is currently served as `checkpoint`.<br>**Default**: "checkpoint" |
 | <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
@@ -15734,12 +18196,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterOnRobinhoodChainOrderBook.getRhLighterOrderbookHistory(request)`
 
-- **OnSuccess**: <code>[ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi](src/models/api-response-order-book-array0-xarchive-lighter-on-robinhood-chain-order-book-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseOrderBookArray](src/models/api-response-order-book-array.ts)</code>
 - **OnError**: throws <code>[LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookHistoryError](src/resources/lighter-on-robinhood-chain-order-book.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterOnRobinhoodChainOrderBook.getRhLighterOrderbookHistory(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi, LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookHistoryError&gt;</code>, with `result.value` of type <code>[ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi](src/models/api-response-order-book-array0-xarchive-lighter-on-robinhood-chain-order-book-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseOrderBookArray, LighterOnRobinhoodChainOrderBook.GetRhLighterOrderbookHistoryError&gt;</code>, with `result.value` of type <code>[ApiResponseOrderBookArray](src/models/api-response-order-book-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -16418,7 +18880,7 @@ if (result.ok) {
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Perpetual symbol on Lighter on Robinhood Chain (e.g. BTC). Spot pairs have no positions. Pass it exactly as the instruments route lists it, in uppercase. |
 | <code>hour?</code> | <code>number</code> | Committed hourly snapshot to read, as an exact UTC hour in Unix milliseconds. Echoed as `meta.snapshot_ts`. Defaults to the latest live snapshot. |
-| <code>side?</code> | <code>[SideLong](src/models/side-long.ts)</code> | Only long or only short positions. |
+| <code>side?</code> | <code>[Side0XarchiveHip3BuilderPerpsPositionsApi](src/models/side0-xarchive-hip3-builder-perps-positions-api.ts)</code> | Only long or only short positions. |
 | <code>minValue?</code> | <code>number</code> | Only positions worth at least this much in USD. |
 | <code>includeSystem?</code> | <code>boolean</code> | Include settlement, insurance, and other system accounts (excluded by default).<br>**Default**: false |
 | <code>limit?</code> | <code>number</code> | Maximum rows per page (default 100, max 2000).<br>**Default**: 100 |
@@ -16780,7 +19242,10 @@ Get the latest open interest value.
 
 ```ts
 try {
-  const response = await client.lighterOpenInterest.getCurrentLighterOpenInterest({ symbol: "ETH" });
+  const response = await client.lighterOpenInterest.getCurrentLighterOpenInterest({
+    symbol: "ETH",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseOpenInterest
 } catch (err) {
   // TODO: Handle 'err' of type LighterOpenInterest.GetCurrentLighterOpenInterestError, discriminated with 'err.payload.kind'
@@ -16797,7 +19262,7 @@ try {
 
 ```ts
 const result = await client.lighterOpenInterest
-  .getCurrentLighterOpenInterest({ symbol: "ETH" })
+  .getCurrentLighterOpenInterest({ symbol: "ETH", XArchiveVersion0: XArchiveVersion0._20261001 })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -16818,6 +19283,7 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., ETH, BTC) |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -16870,7 +19336,10 @@ Get historical open interest data. Data available from August 2025.
 
 ```ts
 try {
-  const response = await client.lighterOpenInterest.getLighterOpenInterest({ symbol: "ETH" });
+  const response = await client.lighterOpenInterest.getLighterOpenInterest({
+    symbol: "ETH",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseOpenInterestArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterOpenInterest.GetLighterOpenInterestError, discriminated with 'err.payload.kind'
@@ -16886,7 +19355,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.lighterOpenInterest.getLighterOpenInterest({ symbol: "ETH" }).asApiResult();
+const result = await client.lighterOpenInterest
+  .getLighterOpenInterest({ symbol: "ETH", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseOpenInterestArray
@@ -16906,11 +19377,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., ETH, BTC) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>interval?</code> | <code>[Interval](src/models/interval.ts)</code> | Aggregation interval. When omitted, returns raw ~10 sec updates. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -16955,7 +19427,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get the latest order book snapshot for a coin, or at a specific timestamp. Returns L2 depth with price, size, and order count at each level. Tick-level resolution.
+Get the latest order book snapshot for a coin, or at a specific timestamp. Returns L2 depth with price, size, and order count at each level. Tick-level resolution. The book's `timestamp` is the time of its last recorded change at or before the requested instant, or of the checkpoint when nothing changed after it (for the latest book, the newest of these), not the instant requested.
 
 </dd>
 </dl>
@@ -16971,6 +19443,7 @@ try {
     symbol: "ETH",
     timestamp: 1704067200000,
     depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
   });
   // TODO: Handle 'response' of type ApiResponseOrderBook
 } catch (err) {
@@ -16988,7 +19461,12 @@ try {
 
 ```ts
 const result = await client.lighterOrderBook
-  .getLighterOrderbook({ symbol: "ETH", timestamp: 1704067200000, depth: 20 })
+  .getLighterOrderbook({
+    symbol: "ETH",
+    timestamp: 1704067200000,
+    depth: 20,
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -17009,8 +19487,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., BTC, ETH) |
-| <code>timestamp?</code> | <code>number</code> | Unix timestamp in milliseconds. If not provided, returns latest snapshot. |
+| <code>timestamp?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Instant to read. If not provided, returns latest snapshot. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
 | <code>depth?</code> | <code>number</code> | Requested price levels per side. The Lighter native L2 route includes all served levels. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -17051,7 +19530,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get historical order book snapshots within a time range with configurable resolution. Checkpoint history starts January 29, 2026; 30s/10s/1s start January 30, 2026. Use 'granularity' parameter to control data resolution.
+Get historical order book snapshots within a time range with configurable resolution. Checkpoint history starts January 29, 2026; 30s/10s/1s start January 30, 2026. Use 'granularity' parameter to control data resolution. At `30s`, `10s` and `1s` granularity, a window that ends after the book's newest recorded change or checkpoint stops there instead of repeating the last book up to `end`.
 
 **Tick-Level Data:**
 When `granularity=tick`, the response format changes. Instead of returning snapshots in the `data` array, it returns:
@@ -17070,7 +19549,10 @@ This is the most efficient format for reconstructing high-frequency orderbook st
 
 ```ts
 try {
-  const response = await client.lighterOrderBook.getLighterOrderbookHistory({ symbol: "ETH" });
+  const response = await client.lighterOrderBook.getLighterOrderbookHistory({
+    symbol: "ETH",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
   // TODO: Handle 'response' of type ApiResponseOrderBookArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterOrderBook.GetLighterOrderbookHistoryError, discriminated with 'err.payload.kind'
@@ -17086,7 +19568,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.lighterOrderBook.getLighterOrderbookHistory({ symbol: "ETH" }).asApiResult();
+const result = await client.lighterOrderBook
+  .getLighterOrderbookHistory({ symbol: "ETH", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type ApiResponseOrderBookArray
@@ -17106,12 +19590,14 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., ETH, BTC) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>number</code> | Cursor for pagination |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>cursorSeq?</code> | <code>number</code> | `granularity=tick` only: the `data.next_cursor_seq` of the previous page, sent with `cursor`. Many deltas share a millisecond, so tick paging needs both. Ignored at other granularities. |
 | <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
 | <code>depth?</code> | <code>number</code> | Requested price levels per side. The Lighter native L2 route includes all served levels. |
-| <code>granularity?</code> | <code>[Granularity0XArchiveLighterL3OrderBookApi](src/models/granularity0-xarchive-lighter-l3-order-book-api.ts)</code> | Data resolution: checkpoint (1min, default), 30s, 10s, 1s, tick. Checkpoint history starts January 29, 2026; 30s/10s/1s start January 30, 2026. Billed per row returned (about 1 credit per 1,000 rows, minimum 1 credit per request). Higher resolutions return more rows. **Note:** When granularity=tick, the response format changes to return `checkpoint` and `deltas` instead of a `data` array.<br>**Default**: "checkpoint" |
+| <code>granularity?</code> | <code>[Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi](src/models/granularity0-xarchive-lighter-on-robinhood-chain-order-book-api.ts)</code> | Data resolution: checkpoint (1min, default), 30s, 10s, 1s, tick. Checkpoint history starts January 29, 2026; 30s/10s/1s start January 30, 2026. Billed per row returned (about 1 credit per 1,000 rows, minimum 1 credit per request). Higher resolutions return more rows. **Note:** When granularity=tick, the response format changes to return `checkpoint` and `deltas` instead of a `data` array. `60s` and `1m` are accepted for `checkpoint`, and `delta` and `deltas` for `tick`. An unrecognised value is currently served as `checkpoint`.<br>**Default**: "checkpoint" |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -17900,7 +20386,7 @@ if (result.ok) {
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Lighter perpetual symbol (e.g. BTC). Spot markets have no positions. Pass it exactly as the instruments route lists it, in uppercase. |
 | <code>hour?</code> | <code>number</code> | Committed hourly snapshot to read, as an exact UTC hour in Unix milliseconds. Echoed as `meta.snapshot_ts`. Defaults to the latest live snapshot. |
-| <code>side?</code> | <code>[SideLong](src/models/side-long.ts)</code> | Only long or only short positions. |
+| <code>side?</code> | <code>[Side0XarchiveHip3BuilderPerpsPositionsApi](src/models/side0-xarchive-hip3-builder-perps-positions-api.ts)</code> | Only long or only short positions. |
 | <code>minValue?</code> | <code>number</code> | Only positions worth at least this much in USD. |
 | <code>includeSystem?</code> | <code>boolean</code> | Include settlement, insurance, and other system accounts (excluded by default).<br>**Default**: false |
 | <code>limit?</code> | <code>number</code> | Maximum rows per page (default 100, max 2000).<br>**Default**: 100 |
@@ -18039,7 +20525,7 @@ if (result.ok) {
 > Source: [LighterTrades](src/resources/lighter-trades.ts)
 
 <details>
-<summary><code>getLighterRecentTrades(request: LighterTrades.GetLighterRecentTradesRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLighterTradeArray0XArchiveLighterTradesApi, LighterTrades.GetLighterRecentTradesError&gt;</code></summary>
+<summary><code>getLighterRecentTrades(request: LighterTrades.GetLighterRecentTradesRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLighterTradeArray, LighterTrades.GetLighterRecentTradesError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -18061,8 +20547,11 @@ Get the most recent trades for a coin, ordered by timestamp descending.
 
 ```ts
 try {
-  const response = await client.lighterTrades.getLighterRecentTrades({ symbol: "ETH" });
-  // TODO: Handle 'response' of type ApiResponseLighterTradeArray0XArchiveLighterTradesApi
+  const response = await client.lighterTrades.getLighterRecentTrades({
+    symbol: "ETH",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseLighterTradeArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterTrades.GetLighterRecentTradesError, discriminated with 'err.payload.kind'
 }
@@ -18077,10 +20566,12 @@ try {
 <dd>
 
 ```ts
-const result = await client.lighterTrades.getLighterRecentTrades({ symbol: "ETH" }).asApiResult();
+const result = await client.lighterTrades
+  .getLighterRecentTrades({ symbol: "ETH", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseLighterTradeArray0XArchiveLighterTradesApi
+  // TODO: Use 'result.value' of type ApiResponseLighterTradeArray
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -18097,7 +20588,9 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., ETH, BTC) |
-| <code>limit?</code> | <code>number</code> | Number of trades to return (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>limit?</code> | <code>number</code> | Maximum number of trades (default: 100, max: 50000).<br>**Default**: 100 |
+| <code>side?</code> | <code>[SideBuy](src/models/side-buy.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -18109,12 +20602,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterTrades.getLighterRecentTrades(request)`
 
-- **OnSuccess**: <code>[ApiResponseLighterTradeArray0XArchiveLighterTradesApi](src/models/api-response-lighter-trade-array0-xarchive-lighter-trades-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseLighterTradeArray](src/models/api-response-lighter-trade-array.ts)</code>
 - **OnError**: throws <code>[LighterTrades.GetLighterRecentTradesError](src/resources/lighter-trades.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterTrades.getLighterRecentTrades(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLighterTradeArray0XArchiveLighterTradesApi, LighterTrades.GetLighterRecentTradesError&gt;</code>, with `result.value` of type <code>[ApiResponseLighterTradeArray0XArchiveLighterTradesApi](src/models/api-response-lighter-trade-array0-xarchive-lighter-trades-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLighterTradeArray, LighterTrades.GetLighterRecentTradesError&gt;</code>, with `result.value` of type <code>[ApiResponseLighterTradeArray](src/models/api-response-lighter-trade-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -18128,7 +20621,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getLighterTrades(request: LighterTrades.GetLighterTradesRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLighterTradeArray0XArchiveLighterTradesApi, LighterTrades.GetLighterTradesError&gt;</code></summary>
+<summary><code>getLighterTrades(request: LighterTrades.GetLighterTradesRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseLighterTradeArray, LighterTrades.GetLighterTradesError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -18138,7 +20631,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get historical trades (fills) for a coin within a time range. Served fill history begins August 27, 2025; exact starts vary by market.
+Get historical trades (fills) for a coin within a time range. Served fill history begins January 17, 2025; exact starts vary by market.
 
 **Pagination:** Use the `cursor` parameter with the value from the previous response's `next_cursor` for efficient pagination.
 
@@ -18152,8 +20645,11 @@ Get historical trades (fills) for a coin within a time range. Served fill histor
 
 ```ts
 try {
-  const response = await client.lighterTrades.getLighterTrades({ symbol: "ETH" });
-  // TODO: Handle 'response' of type ApiResponseLighterTradeArray0XArchiveLighterTradesApi
+  const response = await client.lighterTrades.getLighterTrades({
+    symbol: "ETH",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type ApiResponseLighterTradeArray
 } catch (err) {
   // TODO: Handle 'err' of type LighterTrades.GetLighterTradesError, discriminated with 'err.payload.kind'
 }
@@ -18168,10 +20664,12 @@ try {
 <dd>
 
 ```ts
-const result = await client.lighterTrades.getLighterTrades({ symbol: "ETH" }).asApiResult();
+const result = await client.lighterTrades
+  .getLighterTrades({ symbol: "ETH", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type ApiResponseLighterTradeArray0XArchiveLighterTradesApi
+  // TODO: Use 'result.value' of type ApiResponseLighterTradeArray
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
@@ -18188,10 +20686,12 @@ if (result.ok) {
 | Name | Type | Description |
 | --- | --- | --- |
 | <code>symbol</code> | <code>string</code> | Trading pair symbol (e.g., ETH, BTC) |
-| <code>start?</code> | <code>number</code> | Start timestamp in Unix milliseconds. Defaults to 24h ago. |
-| <code>end?</code> | <code>number</code> | End timestamp in Unix milliseconds. Defaults to now. |
-| <code>cursor?</code> | <code>string</code> | Cursor for pagination |
-| <code>limit?</code> | <code>number</code> | Maximum number of results (default: 100, max: 1000)<br>**Default**: 100 |
+| <code>start?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>end?</code> | <code>[TimeInput](src/models/unions/time-input.ts)</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`. |
+| <code>side?</code> | <code>[SideBuy](src/models/side-buy.ts)</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
+| <code>cursor?</code> | <code>string</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. |
+| <code>limit?</code> | <code>number</code> | Maximum number of trades (default: 100, max: 50000).<br>**Default**: 100 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -18203,12 +20703,12 @@ if (result.ok) {
 
 **Direct**: `await client.lighterTrades.getLighterTrades(request)`
 
-- **OnSuccess**: <code>[ApiResponseLighterTradeArray0XArchiveLighterTradesApi](src/models/api-response-lighter-trade-array0-xarchive-lighter-trades-api.ts)</code>
+- **OnSuccess**: <code>[ApiResponseLighterTradeArray](src/models/api-response-lighter-trade-array.ts)</code>
 - **OnError**: throws <code>[LighterTrades.GetLighterTradesError](src/resources/lighter-trades.ts)</code>, with `err.payload` discriminated on `kind`
 
 **As ApiResult**: `await client.lighterTrades.getLighterTrades(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLighterTradeArray0XArchiveLighterTradesApi, LighterTrades.GetLighterTradesError&gt;</code>, with `result.value` of type <code>[ApiResponseLighterTradeArray0XArchiveLighterTradesApi](src/models/api-response-lighter-trade-array0-xarchive-lighter-trades-api.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseLighterTradeArray, LighterTrades.GetLighterTradesError&gt;</code>, with `result.value` of type <code>[ApiResponseLighterTradeArray](src/models/api-response-lighter-trade-array.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -18226,7 +20726,7 @@ if (result.ok) {
 > Source: [System](src/resources/system.ts)
 
 <details>
-<summary><code>getPublicCoverageStatus(options?: RequestOptions): ApiPromise&lt;CoverageResponse, System.GetPublicCoverageStatusError&gt;</code></summary>
+<summary><code>getPublicCoverageStatus(request?: System.GetPublicCoverageStatusRequest, options?: RequestOptions): ApiPromise&lt;V1StatusCoverageResponse, System.GetPublicCoverageStatusError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -18236,7 +20736,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-Get the public coverage summary used by status and discovery surfaces. Response is cached by the API for five minutes. This no-auth public utility route reuses the data-quality coverage shape and is not a legacy alias.
+Get the public coverage summary used by status and discovery surfaces. Response is cached by the API for five minutes. This no-auth public utility route reuses the data-quality coverage shape and is not a legacy alias. Without `0xArchive-Version` the body is the route's own object plus `success` and `meta.request_id`; with `0xArchive-Version: 2026-10-01` it is the standard envelope with that object under `data`.
 
 </dd>
 </dl>
@@ -18248,8 +20748,10 @@ Get the public coverage summary used by status and discovery surfaces. Response 
 
 ```ts
 try {
-  const response = await client.system.getPublicCoverageStatus();
-  // TODO: Handle 'response' of type CoverageResponse
+  const response = await client.system.getPublicCoverageStatus({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type V1StatusCoverageResponse
 } catch (err) {
   // TODO: Handle 'err' of type System.GetPublicCoverageStatusError, discriminated with 'err.payload.kind'
 }
@@ -18264,14 +20766,28 @@ try {
 <dd>
 
 ```ts
-const result = await client.system.getPublicCoverageStatus().asApiResult();
+const result = await client.system
+  .getPublicCoverageStatus({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type CoverageResponse
+  // TODO: Use 'result.value' of type V1StatusCoverageResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
 ```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -18281,14 +20797,14 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Direct**: `await client.system.getPublicCoverageStatus()`
+**Direct**: `await client.system.getPublicCoverageStatus(request)`
 
-- **OnSuccess**: <code>[CoverageResponse](src/models/coverage-response.ts)</code>
+- **OnSuccess**: <code>[V1StatusCoverageResponse](src/models/unions/v1-status-coverage-response.ts)</code>
 - **OnError**: throws <code>[System.GetPublicCoverageStatusError](src/resources/system.ts)</code>, with `err.payload` discriminated on `kind`
 
-**As ApiResult**: `await client.system.getPublicCoverageStatus().asApiResult()`
+**As ApiResult**: `await client.system.getPublicCoverageStatus(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CoverageResponse, System.GetPublicCoverageStatusError&gt;</code>, with `result.value` of type <code>[CoverageResponse](src/models/coverage-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;V1StatusCoverageResponse, System.GetPublicCoverageStatusError&gt;</code>, with `result.value` of type <code>[V1StatusCoverageResponse](src/models/unions/v1-status-coverage-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -18302,7 +20818,101 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getPublicStats(options?: RequestOptions): ApiPromise&lt;StatsResponse, System.GetPublicStatsError&gt;</code></summary>
+<summary><code>getPublicIncident(request: System.GetPublicIncidentRequest, options?: RequestOptions): ApiPromise&lt;V1StatusIncidentsResponseGetPublicIncident, System.GetPublicIncidentError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+Get one data incident by ID for status pages and monitors. No API key is needed and no credits are used. Responses may be cached for up to 60 seconds. The body is always the standard envelope, with the same object as `/v1/data-quality/incidents/{id}` under `data`.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.system.getPublicIncident({
+    id: "some example string",
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type V1StatusIncidentsResponseGetPublicIncident
+} catch (err) {
+  // TODO: Handle 'err' of type System.GetPublicIncidentError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.system
+  .getPublicIncident({ id: "some example string", XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type V1StatusIncidentsResponseGetPublicIncident
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>id</code> | <code>string</code> | Incident ID |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.system.getPublicIncident(request)`
+
+- **OnSuccess**: <code>[V1StatusIncidentsResponseGetPublicIncident](src/models/v1-status-incidents-response-get-public-incident.ts)</code>
+- **OnError**: throws <code>[System.GetPublicIncidentError](src/resources/system.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.system.getPublicIncident(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;V1StatusIncidentsResponseGetPublicIncident, System.GetPublicIncidentError&gt;</code>, with `result.value` of type <code>[V1StatusIncidentsResponseGetPublicIncident](src/models/v1-status-incidents-response-get-public-incident.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>getPublicStats(request?: System.GetPublicStatsRequest, options?: RequestOptions): ApiPromise&lt;StatsResponse, System.GetPublicStatsError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -18324,7 +20934,7 @@ Get lightweight public statistics used by website/product surfaces. This is a no
 
 ```ts
 try {
-  const response = await client.system.getPublicStats();
+  const response = await client.system.getPublicStats({ XArchiveVersion0: XArchiveVersion0._20261001 });
   // TODO: Handle 'response' of type StatsResponse
 } catch (err) {
   // TODO: Handle 'err' of type System.GetPublicStatsError, discriminated with 'err.payload.kind'
@@ -18340,7 +20950,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.system.getPublicStats().asApiResult();
+const result = await client.system
+  .getPublicStats({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type StatsResponse
@@ -18352,17 +20964,29 @@ if (result.ok) {
 </dd>
 </dl>
 
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
 ### Response
 
 <dl>
 <dd>
 
-**Direct**: `await client.system.getPublicStats()`
+**Direct**: `await client.system.getPublicStats(request)`
 
 - **OnSuccess**: <code>[StatsResponse](src/models/stats-response.ts)</code>
 - **OnError**: throws <code>[System.GetPublicStatsError](src/resources/system.ts)</code>, with `err.payload` discriminated on `kind`
 
-**As ApiResult**: `await client.system.getPublicStats().asApiResult()`
+**As ApiResult**: `await client.system.getPublicStats(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;StatsResponse, System.GetPublicStatsError&gt;</code>, with `result.value` of type <code>[StatsResponse](src/models/stats-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
@@ -18454,7 +21078,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>listSymbols(options?: RequestOptions): ApiPromise&lt;SymbolsResponse, System.ListSymbolsError&gt;</code></summary>
+<summary><code>listCapabilities(request?: System.ListCapabilitiesRequest, options?: RequestOptions): ApiPromise&lt;ApiResponseCapabilityArray, System.ListCapabilitiesError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -18464,7 +21088,7 @@ if (result.ok) {
 <dl>
 <dd>
 
-List the public market symbol universe across supported 0xArchive venue families. This no-auth feed powers website discovery and can be used before choosing a venue-specific route. It is a public utility route, not a legacy alias.
+What each venue serves: one row per venue and datatype, with its REST routes, WebSocket channels, whether it streams live and replays history, the first served instant, cadence, page limit and accepted intervals. It is the source for coverage tables and channel lists; `/v1/symbols` gives per-symbol coverage. Public: no API key and no credits. Cached for five minutes. L4 and full-depth WebSocket replay is bulk (speed is ignored) and single-channel only; the `notes` of those rows say so.
 
 </dd>
 </dl>
@@ -18476,8 +21100,193 @@ List the public market symbol universe across supported 0xArchive venue families
 
 ```ts
 try {
-  const response = await client.system.listSymbols();
-  // TODO: Handle 'response' of type SymbolsResponse
+  const response = await client.system.listCapabilities({ XArchiveVersion0: XArchiveVersion0._20261001 });
+  // TODO: Handle 'response' of type ApiResponseCapabilityArray
+} catch (err) {
+  // TODO: Handle 'err' of type System.ListCapabilitiesError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.system
+  .listCapabilities({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type ApiResponseCapabilityArray
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.system.listCapabilities(request)`
+
+- **OnSuccess**: <code>[ApiResponseCapabilityArray](src/models/api-response-capability-array.ts)</code>
+- **OnError**: throws <code>[System.ListCapabilitiesError](src/resources/system.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.system.listCapabilities(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;ApiResponseCapabilityArray, System.ListCapabilitiesError&gt;</code>, with `result.value` of type <code>[ApiResponseCapabilityArray](src/models/api-response-capability-array.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>listPublicIncidents(request?: System.ListPublicIncidentsRequest, options?: RequestOptions): ApiPromise&lt;V1StatusIncidentsResponse, System.ListPublicIncidentsError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+List recent data incidents for status pages and monitors, newest first. No API key is needed and no credits are used. Responses may be cached for up to 60 seconds. The body is always the standard envelope, with the same object as `/v1/data-quality/incidents` under `data`. Read-only: use `/v1/data-quality/incidents` for filtering by exchange or time and for paging.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.system.listPublicIncidents({ XArchiveVersion0: XArchiveVersion0._20261001 });
+  // TODO: Handle 'response' of type V1StatusIncidentsResponse
+} catch (err) {
+  // TODO: Handle 'err' of type System.ListPublicIncidentsError, discriminated with 'err.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Usage as ApiResult
+
+<dl>
+<dd>
+
+```ts
+const result = await client.system
+  .listPublicIncidents({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
+// TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
+if (result.ok) {
+  // TODO: Use 'result.value' of type V1StatusIncidentsResponse
+} else {
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
+}
+```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>status?</code> | <code>[StatusOpen](src/models/status-open.ts)</code> | Return only incidents in this status. Omit it for every status. |
+| <code>limit?</code> | <code>number</code> | Number of incidents to return (default: 5, max: 20)<br>**Default**: 5 |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
+### Response
+
+<dl>
+<dd>
+
+**Direct**: `await client.system.listPublicIncidents(request)`
+
+- **OnSuccess**: <code>[V1StatusIncidentsResponse](src/models/v1-status-incidents-response.ts)</code>
+- **OnError**: throws <code>[System.ListPublicIncidentsError](src/resources/system.ts)</code>, with `err.payload` discriminated on `kind`
+
+**As ApiResult**: `await client.system.listPublicIncidents(request).asApiResult()`
+
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;V1StatusIncidentsResponse, System.ListPublicIncidentsError&gt;</code>, with `result.value` of type <code>[V1StatusIncidentsResponse](src/models/v1-status-incidents-response.ts)</code>
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
+
+**Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
+
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+</details>
+
+<details>
+<summary><code>listSymbols(request?: System.ListSymbolsRequest, options?: RequestOptions): ApiPromise&lt;V1SymbolsResponse, System.ListSymbolsError&gt;</code></summary>
+
+<dl>
+<dd>
+
+### Description
+
+<dl>
+<dd>
+
+List the public market symbol universe across supported 0xArchive venue families. This no-auth feed powers website discovery and can be used before choosing a venue-specific route. It is a public utility route, not a legacy alias. The unfiltered list is large because every HIP-4 outcome side is an entry; pass `exchange` to list only the venues you need. Without `0xArchive-Version` the entries are under `symbols`; with `0xArchive-Version: 2026-10-01` the body is the standard envelope with the entries under `data`.
+
+</dd>
+</dl>
+
+### Direct Usage
+
+<dl>
+<dd>
+
+```ts
+try {
+  const response = await client.system.listSymbols({
+    exchange: [Exchange0XarchiveSystemApi.Hyperliquid],
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  });
+  // TODO: Handle 'response' of type V1SymbolsResponse
 } catch (err) {
   // TODO: Handle 'err' of type System.ListSymbolsError, discriminated with 'err.payload.kind'
 }
@@ -18492,14 +21301,32 @@ try {
 <dd>
 
 ```ts
-const result = await client.system.listSymbols().asApiResult();
+const result = await client.system
+  .listSymbols({
+    exchange: [Exchange0XarchiveSystemApi.Hyperliquid],
+    XArchiveVersion0: XArchiveVersion0._20261001,
+  })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
-  // TODO: Use 'result.value' of type SymbolsResponse
+  // TODO: Use 'result.value' of type V1SymbolsResponse
 } else {
   // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
 ```
+
+</dd>
+</dl>
+
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>exchange?</code> | <code>[Exchange0XarchiveSystemApi](src/models/exchange0-xarchive-system-api.ts)[]</code> | List only these venue families, named as in each entry's `exchange` field: `hyperliquid` (core perpetuals), `hip3`, `hip4`, `spot`, `lighter` (Lighter mainnet) or `rh-lighter` (Lighter on Robinhood Chain), case-insensitive. Name several comma-separated (`exchange=hip3,spot`) or by repeating the parameter. Omit it, or leave it empty, for every venue. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`. |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 
 </dd>
 </dl>
@@ -18509,14 +21336,14 @@ if (result.ok) {
 <dl>
 <dd>
 
-**Direct**: `await client.system.listSymbols()`
+**Direct**: `await client.system.listSymbols(request)`
 
-- **OnSuccess**: <code>[SymbolsResponse](src/models/symbols-response.ts)</code>
+- **OnSuccess**: <code>[V1SymbolsResponse](src/models/unions/v1-symbols-response.ts)</code>
 - **OnError**: throws <code>[System.ListSymbolsError](src/resources/system.ts)</code>, with `err.payload` discriminated on `kind`
 
-**As ApiResult**: `await client.system.listSymbols().asApiResult()`
+**As ApiResult**: `await client.system.listSymbols(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;SymbolsResponse, System.ListSymbolsError&gt;</code>, with `result.value` of type <code>[SymbolsResponse](src/models/symbols-response.ts)</code>
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;V1SymbolsResponse, System.ListSymbolsError&gt;</code>, with `result.value` of type <code>[V1SymbolsResponse](src/models/unions/v1-symbols-response.ts)</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
 **Thrown**: <code>[Xarchive0Error](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
@@ -18557,6 +21384,7 @@ Get a single-use SIWE (Sign-In with Ethereum) challenge message for existing-wal
 ```ts
 try {
   const response = await client.web3Authentication.web3Challenge({
+    XArchiveVersion0: XArchiveVersion0._20261001,
     body: { address: "some example string" },
   });
   // TODO: Handle 'response' of type Web3ChallengeResponse
@@ -18575,7 +21403,7 @@ try {
 
 ```ts
 const result = await client.web3Authentication
-  .web3Challenge({ body: { address: "some example string" } })
+  .web3Challenge({ XArchiveVersion0: XArchiveVersion0._20261001, body: { address: "some example string" } })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -18595,6 +21423,7 @@ if (result.ok) {
 
 | Name | Type | Description |
 | --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 | <code>body</code> | <code>[Web3ChallengeRequest](src/models/web3-challenge-request.ts)</code> | - |
 
 </dd>
@@ -18649,6 +21478,7 @@ List all API keys belonging to the authenticated wallet. Requires a fresh SIWE c
 ```ts
 try {
   const response = await client.web3Authentication.web3ListKeys({
+    XArchiveVersion0: XArchiveVersion0._20261001,
     body: { message: "some example string", signature: "some example string" },
   });
   // TODO: Handle 'response' of type Web3KeysResponse
@@ -18667,7 +21497,10 @@ try {
 
 ```ts
 const result = await client.web3Authentication
-  .web3ListKeys({ body: { message: "some example string", signature: "some example string" } })
+  .web3ListKeys({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+    body: { message: "some example string", signature: "some example string" },
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -18687,6 +21520,7 @@ if (result.ok) {
 
 | Name | Type | Description |
 | --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 | <code>body</code> | <code>[Web3KeysRequest](src/models/web3-keys-request.ts)</code> | - |
 
 </dd>
@@ -18741,6 +21575,7 @@ Revoke a specific API key by its ID. Requires a fresh SIWE challenge signed with
 ```ts
 try {
   const response = await client.web3Authentication.web3RevokeKey({
+    XArchiveVersion0: XArchiveVersion0._20261001,
     body: {
       message: "some example string",
       signature: "some example string",
@@ -18764,6 +21599,7 @@ try {
 ```ts
 const result = await client.web3Authentication
   .web3RevokeKey({
+    XArchiveVersion0: XArchiveVersion0._20261001,
     body: {
       message: "some example string",
       signature: "some example string",
@@ -18789,6 +21625,7 @@ if (result.ok) {
 
 | Name | Type | Description |
 | --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 | <code>body</code> | <code>[Web3RevokeRequest](src/models/web3-revoke-request.ts)</code> | - |
 
 </dd>
@@ -18820,7 +21657,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>web3Signup(options?: RequestOptions): ApiPromise&lt;undefined, Web3Authentication.Web3SignupError&gt;</code></summary>
+<summary><code>web3Signup(request?: Web3Authentication.Web3SignupRequest, options?: RequestOptions): ApiPromise&lt;undefined, Web3Authentication.Web3SignupError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -18842,7 +21679,7 @@ Compatibility tombstone for the retired wallet-only Free signup flow. This endpo
 
 ```ts
 try {
-  await client.web3Authentication.web3Signup();
+  await client.web3Authentication.web3Signup({ XArchiveVersion0: XArchiveVersion0._20261001 });
 } catch (err) {
   // TODO: Handle 'err' of type Web3Authentication.Web3SignupError, discriminated with 'err.payload.kind'
 }
@@ -18857,7 +21694,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.web3Authentication.web3Signup().asApiResult();
+const result = await client.web3Authentication
+  .web3Signup({ XArchiveVersion0: XArchiveVersion0._20261001 })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: The call succeeded and resolves to no body
@@ -18869,17 +21708,29 @@ if (result.ok) {
 </dd>
 </dl>
 
+### Parameters
+
+<dl>
+<dd>
+
+| Name | Type | Description |
+| --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
+
+</dd>
+</dl>
+
 ### Response
 
 <dl>
 <dd>
 
-**Direct**: `await client.web3Authentication.web3Signup()`
+**Direct**: `await client.web3Authentication.web3Signup(request)`
 
 - **OnSuccess**: <code>undefined</code>
 - **OnError**: throws <code>[Web3Authentication.Web3SignupError](src/resources/web3-authentication.ts)</code>, with `err.payload` discriminated on `kind`
 
-**As ApiResult**: `await client.web3Authentication.web3Signup().asApiResult()`
+**As ApiResult**: `await client.web3Authentication.web3Signup(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;undefined, Web3Authentication.Web3SignupError&gt;</code>, with `result.value` of type <code>undefined</code>
 - **OnError**: `result.payload` discriminated on `kind`, with `result.message`
@@ -18925,7 +21776,10 @@ No API key required. Payment establishes paid wallet access.
 
 ```ts
 try {
-  const response = await client.web3Authentication.web3Subscribe({ body: { tier: Tier.Build } });
+  const response = await client.web3Authentication.web3Subscribe({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+    body: { tier: Tier.Build },
+  });
   // TODO: Handle 'response' of type Web3SubscribeResponse
 } catch (err) {
   // TODO: Handle 'err' of type Web3Authentication.Web3SubscribeError, discriminated with 'err.payload.kind'
@@ -18941,7 +21795,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.web3Authentication.web3Subscribe({ body: { tier: Tier.Build } }).asApiResult();
+const result = await client.web3Authentication
+  .web3Subscribe({ XArchiveVersion0: XArchiveVersion0._20261001, body: { tier: Tier.Build } })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type Web3SubscribeResponse
@@ -18960,6 +21816,7 @@ if (result.ok) {
 
 | Name | Type | Description |
 | --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 | <code>paymentSignature?</code> | <code>string</code> | Base64-encoded x402 v2 payment payload containing the EIP-3009 signed USDC transfer authorization. Omit on first request to receive payment details. |
 | <code>body</code> | <code>[Web3SubscribeRequest](src/models/web3-subscribe-request.ts)</code> | - |
 
@@ -19015,6 +21872,7 @@ Verify a signed SIWE message for an existing active wallet account, consume the 
 ```ts
 try {
   const response = await client.web3Authentication.web3Verify({
+    XArchiveVersion0: XArchiveVersion0._20261001,
     body: { message: "some example string", signature: "some example string" },
   });
   // TODO: Handle 'response' of type Web3AuthResponse
@@ -19033,7 +21891,10 @@ try {
 
 ```ts
 const result = await client.web3Authentication
-  .web3Verify({ body: { message: "some example string", signature: "some example string" } })
+  .web3Verify({
+    XArchiveVersion0: XArchiveVersion0._20261001,
+    body: { message: "some example string", signature: "some example string" },
+  })
   .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
@@ -19053,6 +21914,7 @@ if (result.ok) {
 
 | Name | Type | Description |
 | --- | --- | --- |
+| <code>XArchiveVersion0?</code> | <code>[XArchiveVersion0](src/models/xarchive-version0.ts)</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header. |
 | <code>body</code> | <code>[Web3VerifyRequest](src/models/web3-verify-request.ts)</code> | - |
 
 </dd>

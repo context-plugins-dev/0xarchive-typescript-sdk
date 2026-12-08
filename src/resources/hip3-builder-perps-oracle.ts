@@ -13,7 +13,8 @@ import {
   apiResponseHip3OracleExternalPriceSchema,
   type ApiResponseHip3OracleExternalPrice,
 } from "../models/api-response-hip3-oracle-external-price.js";
-import { errorSchema, type Error } from "../models/error.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
+import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
 
 export class Hip3BuilderPerpsOracle {
@@ -58,7 +59,13 @@ export class Hip3BuilderPerpsOracle {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -96,7 +103,13 @@ export class Hip3BuilderPerpsOracle {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -112,38 +125,88 @@ export namespace Hip3BuilderPerpsOracle {
   export type GetHip3OracleDiscoveryBoundsRequest = {
     /** HIP-3 symbol with builder prefix. Case-sensitive. */
     symbol: string;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export class GetHip3OracleDiscoveryBoundsError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHip3OracleDiscoveryBoundsError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
   export type GetHip3OracleExternalPriceRequest = {
     /** HIP-3 symbol with builder prefix. Case-sensitive. */
     symbol: string;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export class GetHip3OracleExternalPriceError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHip3OracleExternalPriceError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

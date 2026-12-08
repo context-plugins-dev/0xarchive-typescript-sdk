@@ -1,9 +1,12 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 
-/** Auditable counts behind an aggregate HIP-3 breadth snapshot. */
+/** Auditable counts behind an aggregate Hyperliquid core perpetual or HIP-3 breadth snapshot. */
 export type BreadthCounts = {
-  /** Candidate instruments considered for the snapshot. */
+  /**
+   * Cumulative candidate instruments considered at this calculation cutoff. This is not a fixed
+   * inventory, and candidate counts are not guaranteed to be monotonic across historical snapshots.
+   */
   candidates: number;
   /** Eligible instruments included in the headline percentage. */
   eligible: number;
@@ -15,7 +18,11 @@ export type BreadthCounts = {
   below: number;
   /** Candidates excluded because the current UTC session has no qualifying volume. */
   excludedNoSessionVolume: number;
-  /** Candidates excluded because their price was stale. */
+  /**
+   * Candidates with session volume excluded because their most recent completed 1-minute candle
+   * close was older than the 5-minute freshness threshold at the calculation cutoff. Candidates
+   * without session volume are counted only in excluded_no_session_volume.
+   */
   excludedStalePrice: number;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;

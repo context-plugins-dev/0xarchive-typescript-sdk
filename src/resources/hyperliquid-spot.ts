@@ -32,10 +32,9 @@ import {
   apiResponseTradeArraySchema,
   type ApiResponseTradeArray,
 } from "../models/api-response-trade-array.js";
-import { errorSchema, type Error } from "../models/error.js";
-import { endSchema, type End } from "../models/unions/end.js";
-import { startSchema, type Start } from "../models/unions/start.js";
-import { timestampModelSchema, type TimestampModel } from "../models/unions/timestamp-model.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
+import { sideBuySchema, type SideBuy } from "../models/side-buy.js";
+import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import {
   v1HyperliquidSpotOrderbookL4DiffsResponseSchema,
   type V1HyperliquidSpotOrderbookL4DiffsResponse,
@@ -44,6 +43,7 @@ import {
   v1HyperliquidSpotOrdersHistoryResponseSchema,
   type V1HyperliquidSpotOrdersHistoryResponse,
 } from "../models/v1-hyperliquid-spot-orders-history-response.js";
+import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
 
 /**
@@ -87,7 +87,13 @@ export class HyperliquidSpot {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -127,12 +133,18 @@ export class HyperliquidSpot {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
-          { name: "start", value: request.start, schema: s.optional(s.int()) },
-          { name: "end", value: request.end, schema: s.optional(s.int()) },
+          { name: "start", value: request.start, schema: s.optional(s.lazy(() => timeInputSchema)) },
+          { name: "end", value: request.end, schema: s.optional(s.lazy(() => timeInputSchema)) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
-          { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
+          { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 1000) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -172,12 +184,18 @@ export class HyperliquidSpot {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
-          { name: "start", value: request.start, schema: s.optional(s.int()) },
-          { name: "end", value: request.end, schema: s.optional(s.int()) },
-          { name: "cursor", value: request.cursor, schema: s.optional(s.int()) },
+          { name: "start", value: request.start, schema: s.optional(s.lazy(() => timeInputSchema)) },
+          { name: "end", value: request.end, schema: s.optional(s.lazy(() => timeInputSchema)) },
+          { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 10) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -217,10 +235,16 @@ export class HyperliquidSpot {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
-          { name: "timestamp", value: request.timestamp, schema: s.optional(s.int()) },
+          { name: "timestamp", value: request.timestamp, schema: s.optional(s.lazy(() => timeInputSchema)) },
           { name: "depth", value: request.depth, schema: s.optional(s.int()) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -257,12 +281,18 @@ export class HyperliquidSpot {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
-          { name: "start", value: request.start, schema: s.optional(s.int()) },
-          { name: "end", value: request.end, schema: s.optional(s.int()) },
+          { name: "start", value: request.start, schema: s.optional(s.lazy(() => timeInputSchema)) },
+          { name: "end", value: request.end, schema: s.optional(s.lazy(() => timeInputSchema)) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -300,14 +330,16 @@ export class HyperliquidSpot {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
-          {
-            name: "timestamp",
-            value: request.timestamp,
-            schema: s.optional(s.lazy(() => timestampModelSchema)),
-          },
+          { name: "timestamp", value: request.timestamp, schema: s.optional(s.lazy(() => timeInputSchema)) },
           { name: "depth", value: request.depth, schema: s.optional(s.int()) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -344,7 +376,13 @@ export class HyperliquidSpot {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -371,6 +409,7 @@ export class HyperliquidSpot {
    * could not be obtained
    */
   getHyperliquidSpotPairs(
+    request: HyperliquidSpot.GetHyperliquidSpotPairsRequest = {},
     options?: RequestOptions,
   ): ApiPromise<ApiResponseSpotPairArray, HyperliquidSpot.GetHyperliquidSpotPairsError> {
     return this.#rawClient.execute(
@@ -380,7 +419,13 @@ export class HyperliquidSpot {
         auth: this.#auth.apiKeyAuth,
         pathParams: [],
         query: [],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -417,12 +462,19 @@ export class HyperliquidSpot {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
-          { name: "start", value: request.start, schema: s.optional(s.lazy(() => startSchema)) },
-          { name: "end", value: request.end, schema: s.optional(s.lazy(() => endSchema)) },
+          { name: "start", value: request.start, schema: s.optional(s.lazy(() => timeInputSchema)) },
+          { name: "end", value: request.end, schema: s.optional(s.lazy(() => timeInputSchema)) },
+          { name: "side", value: request.side, schema: s.optional(s.lazy(() => sideBuySchema)) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -459,12 +511,18 @@ export class HyperliquidSpot {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
-          { name: "start", value: request.start, schema: s.optional(s.lazy(() => startSchema)) },
-          { name: "end", value: request.end, schema: s.optional(s.lazy(() => endSchema)) },
+          { name: "start", value: request.start, schema: s.optional(s.lazy(() => timeInputSchema)) },
+          { name: "end", value: request.end, schema: s.optional(s.lazy(() => timeInputSchema)) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -501,12 +559,18 @@ export class HyperliquidSpot {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "user", value: request.user, schema: s.string() }],
         query: [
-          { name: "start", value: request.start, schema: s.optional(s.lazy(() => startSchema)) },
-          { name: "end", value: request.end, schema: s.optional(s.lazy(() => endSchema)) },
+          { name: "start", value: request.start, schema: s.optional(s.lazy(() => timeInputSchema)) },
+          { name: "end", value: request.end, schema: s.optional(s.lazy(() => timeInputSchema)) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -542,8 +606,17 @@ export class HyperliquidSpot {
         urlTemplate: this.#servers.default("/v1/hyperliquid/spot/trades/{symbol}/recent"),
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
-        query: [{ name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) }],
-        headers: [],
+        query: [
+          { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
+          { name: "side", value: request.side, schema: s.optional(s.lazy(() => sideBuySchema)) },
+        ],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -559,21 +632,46 @@ export namespace HyperliquidSpot {
   export type GetHyperliquidSpotFreshnessRequest = {
     /** Hyperliquid Spot pair symbol, for example HYPE-USDC */
     symbol: string;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export class GetHyperliquidSpotFreshnessError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
-      | Declared<"error4", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidSpotFreshnessError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 404, kind: "error3", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error4", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -581,43 +679,74 @@ export namespace HyperliquidSpot {
     /** Hyperliquid Spot pair symbol, for example HYPE-USDC */
     symbol: string;
     /**
-     * Start of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are
-     * rejected.
+     * Start of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+     * `2026-01-01T00:00:00Z`.
      */
-    start?: number;
+    start?: TimeInput;
     /**
-     * End of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are
-     * rejected.
+     * End of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+     * `2026-01-01T00:00:00Z`.
      */
-    end?: number;
-    /** Cursor for pagination. Use the value from the previous response metadata. */
+    end?: TimeInput;
+    /**
+     * Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the
+     * same filters. Omit it for the first page.
+     */
     cursor?: string;
-    /** Maximum number of records to return. @default 100 */
+    /** Maximum number of diffs (default: 1000, max: 10000). @default 1000 */
     limit?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export const getHyperliquidSpotL4DiffsRequestSchema: Schema<GetHyperliquidSpotL4DiffsRequest> =
     s.lazySchema(() =>
       s.object<GetHyperliquidSpotL4DiffsRequest>({
         symbol: s.string(),
-        start: s.optional(s.int()),
-        end: s.optional(s.int()),
+        start: s.optional(s.lazy(() => timeInputSchema)),
+        end: s.optional(s.lazy(() => timeInputSchema)),
         cursor: s.optional(s.string()),
-        limit: s.defaulted(s.int().check(s.lte(10000)), 100),
+        limit: s.defaulted(s.int().check(s.gte(1), s.lte(10000)), 1000),
+        XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
       }),
     );
 
   export class GetHyperliquidSpotL4DiffsError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidSpotL4DiffsError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -625,43 +754,74 @@ export namespace HyperliquidSpot {
     /** Hyperliquid Spot pair symbol, for example HYPE-USDC */
     symbol: string;
     /**
-     * Start of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are
-     * rejected.
+     * Start of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+     * `2026-01-01T00:00:00Z`.
      */
-    start?: number;
+    start?: TimeInput;
     /**
-     * End of the requested window as a Unix timestamp in milliseconds. ISO 8601 strings are
-     * rejected.
+     * End of the requested window. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+     * `2026-01-01T00:00:00Z`.
      */
-    end?: number;
-    /** Timestamp cursor in Unix milliseconds from the previous response metadata. */
-    cursor?: number;
-    /** Maximum number of records to return (default: 10, hard cap: 10). @default 10 */
+    end?: TimeInput;
+    /**
+     * Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the
+     * same filters. Omit it for the first page.
+     */
+    cursor?: string;
+    /** Maximum number of checkpoints (default: 10, max: 10). @default 10 */
     limit?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export const getHyperliquidSpotL4HistoryRequestSchema: Schema<GetHyperliquidSpotL4HistoryRequest> =
     s.lazySchema(() =>
       s.object<GetHyperliquidSpotL4HistoryRequest>({
         symbol: s.string(),
-        start: s.optional(s.int()),
-        end: s.optional(s.int()),
-        cursor: s.optional(s.int()),
-        limit: s.defaulted(s.int().check(s.lte(10)), 10),
+        start: s.optional(s.lazy(() => timeInputSchema)),
+        end: s.optional(s.lazy(() => timeInputSchema)),
+        cursor: s.optional(s.string()),
+        limit: s.defaulted(s.int().check(s.gte(1), s.lte(10)), 10),
+        XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
       }),
     );
 
   export class GetHyperliquidSpotL4HistoryError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidSpotL4HistoryError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -669,271 +829,571 @@ export namespace HyperliquidSpot {
     /** Hyperliquid Spot pair symbol, for example HYPE-USDC */
     symbol: string;
     /**
-     * Unix timestamp in milliseconds for the Hyperliquid Spot snapshot. If omitted, returns the
-     * latest snapshot. ISO 8601 strings are rejected.
+     * Instant of the Hyperliquid Spot snapshot. If omitted, returns the latest snapshot. Accepts
+     * Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`.
      */
-    timestamp?: number;
+    timestamp?: TimeInput;
     /**
      * Maximum number of resting orders retained per side for this Hyperliquid Spot L4 snapshot.
      * Omit for the full stored depth.
      */
     depth?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export class GetHyperliquidSpotL4OrderbookError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidSpotL4OrderbookError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
   export type GetHyperliquidSpotOrderHistoryRequest = {
     /** Hyperliquid Spot pair symbol, for example HYPE-USDC */
     symbol: string;
-    /** Start timestamp, Unix milliseconds (e.g. 1767225600000) */
-    start?: number;
-    /** End timestamp, Unix milliseconds */
-    end?: number;
-    /** Cursor for pagination. Use the value from the previous response metadata. */
+    /**
+     * Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+     * `2026-01-01T00:00:00Z`.
+     */
+    start?: TimeInput;
+    /**
+     * End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+     * `2026-01-01T00:00:00Z`.
+     */
+    end?: TimeInput;
+    /**
+     * Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the
+     * same filters. Omit it for the first page.
+     */
     cursor?: string;
-    /** Maximum number of records to return. @default 100 */
+    /** Maximum number of records (default: 100, max: 1000). @default 100 */
     limit?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export const getHyperliquidSpotOrderHistoryRequestSchema: Schema<GetHyperliquidSpotOrderHistoryRequest> =
     s.lazySchema(() =>
       s.object<GetHyperliquidSpotOrderHistoryRequest>({
         symbol: s.string(),
-        start: s.optional(s.int()),
-        end: s.optional(s.int()),
+        start: s.optional(s.lazy(() => timeInputSchema)),
+        end: s.optional(s.lazy(() => timeInputSchema)),
         cursor: s.optional(s.string()),
-        limit: s.defaulted(s.int().check(s.lte(10000)), 100),
+        limit: s.defaulted(s.int().check(s.gte(1), s.lte(1000)), 100),
+        XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
       }),
     );
 
   export class GetHyperliquidSpotOrderHistoryError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidSpotOrderHistoryError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
   export type GetHyperliquidSpotOrderbookRequest = {
     /** Hyperliquid Spot pair symbol, for example HYPE-USDC */
     symbol: string;
-    /** Timestamp for historical lookup. Supports the timestamp format used by the route family. */
-    timestamp?: TimestampModel;
+    /**
+     * Instant for the historical lookup. Accepts Unix milliseconds or an RFC 3339 UTC string such
+     * as `2026-01-01T00:00:00Z`.
+     */
+    timestamp?: TimeInput;
     /** Number of price levels per side. */
     depth?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export class GetHyperliquidSpotOrderbookError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
-      | Declared<"error4", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
+      | Declared<"errorResponse5", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidSpotOrderbookError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 404, kind: "error3", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error4", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
   export type GetHyperliquidSpotPairRequest = {
     /** Hyperliquid Spot pair symbol, for example HYPE-USDC */
     symbol: string;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export class GetHyperliquidSpotPairError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
-      | Declared<"error4", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidSpotPairError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 404, kind: "error3", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error4", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
+  export type GetHyperliquidSpotPairsRequest = {
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
+  };
+
   export class GetHyperliquidSpotPairsError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidSpotPairsError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
   export type GetHyperliquidSpotTradesRequest = {
     /** Hyperliquid Spot pair symbol, for example HYPE-USDC */
     symbol: string;
-    /** Start timestamp for bounded historical queries. */
-    start?: Start;
-    /** End timestamp for bounded historical queries. */
-    end?: End;
-    /** Cursor for pagination. Use the value from the previous response metadata. */
+    /**
+     * Start timestamp for bounded historical queries. Accepts Unix milliseconds or an RFC 3339 UTC
+     * string such as `2026-01-01T00:00:00Z`.
+     */
+    start?: TimeInput;
+    /**
+     * End timestamp for bounded historical queries. Accepts Unix milliseconds or an RFC 3339 UTC
+     * string such as `2026-01-01T00:00:00Z`.
+     */
+    end?: TimeInput;
+    /**
+     * Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter
+     * runs before paging, so a full page still holds `limit` matching trades and the cursor pages
+     * the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and
+     * `valid_values`.
+     */
+    side?: SideBuy;
+    /**
+     * Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the
+     * same filters. Omit it for the first page.
+     */
     cursor?: string;
-    /** Maximum number of records to return. @default 100 */
+    /** Maximum number of trades (default: 100, max: 50000). @default 100 */
     limit?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export const getHyperliquidSpotTradesRequestSchema: Schema<GetHyperliquidSpotTradesRequest> = s.lazySchema(
     () =>
       s.object<GetHyperliquidSpotTradesRequest>({
         symbol: s.string(),
-        start: s.optional(s.lazy(() => startSchema)),
-        end: s.optional(s.lazy(() => endSchema)),
+        start: s.optional(s.lazy(() => timeInputSchema)),
+        end: s.optional(s.lazy(() => timeInputSchema)),
+        side: s.optional(s.lazy(() => sideBuySchema)),
         cursor: s.optional(s.string()),
-        limit: s.defaulted(s.int().check(s.lte(10000)), 100),
+        limit: s.defaulted(s.int().check(s.gte(1), s.lte(50000)), 100),
+        XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
       }),
   );
 
   export class GetHyperliquidSpotTradesError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidSpotTradesError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
   export type GetHyperliquidSpotTwapRequest = {
     /** Hyperliquid Spot pair symbol, for example HYPE-USDC */
     symbol: string;
-    /** Start timestamp for bounded historical queries. */
-    start?: Start;
-    /** End timestamp for bounded historical queries. */
-    end?: End;
-    /** Cursor for pagination. Use the value from the previous response metadata. */
+    /**
+     * Start timestamp for bounded historical queries. Accepts Unix milliseconds or an RFC 3339 UTC
+     * string such as `2026-01-01T00:00:00Z`.
+     */
+    start?: TimeInput;
+    /**
+     * End timestamp for bounded historical queries. Accepts Unix milliseconds or an RFC 3339 UTC
+     * string such as `2026-01-01T00:00:00Z`.
+     */
+    end?: TimeInput;
+    /**
+     * Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the
+     * same filters. Omit it for the first page.
+     */
     cursor?: string;
-    /** Maximum number of records to return. @default 100 */
+    /** Maximum number of records (default: 100, max: 1000). @default 100 */
     limit?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export const getHyperliquidSpotTwapRequestSchema: Schema<GetHyperliquidSpotTwapRequest> = s.lazySchema(() =>
     s.object<GetHyperliquidSpotTwapRequest>({
       symbol: s.string(),
-      start: s.optional(s.lazy(() => startSchema)),
-      end: s.optional(s.lazy(() => endSchema)),
+      start: s.optional(s.lazy(() => timeInputSchema)),
+      end: s.optional(s.lazy(() => timeInputSchema)),
       cursor: s.optional(s.string()),
-      limit: s.defaulted(s.int().check(s.lte(10000)), 100),
+      limit: s.defaulted(s.int().check(s.gte(1), s.lte(1000)), 100),
+      XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
     }),
   );
 
   export class GetHyperliquidSpotTwapError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
-      | Declared<"error4", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
+      | Declared<"errorResponse5", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidSpotTwapError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 404, kind: "error3", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error4", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
   export type GetHyperliquidSpotUserTwapRequest = {
     /** Hyperliquid user address. */
     user: string;
-    /** Start timestamp for bounded historical queries. */
-    start?: Start;
-    /** End timestamp for bounded historical queries. */
-    end?: End;
-    /** Cursor for pagination. Use the value from the previous response metadata. */
+    /**
+     * Start timestamp for bounded historical queries. Accepts Unix milliseconds or an RFC 3339 UTC
+     * string such as `2026-01-01T00:00:00Z`.
+     */
+    start?: TimeInput;
+    /**
+     * End timestamp for bounded historical queries. Accepts Unix milliseconds or an RFC 3339 UTC
+     * string such as `2026-01-01T00:00:00Z`.
+     */
+    end?: TimeInput;
+    /**
+     * Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the
+     * same filters. Omit it for the first page.
+     */
     cursor?: string;
-    /** Maximum number of records to return. @default 100 */
+    /** Maximum number of records (default: 100, max: 1000). @default 100 */
     limit?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export const getHyperliquidSpotUserTwapRequestSchema: Schema<GetHyperliquidSpotUserTwapRequest> =
     s.lazySchema(() =>
       s.object<GetHyperliquidSpotUserTwapRequest>({
         user: s.string(),
-        start: s.optional(s.lazy(() => startSchema)),
-        end: s.optional(s.lazy(() => endSchema)),
+        start: s.optional(s.lazy(() => timeInputSchema)),
+        end: s.optional(s.lazy(() => timeInputSchema)),
         cursor: s.optional(s.string()),
-        limit: s.defaulted(s.int().check(s.lte(10000)), 100),
+        limit: s.defaulted(s.int().check(s.gte(1), s.lte(1000)), 100),
+        XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
       }),
     );
 
   export class GetHyperliquidSpotUserTwapError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
-      | Declared<"error4", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
+      | Declared<"errorResponse5", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetHyperliquidSpotUserTwapError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 404, kind: "error3", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error4", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
   export type GetSpotTradesRecentRequest = {
     /** Spot trading pair symbol in dashed form (e.g., HYPE-USDC, PURR-USDC) */
     symbol: string;
-    /** Number of trades to return (default: 100, max: 10000) @default 100 */
+    /** Maximum number of trades (default: 100, max: 50000). @default 100 */
     limit?: number;
+    /**
+     * Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter
+     * runs before paging, so a full page still holds `limit` matching trades and the cursor pages
+     * the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and
+     * `valid_values`.
+     */
+    side?: SideBuy;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export const getSpotTradesRecentRequestSchema: Schema<GetSpotTradesRecentRequest> = s.lazySchema(() =>
     s.object<GetSpotTradesRecentRequest>({
       symbol: s.string(),
-      limit: s.defaulted(s.int().check(s.lte(10000)), 100),
+      limit: s.defaulted(s.int().check(s.gte(1), s.lte(50000)), 100),
+      side: s.optional(s.lazy(() => sideBuySchema)),
+      XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
     }),
   );
 
   export class GetSpotTradesRecentError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetSpotTradesRecentError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

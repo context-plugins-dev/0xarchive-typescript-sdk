@@ -6,27 +6,51 @@ import type { RawClient } from "../core/raw-client.js";
 import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
-import { coverageResponseSchema, type CoverageResponse } from "../models/coverage-response.js";
-import { errorSchema, type Error } from "../models/error.js";
 import {
-  exchangeCoverageResponseSchema,
-  type ExchangeCoverageResponse,
-} from "../models/exchange-coverage-response.js";
+  apiResponsePositionsFreshnessArraySchema,
+  type ApiResponsePositionsFreshnessArray,
+} from "../models/api-response-positions-freshness-array.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import { exchangeSchema, type Exchange } from "../models/exchange.js";
-import { incidentSchema, type Incident } from "../models/incident.js";
-import { incidentsResponseSchema, type IncidentsResponse } from "../models/incidents-response.js";
-import { latencyResponseSchema, type LatencyResponse } from "../models/latency-response.js";
-import { slaResponseSchema, type SlaResponse } from "../models/sla-response.js";
 import { statusOpenSchema, type StatusOpen } from "../models/status-open.js";
-import { statusResponseSchema, type StatusResponse } from "../models/status-response.js";
 import {
-  symbolCoverageResponseSchema,
-  type SymbolCoverageResponse,
-} from "../models/symbol-coverage-response.js";
+  v1DataQualityCoverageResponseGetExchangeCoverageSchema,
+  type V1DataQualityCoverageResponseGetExchangeCoverage,
+} from "../models/unions/v1-data-quality-coverage-response-get-exchange-coverage.js";
+import {
+  v1DataQualityCoverageResponseGetSymbolCoverageSchema,
+  type V1DataQualityCoverageResponseGetSymbolCoverage,
+} from "../models/unions/v1-data-quality-coverage-response-get-symbol-coverage.js";
+import {
+  v1DataQualityCoverageResponseSchema,
+  type V1DataQualityCoverageResponse,
+} from "../models/unions/v1-data-quality-coverage-response.js";
+import {
+  v1DataQualityIncidentsResponseGetIncidentSchema,
+  type V1DataQualityIncidentsResponseGetIncident,
+} from "../models/unions/v1-data-quality-incidents-response-get-incident.js";
+import {
+  v1DataQualityIncidentsResponseSchema,
+  type V1DataQualityIncidentsResponse,
+} from "../models/unions/v1-data-quality-incidents-response.js";
+import {
+  v1DataQualityLatencyResponseSchema,
+  type V1DataQualityLatencyResponse,
+} from "../models/unions/v1-data-quality-latency-response.js";
+import {
+  v1DataQualitySlaResponseSchema,
+  type V1DataQualitySlaResponse,
+} from "../models/unions/v1-data-quality-sla-response.js";
+import {
+  v1DataQualityStatusResponseSchema,
+  type V1DataQualityStatusResponse,
+} from "../models/unions/v1-data-quality-status-response.js";
+import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
 
 /**
- * Data quality monitoring: system status, coverage, incidents, latency, and SLA metrics.
+ * Data quality monitoring: system status, coverage, incidents, latency, and SLA metrics. Every data
+ * quality route requires an API key.
  */
 export class DataQuality {
   readonly #rawClient: RawClient;
@@ -45,7 +69,9 @@ export class DataQuality {
    * @remarks
    * Get data coverage summary for supported venue families, including earliest/latest data, record
    * counts, and completeness. Note: May take 30-60 seconds on first request (results are cached
-   * server-side for 5 minutes).
+   * server-side for 5 minutes). Without `0xArchive-Version` the body is the route's own object plus
+   * `success` and `meta.request_id`; with `0xArchive-Version: 2026-10-01` it is the standard
+   * envelope with that object under `data`.
    *
    * @returns Coverage summary
    *
@@ -57,8 +83,9 @@ export class DataQuality {
    * could not be obtained
    */
   getDataQualityCoverage(
+    request: DataQuality.GetDataQualityCoverageRequest = {},
     options?: RequestOptions,
-  ): ApiPromise<CoverageResponse, DataQuality.GetDataQualityCoverageError> {
+  ): ApiPromise<V1DataQualityCoverageResponse, DataQuality.GetDataQualityCoverageError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -66,11 +93,17 @@ export class DataQuality {
         auth: this.#auth.apiKeyAuth,
         pathParams: [],
         query: [],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: coverageResponseSchema },
+        success: { kind: "json", schema: v1DataQualityCoverageResponseSchema },
         errorFactory: DataQuality.GetDataQualityCoverageError,
       },
       options,
@@ -81,7 +114,9 @@ export class DataQuality {
    * Get system status
    *
    * @remarks
-   * Get overall system health status including per-exchange and per-data-type status.
+   * Get overall system health status including per-exchange and per-data-type status. Without
+   * `0xArchive-Version` the body is the route's own object plus `success` and `meta.request_id`;
+   * with `0xArchive-Version: 2026-10-01` it is the standard envelope with that object under `data`.
    *
    * @returns System status
    *
@@ -93,8 +128,9 @@ export class DataQuality {
    * could not be obtained
    */
   getDataQualityStatus(
+    request: DataQuality.GetDataQualityStatusRequest = {},
     options?: RequestOptions,
-  ): ApiPromise<StatusResponse, DataQuality.GetDataQualityStatusError> {
+  ): ApiPromise<V1DataQualityStatusResponse, DataQuality.GetDataQualityStatusError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -102,11 +138,17 @@ export class DataQuality {
         auth: this.#auth.apiKeyAuth,
         pathParams: [],
         query: [],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: statusResponseSchema },
+        success: { kind: "json", schema: v1DataQualityStatusResponseSchema },
         errorFactory: DataQuality.GetDataQualityStatusError,
       },
       options,
@@ -118,7 +160,9 @@ export class DataQuality {
    *
    * @remarks
    * Get data coverage for a specific exchange. Note: May take 30-60 seconds on first request
-   * (results are cached server-side for 5 minutes).
+   * (results are cached server-side for 5 minutes). Without `0xArchive-Version` the body is the
+   * route's own object plus `success` and `meta.request_id`; with `0xArchive-Version: 2026-10-01`
+   * it is the standard envelope with that object under `data`.
    *
    * @returns Exchange coverage
    *
@@ -132,7 +176,7 @@ export class DataQuality {
   getExchangeCoverage(
     request: DataQuality.GetExchangeCoverageRequest,
     options?: RequestOptions,
-  ): ApiPromise<ExchangeCoverageResponse, DataQuality.GetExchangeCoverageError> {
+  ): ApiPromise<V1DataQualityCoverageResponseGetExchangeCoverage, DataQuality.GetExchangeCoverageError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -140,11 +184,17 @@ export class DataQuality {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "exchange", value: request.exchange, schema: exchangeSchema }],
         query: [],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: exchangeCoverageResponseSchema },
+        success: { kind: "json", schema: v1DataQualityCoverageResponseGetExchangeCoverageSchema },
         errorFactory: DataQuality.GetExchangeCoverageError,
       },
       options,
@@ -155,7 +205,9 @@ export class DataQuality {
    * Get incident
    *
    * @remarks
-   * Get a specific incident by ID.
+   * Get a specific incident by ID. Without `0xArchive-Version` the body is the route's own object
+   * plus `success` and `meta.request_id`; with `0xArchive-Version: 2026-10-01` it is the standard
+   * envelope with that object under `data`.
    *
    * @returns Incident details
    *
@@ -169,7 +221,7 @@ export class DataQuality {
   getIncident(
     request: DataQuality.GetIncidentRequest,
     options?: RequestOptions,
-  ): ApiPromise<Incident, DataQuality.GetIncidentError> {
+  ): ApiPromise<V1DataQualityIncidentsResponseGetIncident, DataQuality.GetIncidentError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -177,11 +229,17 @@ export class DataQuality {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "id", value: request.id, schema: s.string() }],
         query: [],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: incidentSchema },
+        success: { kind: "json", schema: v1DataQualityIncidentsResponseGetIncidentSchema },
         errorFactory: DataQuality.GetIncidentError,
       },
       options,
@@ -193,7 +251,9 @@ export class DataQuality {
    *
    * @remarks
    * Get current latency metrics for supported venue families including WebSocket, REST API, and
-   * data freshness.
+   * data freshness. Without `0xArchive-Version` the body is the route's own object plus `success`
+   * and `meta.request_id`; with `0xArchive-Version: 2026-10-01` it is the standard envelope with
+   * that object under `data`.
    *
    * @returns Latency metrics
    *
@@ -205,8 +265,9 @@ export class DataQuality {
    * could not be obtained
    */
   getLatencyMetrics(
+    request: DataQuality.GetLatencyMetricsRequest = {},
     options?: RequestOptions,
-  ): ApiPromise<LatencyResponse, DataQuality.GetLatencyMetricsError> {
+  ): ApiPromise<V1DataQualityLatencyResponse, DataQuality.GetLatencyMetricsError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -214,12 +275,63 @@ export class DataQuality {
         auth: this.#auth.apiKeyAuth,
         pathParams: [],
         query: [],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: latencyResponseSchema },
+        success: { kind: "json", schema: v1DataQualityLatencyResponseSchema },
         errorFactory: DataQuality.GetLatencyMetricsError,
+      },
+      options,
+    );
+  }
+
+  /**
+   * Get account positions freshness
+   *
+   * @remarks
+   * Freshness of each account positions product: latest live and hourly snapshots, live age, and
+   * how far the change log is built and final. Lighter on Robinhood Chain is listed once its
+   * positions routes are public.
+   *
+   * @returns Positions freshness per product
+   *
+   * @throws {@link DataQuality.GetPositionsFreshnessError} when the API answers with an error
+   * status — narrow on `err.payload.kind`
+   *
+   * @throws {@link Xarchive0Error} when no usable response was produced: a connection failure, a
+   * timeout, a body that would not decode, a value that would not encode, or a credential that
+   * could not be obtained
+   */
+  getPositionsFreshness(
+    request: DataQuality.GetPositionsFreshnessRequest = {},
+    options?: RequestOptions,
+  ): ApiPromise<ApiResponsePositionsFreshnessArray, DataQuality.GetPositionsFreshnessError> {
+    return this.#rawClient.execute(
+      {
+        method: "GET",
+        urlTemplate: this.#servers.default("/v1/data-quality/positions"),
+        auth: this.#auth.apiKeyAuth,
+        pathParams: [],
+        query: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
+        body: { kind: "empty" },
+      },
+      {
+        success: { kind: "json", schema: apiResponsePositionsFreshnessArraySchema },
+        errorFactory: DataQuality.GetPositionsFreshnessError,
       },
       options,
     );
@@ -230,7 +342,9 @@ export class DataQuality {
    *
    * @remarks
    * Get SLA compliance metrics for a specific month including uptime, completeness, and latency
-   * targets vs actuals.
+   * targets vs actuals. Without `0xArchive-Version` the body is the route's own object plus
+   * `success` and `meta.request_id`; with `0xArchive-Version: 2026-10-01` it is the standard
+   * envelope with that object under `data`.
    *
    * @returns SLA metrics
    *
@@ -244,7 +358,7 @@ export class DataQuality {
   getSlaMetrics(
     request: DataQuality.GetSlaMetricsRequest = {},
     options?: RequestOptions,
-  ): ApiPromise<SlaResponse, DataQuality.GetSlaMetricsError> {
+  ): ApiPromise<V1DataQualitySlaResponse, DataQuality.GetSlaMetricsError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -255,11 +369,17 @@ export class DataQuality {
           { name: "year", value: request.year, schema: s.optional(s.int()) },
           { name: "month", value: request.month, schema: s.optional(s.int()) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: slaResponseSchema },
+        success: { kind: "json", schema: v1DataQualitySlaResponseSchema },
         errorFactory: DataQuality.GetSlaMetricsError,
       },
       options,
@@ -274,7 +394,9 @@ export class DataQuality {
    * where data may be missing. Supports optional `from`/`to` query params (Unix ms) to bound the
    * gap detection window (default: last 30 days). Returns empirical data cadence when sufficient
    * data is available. Historical coverage uses hour-level granularity. Note: May take 30-60
-   * seconds on first request (gap detection results are cached server-side for 1 hour).
+   * seconds on first request (gap detection results are cached server-side for 1 hour). Without
+   * `0xArchive-Version` the body is the route's own object plus `success` and `meta.request_id`;
+   * with `0xArchive-Version: 2026-10-01` it is the standard envelope with that object under `data`.
    *
    * @returns Symbol coverage with gaps
    *
@@ -288,7 +410,7 @@ export class DataQuality {
   getSymbolCoverage(
     request: DataQuality.GetSymbolCoverageRequest,
     options?: RequestOptions,
-  ): ApiPromise<SymbolCoverageResponse, DataQuality.GetSymbolCoverageError> {
+  ): ApiPromise<V1DataQualityCoverageResponseGetSymbolCoverage, DataQuality.GetSymbolCoverageError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -302,11 +424,17 @@ export class DataQuality {
           { name: "from", value: request.from, schema: s.optional(s.int()) },
           { name: "to", value: request.to, schema: s.optional(s.int()) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: symbolCoverageResponseSchema },
+        success: { kind: "json", schema: v1DataQualityCoverageResponseGetSymbolCoverageSchema },
         errorFactory: DataQuality.GetSymbolCoverageError,
       },
       options,
@@ -317,7 +445,9 @@ export class DataQuality {
    * List incidents
    *
    * @remarks
-   * List data quality incidents with filtering and pagination.
+   * List data quality incidents with filtering and pagination. Without `0xArchive-Version` the body
+   * is the route's own object plus `success` and `meta.request_id`; with `0xArchive-Version:
+   * 2026-10-01` it is the standard envelope with that object under `data`.
    *
    * @returns List of incidents
    *
@@ -331,7 +461,7 @@ export class DataQuality {
   listIncidents(
     request: DataQuality.ListIncidentsRequest = {},
     options?: RequestOptions,
-  ): ApiPromise<IncidentsResponse, DataQuality.ListIncidentsError> {
+  ): ApiPromise<V1DataQualityIncidentsResponse, DataQuality.ListIncidentsError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -345,11 +475,17 @@ export class DataQuality {
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 20) },
           { name: "offset", value: request.offset, schema: s.defaulted(s.int(), 0) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: incidentsResponseSchema },
+        success: { kind: "json", schema: v1DataQualityIncidentsResponseSchema },
         errorFactory: DataQuality.ListIncidentsError,
       },
       options,
@@ -358,55 +494,237 @@ export class DataQuality {
 }
 
 export namespace DataQuality {
+  export type GetDataQualityCoverageRequest = {
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
+  };
+
   export class GetDataQualityCoverageError extends ApiError {
-    declare readonly payload: Declared<"error", Error> | Undeclared;
+    declare readonly payload: Declared<"errorResponse", ErrorResponse> | Undeclared;
 
     static readonly errors: ErrorDecoders<GetDataQualityCoverageError> = [
-      { on: 401, kind: "error", decode: { kind: "json", schema: errorSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
+  export type GetDataQualityStatusRequest = {
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
+  };
+
   export class GetDataQualityStatusError extends ApiError {
-    declare readonly payload: Declared<"error", Error> | Undeclared;
+    declare readonly payload: Declared<"errorResponse", ErrorResponse> | Undeclared;
 
     static readonly errors: ErrorDecoders<GetDataQualityStatusError> = [
-      { on: 401, kind: "error", decode: { kind: "json", schema: errorSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
   export type GetExchangeCoverageRequest = {
     /** Exchange name */
     exchange: Exchange;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export class GetExchangeCoverageError extends ApiError {
-    declare readonly payload: Declared<"error", Error> | Declared<"error2", Error> | Undeclared;
+    declare readonly payload:
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Undeclared;
 
     static readonly errors: ErrorDecoders<GetExchangeCoverageError> = [
-      { on: 401, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 404, kind: "error2", decode: { kind: "json", schema: errorSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
   export type GetIncidentRequest = {
     /** Incident ID */
     id: string;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export class GetIncidentError extends ApiError {
-    declare readonly payload: Declared<"error", Error> | Declared<"error2", Error> | Undeclared;
+    declare readonly payload:
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Undeclared;
 
     static readonly errors: ErrorDecoders<GetIncidentError> = [
-      { on: 401, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 404, kind: "error2", decode: { kind: "json", schema: errorSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
+  export type GetLatencyMetricsRequest = {
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
+  };
+
   export class GetLatencyMetricsError extends ApiError {
-    declare readonly payload: Declared<"error", Error> | Undeclared;
+    declare readonly payload: Declared<"errorResponse", ErrorResponse> | Undeclared;
 
     static readonly errors: ErrorDecoders<GetLatencyMetricsError> = [
-      { on: 401, kind: "error", decode: { kind: "json", schema: errorSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+    ];
+  }
+
+  export type GetPositionsFreshnessRequest = {
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
+  };
+
+  export class GetPositionsFreshnessError extends ApiError {
+    declare readonly payload:
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Undeclared;
+
+    static readonly errors: ErrorDecoders<GetPositionsFreshnessError> = [
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 503, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -415,20 +733,46 @@ export namespace DataQuality {
     year?: number;
     /** Month 1-12 (defaults to current month) */
     month?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export const getSlaMetricsRequestSchema: Schema<GetSlaMetricsRequest> = s.lazySchema(() =>
     s.object<GetSlaMetricsRequest>({
       year: s.optional(s.int()),
       month: s.optional(s.int().check(s.gte(1), s.lte(12))),
+      XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
     }),
   );
 
   export class GetSlaMetricsError extends ApiError {
-    declare readonly payload: Declared<"error", Error> | Undeclared;
+    declare readonly payload: Declared<"errorResponse", ErrorResponse> | Undeclared;
 
     static readonly errors: ErrorDecoders<GetSlaMetricsError> = [
-      { on: 401, kind: "error", decode: { kind: "json", schema: errorSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -441,19 +785,44 @@ export namespace DataQuality {
     from?: number;
     /** End of gap detection window (Unix milliseconds). Default: now. */
     to?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export class GetSymbolCoverageError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetSymbolCoverageError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 404, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -468,6 +837,31 @@ export namespace DataQuality {
     limit?: number;
     /** Pagination offset @default 0 */
     offset?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export const listIncidentsRequestSchema: Schema<ListIncidentsRequest> = s.lazySchema(() =>
@@ -477,14 +871,15 @@ export namespace DataQuality {
       since: s.optional(s.int()),
       limit: s.defaulted(s.int().check(s.lte(100)), 20),
       offset: s.defaulted(s.int(), 0),
+      XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
     }),
   );
 
   export class ListIncidentsError extends ApiError {
-    declare readonly payload: Declared<"error", Error> | Undeclared;
+    declare readonly payload: Declared<"errorResponse", ErrorResponse> | Undeclared;
 
     static readonly errors: ErrorDecoders<ListIncidentsError> = [
-      { on: 401, kind: "error", decode: { kind: "json", schema: errorSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

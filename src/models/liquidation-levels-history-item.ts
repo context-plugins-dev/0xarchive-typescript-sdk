@@ -4,7 +4,14 @@ import { liquidationLevelBucketSchema, type LiquidationLevelBucket } from "./liq
 
 /** One historical liquidation-levels snapshot. levels is omitted when summary=true. */
 export type LiquidationLevelsHistoryItem = {
+  /**
+   * UTC snapshot time. By default a UTC string in `YYYY-MM-DD HH:MM:SS.mmm` form. With
+   * `0xArchive-Version: 2026-10-01` an RFC 3339 UTC string with millisecond precision, and
+   * `snapshot_ts_ms` carries the instant as Unix milliseconds.
+   */
   snapshotTs: string;
+  /** With `0xArchive-Version: 2026-10-01` only: `snapshot_ts` as Unix milliseconds. */
+  snapshotTsMs?: number;
   blockNumber: number;
   midPrice: number;
   totalLong: number;
@@ -19,6 +26,7 @@ export const liquidationLevelsHistoryItemSchema: Schema<LiquidationLevelsHistory
   s.object<LiquidationLevelsHistoryItem>(
     {
       snapshotTs: s.string(),
+      snapshotTsMs: s.optional(s.int()),
       blockNumber: s.int(),
       midPrice: s.float64(),
       totalLong: s.float64(),
@@ -27,6 +35,7 @@ export const liquidationLevelsHistoryItemSchema: Schema<LiquidationLevelsHistory
       levels: s.optional(s.array(s.lazy(() => liquidationLevelBucketSchema))),
       _keysMap: {
         snapshotTs: "snapshot_ts",
+        snapshotTsMs: "snapshot_ts_ms",
         blockNumber: "block_number",
         midPrice: "mid_price",
         totalLong: "total_long",

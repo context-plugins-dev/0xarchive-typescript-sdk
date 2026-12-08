@@ -14,31 +14,40 @@ Accessor: `client.hyperliquidInstruments` · Source: `src/resources/hyperliquid-
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseInstrument`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidInstruments.GetHyperliquidInstrumentError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [404] `Error` · `"error4"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [404] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `HyperliquidInstruments.GetHyperliquidInstrumentRequest` (1):
+**Fields** — `HyperliquidInstruments.GetHyperliquidInstrumentRequest` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseInstrument` | `apiResponseInstrumentSchema` | `src/models/api-response-instrument.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### listHyperliquidInstruments
 
-- **Signature**: `listHyperliquidInstruments(options?: RequestOptions): ApiPromise<ApiResponseInstrumentArray, HyperliquidInstruments.ListHyperliquidInstrumentsError>`
+- **Signature**: `listHyperliquidInstruments(request?: HyperliquidInstruments.ListHyperliquidInstrumentsRequest, options?: RequestOptions): ApiPromise<ApiResponseInstrumentArray, HyperliquidInstruments.ListHyperliquidInstrumentsError>`
 - **Wire**: `GET /v1/hyperliquid/instruments`
 - **Auth**: `apiKeyAuth`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseInstrumentArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidInstruments.ListHyperliquidInstrumentsError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [401] `Error` · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [401] `ErrorResponse` · `"errorResponse2"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+
+**Fields** — `HyperliquidInstruments.ListHyperliquidInstrumentsRequest` (1):
+
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseInstrumentArray` | `apiResponseInstrumentArraySchema` | `src/models/api-response-instrument-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

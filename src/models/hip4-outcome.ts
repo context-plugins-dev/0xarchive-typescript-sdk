@@ -1,8 +1,8 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import {
-  side0XArchiveHip4OutcomesInstrumentsApiSchema,
-  type Side0XArchiveHip4OutcomesInstrumentsApi,
+  side0XarchiveHip4OutcomesInstrumentsApiSchema,
+  type Side0XarchiveHip4OutcomesInstrumentsApi,
 } from "./side0-xarchive-hip4-outcomes-instruments-api.js";
 
 /**
@@ -14,7 +14,7 @@ export type Hip4Outcome = {
   /** Numeric outcome identifier */
   outcomeId: number;
   /** Side index: 0 = Yes, 1 = No */
-  side: Side0XArchiveHip4OutcomesInstrumentsApi;
+  side: Side0XarchiveHip4OutcomesInstrumentsApi;
   /** Public asset ID. Formula: `100_000_000 + 10*outcome_id + side`. */
   assetId: number;
   /**
@@ -69,7 +69,7 @@ export type Hip4Outcome = {
 export const hip4OutcomeSchema: Schema<Hip4Outcome> = s.object<Hip4Outcome>(
   {
     outcomeId: s.int(),
-    side: side0XArchiveHip4OutcomesInstrumentsApiSchema,
+    side: side0XarchiveHip4OutcomesInstrumentsApiSchema,
     assetId: s.int(),
     coin: s.string(),
     symbol: s.string(),

@@ -7,18 +7,15 @@ import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
 import {
-  apiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApiSchema,
-  type ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi,
-} from "../models/api-response-open-interest-array0-xarchive-lighter-on-robinhood-chain-open-interest-api.js";
+  apiResponseOpenInterestArraySchema,
+  type ApiResponseOpenInterestArray,
+} from "../models/api-response-open-interest-array.js";
 import {
-  apiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApiSchema,
-  type ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi,
-} from "../models/api-response-open-interest0-xarchive-lighter-on-robinhood-chain-open-interest-api.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
-import {
-  interval0XArchiveHyperliquidBreadthApiSchema,
-  type Interval0XArchiveHyperliquidBreadthApi,
-} from "../models/interval0-xarchive-hyperliquid-breadth-api.js";
+  apiResponseOpenInterestSchema,
+  type ApiResponseOpenInterest,
+} from "../models/api-response-open-interest.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
+import { intervalSchema, type Interval } from "../models/interval.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
@@ -56,7 +53,7 @@ export class LighterOnRobinhoodChainOpenInterest {
     request: LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestRequest,
     options?: RequestOptions,
   ): ApiPromise<
-    ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi,
+    ApiResponseOpenInterest,
     LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestError
   > {
     return this.#rawClient.execute(
@@ -76,10 +73,7 @@ export class LighterOnRobinhoodChainOpenInterest {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApiSchema,
-        },
+        success: { kind: "json", schema: apiResponseOpenInterestSchema },
         errorFactory: LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestError,
       },
       options,
@@ -106,7 +100,7 @@ export class LighterOnRobinhoodChainOpenInterest {
     request: LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestRequest,
     options?: RequestOptions,
   ): ApiPromise<
-    ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi,
+    ApiResponseOpenInterestArray,
     LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestError
   > {
     return this.#rawClient.execute(
@@ -120,11 +114,7 @@ export class LighterOnRobinhoodChainOpenInterest {
           { name: "end", value: request.end, schema: s.optional(s.lazy(() => timeInputSchema)) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
-          {
-            name: "interval",
-            value: request.interval,
-            schema: s.optional(s.lazy(() => interval0XArchiveHyperliquidBreadthApiSchema)),
-          },
+          { name: "interval", value: request.interval, schema: s.optional(s.lazy(() => intervalSchema)) },
         ],
         headers: [
           {
@@ -136,10 +126,7 @@ export class LighterOnRobinhoodChainOpenInterest {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApiSchema,
-        },
+        success: { kind: "json", schema: apiResponseOpenInterestArraySchema },
         errorFactory: LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestError,
       },
       options,
@@ -190,10 +177,10 @@ export namespace LighterOnRobinhoodChainOpenInterest {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetCurrentRhLighterOpenInterestError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -221,7 +208,7 @@ export namespace LighterOnRobinhoodChainOpenInterest {
     /** Maximum number of results (default: 100, max: 1000) @default 100 */
     limit?: number;
     /** Aggregation interval. When omitted, returns raw ~10 sec updates. */
-    interval?: Interval0XArchiveHyperliquidBreadthApi;
+    interval?: Interval;
     /**
      * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
      * selects the same shapes. Without the header every response keeps its existing shape. With it:
@@ -257,7 +244,7 @@ export namespace LighterOnRobinhoodChainOpenInterest {
         end: s.optional(s.lazy(() => timeInputSchema)),
         cursor: s.optional(s.string()),
         limit: s.defaulted(s.int().check(s.lte(1000)), 100),
-        interval: s.optional(s.lazy(() => interval0XArchiveHyperliquidBreadthApiSchema)),
+        interval: s.optional(s.lazy(() => intervalSchema)),
         XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
       }),
   );
@@ -271,10 +258,10 @@ export namespace LighterOnRobinhoodChainOpenInterest {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterOpenInterestError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

@@ -8,11 +8,11 @@ Accessor: `client.lighterOnRobinhoodChainCandles` · Source: `src/resources/ligh
 
 ### getRhLighterCandles
 
-- **Signature**: `getRhLighterCandles(request: LighterOnRobinhoodChainCandles.GetRhLighterCandlesRequest, options?: RequestOptions): ApiPromise<ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi, LighterOnRobinhoodChainCandles.GetRhLighterCandlesError>`
+- **Signature**: `getRhLighterCandles(request: LighterOnRobinhoodChainCandles.GetRhLighterCandlesRequest, options?: RequestOptions): ApiPromise<ApiResponseCandleArray, LighterOnRobinhoodChainCandles.GetRhLighterCandlesError>`
 - **Wire**: `GET /v1/rh-lighter/candles/{symbol}`
 - **Auth**: `apiKeyAuth`
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi`
+- **Returns**: `ApiResponseCandleArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `LighterOnRobinhoodChainCandles.GetRhLighterCandlesError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -23,7 +23,7 @@ Accessor: `client.lighterOnRobinhoodChainCandles` · Source: `src/resources/ligh
 | `symbol` | `path` | — | `string` | yes | — |
 | `start` | `query` | — | `TimeInput` | no | — |
 | `end` | `query` | — | `TimeInput` | no | — |
-| `interval` | `query` | — | `Interval0XArchiveHip3BuilderPerpsCandlesApi` | no | `Interval0XArchiveHip3BuilderPerpsCandlesApi._1H` |
+| `interval` | `query` | — | `Interval0XarchiveHip3BuilderPerpsCandlesApi` | no | `Interval0XarchiveHip3BuilderPerpsCandlesApi._1H` |
 | `cursor` | `query` | — | `string` | no | — |
 | `limit` | `query` | — | `number` | no | `100` |
 | `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
@@ -31,8 +31,8 @@ Accessor: `client.lighterOnRobinhoodChainCandles` · Source: `src/resources/ligh
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
-| `Interval0XArchiveHip3BuilderPerpsCandlesApi` | `interval0XArchiveHip3BuilderPerpsCandlesApiSchema` | `src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts` |
+| `Interval0XarchiveHip3BuilderPerpsCandlesApi` | `interval0XarchiveHip3BuilderPerpsCandlesApiSchema` | `src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
-| `ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi` | `apiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApiSchema` | `src/models/api-response-candle-array0-xarchive-lighter-on-robinhood-chain-candles-api.ts` |
+| `ApiResponseCandleArray` | `apiResponseCandleArraySchema` | `src/models/api-response-candle-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

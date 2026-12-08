@@ -26,7 +26,7 @@ import {
   apiResponseWebhookSubscriptionSchema,
   type ApiResponseWebhookSubscription,
 } from "../models/api-response-webhook-subscription.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import {
   webhookSubscriptionCreateRequestSchema,
   type WebhookSubscriptionCreateRequest,
@@ -384,10 +384,10 @@ export namespace WebhooksSubscriptions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<CreateWebhookSubscriptionError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -429,9 +429,9 @@ export namespace WebhooksSubscriptions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<DeleteWebhookSubscriptionError> = [
-      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -470,8 +470,8 @@ export namespace WebhooksSubscriptions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<ListWebhookSubscriptionsError> = [
-      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -512,10 +512,10 @@ export namespace WebhooksSubscriptions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<ResumeAllWebhookSubscriptionsError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 409, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 409, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -559,11 +559,11 @@ export namespace WebhooksSubscriptions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<ResumeWebhookSubscriptionError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 409, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 409, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -607,10 +607,10 @@ export namespace WebhooksSubscriptions {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<UpdateWebhookSubscriptionError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

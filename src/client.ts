@@ -79,10 +79,9 @@ import { WebhooksWatchedAddresses } from "./resources/webhooks-watched-addresses
 import { buildServers, type Servers } from "./servers.js";
 
 /**
- * REST API for current and historical market data from Hyperliquid and Lighter. Hyperliquid
- * coverage includes core perpetuals, Spot, HIP-3 builder perpetuals, and HIP-4 outcome markets.
- * Coverage and access requirements vary by route. See https://docs.0xarchive.io/ for
- * authentication, limits, and examples.
+ * Operations tagged Data Quality across 2 of this provider's published API definitions:
+ * 0xarchive-openapi_2.json, 0xarchive-openapi.json. Each path carries the servers of the definition
+ * it was published in.
  */
 export class Xarchive0Client {
   readonly #rawClient: RawClient;
@@ -165,9 +164,9 @@ export class Xarchive0Client {
     this.#rawClient = new RawClient({
       ...buildCoreClientOptions(options, "XARCHIVE0_LOG"),
       defaultHeaders: [
-        { name: "User-Agent", value: "Xarchive0Client/1.6.1 TypeScript", schema: s.string() },
+        { name: "User-Agent", value: "Xarchive0Client/1.16.0 TypeScript", schema: s.string() },
         { name: "X-APIMatic-Lang", value: "TypeScript", schema: s.string() },
-        { name: "X-APIMatic-Package-Version", value: "1.6.1", schema: s.string() },
+        { name: "X-APIMatic-Package-Version", value: "1.16.0", schema: s.string() },
         { name: "X-APIMatic-Gen-Version", value: "4.0.0", schema: s.string() },
         { name: "X-APIMatic-OS", value: host.operatingSystem(), schema: s.optional(s.string()) },
         { name: "X-APIMatic-Runtime", value: host.runtimeDescription(), schema: s.optional(s.string()) },
@@ -182,15 +181,17 @@ export class Xarchive0Client {
   }
 
   /**
-   * Data quality monitoring: system status, coverage, incidents, latency, and SLA metrics.
+   * Data quality monitoring: system status, coverage, incidents, latency, and SLA metrics. Every
+   * data quality route requires an API key.
    */
   get dataQuality(): DataQuality {
     return (this.#dataQuality ??= new DataQuality(this.#rawClient, this.#servers, this.#auth));
   }
 
   /**
-   * HIP-3 market breadth snapshots: percentage of eligible instruments trading above their current
-   * UTC-session VWAP.
+   * HIP-3 market breadth: the percentage of eligible instruments above their current UTC-session
+   * VWAP (every plan), and above their n-day moving average (Build, Pro, Scale and Enterprise
+   * plans).
    */
   get hip3BuilderPerpsBreadth(): Hip3BuilderPerpsBreadth {
     return (this.#hip3BuilderPerpsBreadth ??= new Hip3BuilderPerpsBreadth(
@@ -327,9 +328,10 @@ export class Xarchive0Client {
 
   /**
    * HIP-3 builder perpetual positions by wallet address, optionally scoped to one dex: current and
-   * as-of positions, account summaries per dex, hourly history, the position change log, and
-   * market-wide listings. Change log from October 13, 2025; hourly history from June 7, 2026 18:00
-   * UTC (later for some dexes); live snapshots every 5 minutes.
+   * as-of positions, account summaries per dex, hourly history, the position change log, the
+   * funding each position paid or received, and market-wide listings. Change log from October 13,
+   * 2025; hourly history from June 7, 2026 18:00 UTC (later for some dexes); funding payments from
+   * October 13, 2025 13:00 UTC; live snapshots every 5 minutes.
    */
   get hip3BuilderPerpsPositions(): Hip3BuilderPerpsPositions {
     return (this.#hip3BuilderPerpsPositions ??= new Hip3BuilderPerpsPositions(
@@ -351,6 +353,10 @@ export class Xarchive0Client {
     ));
   }
 
+  /**
+   * Wallet behavioral metrics for HIP-3 builder perps: per-wallet profiles and filtered wallet
+   * lists.
+   */
   get hip3BuilderPerpsWallets(): Hip3BuilderPerpsWallets {
     return (this.#hip3BuilderPerpsWallets ??= new Hip3BuilderPerpsWallets(
       this.#rawClient,
@@ -463,8 +469,9 @@ export class Xarchive0Client {
   }
 
   /**
-   * Hyperliquid core perpetual breadth snapshots: percentage of eligible instruments trading above
-   * their current UTC-session VWAP. Core perpetual namespace maps are always empty.
+   * Hyperliquid core perpetual breadth: the percentage of eligible instruments above their current
+   * UTC-session VWAP (every plan; namespace maps are always empty), and above their n-day moving
+   * average (Build, Pro, Scale and Enterprise plans).
    */
   get hyperliquidBreadth(): HyperliquidBreadth {
     return (this.#hyperliquidBreadth ??= new HyperliquidBreadth(this.#rawClient, this.#servers, this.#auth));
@@ -532,8 +539,8 @@ export class Xarchive0Client {
   }
 
   /**
-   * Hyperliquid liquidation events with user attribution. The observed global floor is July 27,
-   * 2025; exact starts vary by symbol.
+   * Hyperliquid liquidation events with user attribution. Served from December 22, 2025; older rows
+   * exist but are not served.
    */
   get hyperliquidLiquidations(): HyperliquidLiquidations {
     return (this.#hyperliquidLiquidations ??= new HyperliquidLiquidations(
@@ -576,8 +583,9 @@ export class Xarchive0Client {
 
   /**
    * Hyperliquid core perpetual positions by wallet address: current and as-of positions, account
-   * summaries, hourly history, the position change log, and market-wide listings. Change log from
-   * May 25, 2025 15:00 UTC; hourly history from June 7, 2026 18:00 UTC; live snapshots every 5
+   * summaries, hourly history, the position change log, the funding each position paid or received,
+   * and market-wide listings. Change log from May 25, 2025 15:00 UTC; hourly history from June 7,
+   * 2026 18:00 UTC; funding payments from September 27, 2025 10:00 UTC; live snapshots every 5
    * minutes.
    */
   get hyperliquidPositions(): HyperliquidPositions {
@@ -621,6 +629,10 @@ export class Xarchive0Client {
     return (this.#hyperliquidTrades ??= new HyperliquidTrades(this.#rawClient, this.#servers, this.#auth));
   }
 
+  /**
+   * Wallet behavioral metrics for Hyperliquid perpetuals: per-wallet profiles and filtered wallet
+   * lists.
+   */
   get hyperliquidWallets(): HyperliquidWallets {
     return (this.#hyperliquidWallets ??= new HyperliquidWallets(this.#rawClient, this.#servers, this.#auth));
   }
@@ -668,6 +680,9 @@ export class Xarchive0Client {
     return (this.#lighterL3OrderBook ??= new LighterL3OrderBook(this.#rawClient, this.#servers, this.#auth));
   }
 
+  /**
+   * Lighter liquidation events and aggregated liquidation volume from the start of live capture.
+   */
   get lighterLiquidations(): LighterLiquidations {
     return (this.#lighterLiquidations ??= new LighterLiquidations(
       this.#rawClient,
@@ -817,7 +832,7 @@ export class Xarchive0Client {
   }
 
   /**
-   * Lighter historical fill data across more than 200 markets. Served history begins August 27,
+   * Lighter historical fill data across more than 200 markets. Served history begins January 17,
    * 2025, with exact starts varying by market.
    */
   get lighterTrades(): LighterTrades {

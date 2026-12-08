@@ -4,7 +4,10 @@ import { sideSchema, type Side } from "./side.js";
 
 /** Full-depth L2 aggregate diff event derived from L4 deltas */
 export type L2OrderBookDiff = {
-  /** Diff timestamp (UTC) */
+  /**
+   * Time of the block that produced the diff (UTC). Diffs stored before the 2026-11-14 release can
+   * share one time for every diff written in the same minute.
+   */
   timestamp: Date;
   /** Hyperliquid block number for the diff event */
   blockNumber: number;

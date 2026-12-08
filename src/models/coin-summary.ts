@@ -14,8 +14,13 @@ export type CoinSummary = {
    * @deprecated
    */
   coin: string;
-  /** Summary timestamp (UTC) */
-  timestamp: Date;
+  /**
+   * Time of the market data the summary is built from (UTC): the market-context sample its prices,
+   * open interest and funding come from. When the open-interest and funding samples differ, the
+   * older of the two; HIP-4 has no funding and uses the open-interest sample. Trailing 24-hour
+   * totals do not set it. Never the request time. `null` when no market data was available.
+   */
+  timestamp: Date | null;
   /** Current mark price */
   markPrice?: string | null;
   /** Current oracle price */
@@ -44,7 +49,7 @@ export const coinSummarySchema: Schema<CoinSummary> = s.object<CoinSummary>(
   {
     symbol: s.string(),
     coin: s.string(),
-    timestamp: s.dateTime(),
+    timestamp: s.nullable(s.dateTime()),
     markPrice: s.optionalNullable(s.string()),
     oraclePrice: s.optionalNullable(s.string()),
     midPrice: s.optionalNullable(s.string()),

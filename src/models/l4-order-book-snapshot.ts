@@ -6,7 +6,10 @@ import { l4OrderSchema, type L4Order } from "./l4-order.js";
 export type L4OrderBookSnapshot = {
   /** Trading pair or market symbol. */
   coin: string;
-  /** Snapshot timestamp in UTC. */
+  /**
+   * Time of the book (UTC). The latest book carries the block time of the last block applied to it;
+   * a book read at a requested `timestamp` carries that instant.
+   */
   timestamp: Date;
   /** Timestamp of the checkpoint used for this snapshot. */
   checkpointTimestamp: Date;

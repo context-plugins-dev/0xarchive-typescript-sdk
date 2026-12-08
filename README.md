@@ -7,7 +7,7 @@ The 0xarchive SDK for TypeScript provides typed access to the [0xarchive REST AP
 > [!TIP]
 > **Looking for a specific signature, request field, model, enum or error type?** This SDK ships a generated, machine-readable **[SDK map](sdk-map.md)** — a lookup index of the whole TypeScript surface. Consult it **before** grepping or scanning the source tree; it answers most contract questions directly and, where a source file is genuinely needed, names the exact one to open. Details under [SDK map](#sdk-map).
 
-REST API for current and historical market data from Hyperliquid and Lighter. Hyperliquid coverage includes core perpetuals, Spot, HIP-3 builder perpetuals, and HIP-4 outcome markets. Coverage and access requirements vary by route. See https://docs.0xarchive.io/ for authentication, limits, and examples.
+Operations tagged Data Quality across 2 of this provider's published API definitions: 0xarchive-openapi_2.json, 0xarchive-openapi.json. Each path carries the servers of the definition it was published in.
 
 ---
 
@@ -30,6 +30,8 @@ import { Xarchive0Client } from "0xarchive";
 
 const client = new Xarchive0Client({
   apiKeyAuth: "YOUR_API_KEY",
+  bearerAuth: "YOUR_BEARER_TOKEN",
+  browserSessionCookieAuth: "YOUR_API_KEY",
 });
 ```
 
@@ -44,6 +46,8 @@ import sdk = require("0xarchive");
 
 const client = new sdk.Xarchive0Client({
   apiKeyAuth: "YOUR_API_KEY",
+  bearerAuth: "YOUR_BEARER_TOKEN",
+  browserSessionCookieAuth: "YOUR_API_KEY",
 });
 ```
 
@@ -74,7 +78,7 @@ The map and the [API reference](api-reference.md) answer different questions, an
 
 | Use | For |
 | --- | --- |
-| **[`sdk-map.md`](sdk-map.md) + [`map/operations/`](map/operations/data-quality.md)** | Traversing the SDK and working out its surface — locating the operation you need (this SDK exposes **221 operations**), its exact signature, which credential it sends, which channel every request field travels on, which error type it rejects with and how to read it, and the file behind any type. This is the index to consume the SDK from, and the one to reach for first. |
+| **[`sdk-map.md`](sdk-map.md) + [`map/operations/`](map/operations/data-quality.md)** | Traversing the SDK and working out its surface — locating the operation you need (this SDK exposes **239 operations**), its exact signature, which credential it sends, which channel every request field travels on, which error type it rejects with and how to read it, and the file behind any type. This is the index to consume the SDK from, and the one to reach for first. |
 | **[`api-reference.md`](api-reference.md)** | Usage guidance for a single operation once you know which one you want — a code sample for each of the two call forms (awaiting it, and the non-throwing `.asApiResult()`), per-parameter descriptions, and the success and error types it resolves or rejects with. |
 
 ---

@@ -2,8 +2,8 @@ import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { marketTypeSchema, type MarketType } from "./market-type.js";
 import {
-  status0XArchiveLighterInstrumentsApiSchema,
-  type Status0XArchiveLighterInstrumentsApi,
+  status0XarchiveLighterInstrumentsApiSchema,
+  type Status0XarchiveLighterInstrumentsApi,
 } from "./status0-xarchive-lighter-instruments-api.js";
 
 /** Trading instrument specification (Lighter). Different schema from Hyperliquid Instrument. */
@@ -15,7 +15,7 @@ export type LighterInstrument = {
   /** Type of market */
   marketType: MarketType;
   /** Market status */
-  status: Status0XArchiveLighterInstrumentsApi;
+  status: Status0XarchiveLighterInstrumentsApi;
   /** Taker fee rate (e.g., 0.0004 = 0.04%) */
   takerFee: number;
   /** Maker fee rate (can be negative for rebates) */
@@ -43,7 +43,7 @@ export const lighterInstrumentSchema: Schema<LighterInstrument> = s.object<Light
     symbol: s.string(),
     marketId: s.int(),
     marketType: marketTypeSchema,
-    status: status0XArchiveLighterInstrumentsApiSchema,
+    status: status0XarchiveLighterInstrumentsApiSchema,
     takerFee: s.float64(),
     makerFee: s.float64(),
     liquidationFee: s.float64(),

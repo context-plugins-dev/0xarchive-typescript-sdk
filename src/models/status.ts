@@ -1,6 +1,7 @@
 import * as s from "../core/validation/index.js";
 import type { EnumSchema } from "../core/validation/schema.js";
 
+/** Overall system status */
 export const Status = {
   Operational: "operational",
   Degraded: "degraded",

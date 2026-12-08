@@ -10,11 +10,19 @@ import {
   apiResponseWalletClassifyDataSchema,
   type ApiResponseWalletClassifyData,
 } from "../models/api-response-wallet-classify-data.js";
-import { errorSchema, type Error } from "../models/error.js";
+import {
+  apiResponseWalletProfileSchema,
+  type ApiResponseWalletProfile,
+} from "../models/api-response-wallet-profile.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import { Order, orderSchema } from "../models/order.js";
 import { Sort, sortSchema } from "../models/sort.js";
+import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
 
+/**
+ * Wallet behavioral metrics for HIP-3 builder perps: per-wallet profiles and filtered wallet lists.
+ */
 export class Hip3BuilderPerpsWallets {
   readonly #rawClient: RawClient;
   readonly #servers: Servers;
@@ -66,12 +74,69 @@ export class Hip3BuilderPerpsWallets {
           { name: "max_cancel_rate", value: request.maxCancelRate, schema: s.optional(s.float64()) },
           { name: "date", value: request.date, schema: s.optional(s.dateOnly()) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
         success: { kind: "json", schema: apiResponseWalletClassifyDataSchema },
         errorFactory: Hip3BuilderPerpsWallets.ClassifyHip3WalletsError,
+      },
+      options,
+    );
+  }
+
+  /**
+   * Get HIP-3 wallet profile
+   *
+   * @remarks
+   * Behavioral metrics for one wallet on HIP-3 markets over the last `hours`: order mix (cancel,
+   * fill, IOC, post-only, TP/SL, and trigger ratios), order sizes, cancel speed, fill volume and
+   * maker share, fees, realized PnL, liquidations, and TWAP, client order ID, priority gas, and
+   * builder usage. Without `coin`, metrics come from daily aggregates: every UTC day that overlaps
+   * the window counts in full, and `unique_coins_traded` and `unique_fill_coins` are the largest
+   * single-day counts. With `coin`, the window is exact.
+   *
+   * @returns Wallet behavioral metrics
+   *
+   * @throws {@link Hip3BuilderPerpsWallets.GetHip3WalletProfileError} when the API answers with an
+   * error status — narrow on `err.payload.kind`
+   *
+   * @throws {@link Xarchive0Error} when no usable response was produced: a connection failure, a
+   * timeout, a body that would not decode, a value that would not encode, or a credential that
+   * could not be obtained
+   */
+  getHip3WalletProfile(
+    request: Hip3BuilderPerpsWallets.GetHip3WalletProfileRequest,
+    options?: RequestOptions,
+  ): ApiPromise<ApiResponseWalletProfile, Hip3BuilderPerpsWallets.GetHip3WalletProfileError> {
+    return this.#rawClient.execute(
+      {
+        method: "GET",
+        urlTemplate: this.#servers.default("/v1/hyperliquid/hip3/wallets/{address}/profile"),
+        auth: this.#auth.apiKeyAuth,
+        pathParams: [{ name: "address", value: request.address, schema: s.string() }],
+        query: [
+          { name: "coin", value: request.coin, schema: s.optional(s.string()) },
+          { name: "hours", value: request.hours, schema: s.defaulted(s.int(), 24) },
+        ],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
+        body: { kind: "empty" },
+      },
+      {
+        success: { kind: "json", schema: apiResponseWalletProfileSchema },
+        errorFactory: Hip3BuilderPerpsWallets.GetHip3WalletProfileError,
       },
       options,
     );
@@ -102,6 +167,31 @@ export namespace Hip3BuilderPerpsWallets {
     maxCancelRate?: number;
     /** Daily snapshot date (YYYY-MM-DD). Defaults to yesterday. */
     date?: string;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export const classifyHip3WalletsRequestSchema: Schema<ClassifyHip3WalletsRequest> = s.lazySchema(() =>
@@ -117,20 +207,89 @@ export namespace Hip3BuilderPerpsWallets {
       minCancelRate: s.optional(s.float64().check(s.gte(0), s.lte(1))),
       maxCancelRate: s.optional(s.float64().check(s.gte(0), s.lte(1))),
       date: s.optional(s.dateOnly()),
+      XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
     }),
   );
 
   export class ClassifyHip3WalletsError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<ClassifyHip3WalletsError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+    ];
+  }
+
+  export type GetHip3WalletProfileRequest = {
+    /** Wallet address: 0x followed by 40 hex characters (case-insensitive). */
+    address: string;
+    /**
+     * Limit the metrics to one HIP-3 market (case-sensitive, e.g., xyz:XYZ100). Omit for all HIP-3
+     * markets.
+     */
+    coin?: string;
+    /**
+     * Lookback window in hours, from 1 to 168 (7 days). Larger values are capped at 168.
+     *
+     * @default 24
+     */
+    hours?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
+  };
+
+  export const getHip3WalletProfileRequestSchema: Schema<GetHip3WalletProfileRequest> = s.lazySchema(() =>
+    s.object<GetHip3WalletProfileRequest>({
+      address: s.string().check(s.pattern("^0x[0-9a-fA-F]{40}$")),
+      coin: s.optional(s.string()),
+      hours: s.defaulted(s.int().check(s.gte(1), s.lte(168)), 24),
+      XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+    }),
+  );
+
+  export class GetHip3WalletProfileError extends ApiError {
+    declare readonly payload:
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
+      | Declared<"errorResponse5", ErrorResponse>
+      | Undeclared;
+
+    static readonly errors: ErrorDecoders<GetHip3WalletProfileError> = [
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

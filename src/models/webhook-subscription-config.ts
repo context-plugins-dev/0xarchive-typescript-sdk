@@ -1,8 +1,8 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import {
-  venue0XArchiveWebhooksPreviewsApiSchema,
-  type Venue0XArchiveWebhooksPreviewsApi,
+  venue0XarchiveWebhooksPreviewsApiSchema,
+  type Venue0XarchiveWebhooksPreviewsApi,
 } from "./unions/venue0-xarchive-webhooks-previews-api.js";
 import {
   webhookSubscriptionConditionSchema,
@@ -21,7 +21,7 @@ export type WebhookSubscriptionConfig = {
    * Venue or venues to match, from the event type's `venues` list. Accepts a single string, a pipe
    * separated string or a list. Omit to match every covered venue.
    */
-  venue?: Venue0XArchiveWebhooksPreviewsApi;
+  venue?: Venue0XarchiveWebhooksPreviewsApi;
   /** Instrument symbols to match. Omit to match every symbol. */
   symbols?: string[];
   /**
@@ -52,7 +52,7 @@ export type WebhookSubscriptionConfig = {
 export const webhookSubscriptionConfigSchema: Schema<WebhookSubscriptionConfig> =
   s.object<WebhookSubscriptionConfig>(
     {
-      venue: s.optional(s.lazy(() => venue0XArchiveWebhooksPreviewsApiSchema)),
+      venue: s.optional(s.lazy(() => venue0XarchiveWebhooksPreviewsApiSchema)),
       symbols: s.optional(s.array(s.string())),
       addresses: s.optional(s.array(s.string())),
       params: s.optional(s.record(s.string(), s.unknown())),

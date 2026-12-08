@@ -4,7 +4,7 @@ import type { Schema } from "../core/validation/schema.js";
 /** Public market symbol entry. */
 export type SymbolEntry = {
   symbol: string;
-  /** Venue-family key. */
+  /** Venue-family key. The `exchange` filter of `/v1/symbols` takes the same values. */
   exchange: string;
   coverageFrom?: Date | null;
   coverageTo?: Date | null;

@@ -1,5 +1,9 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
+import {
+  timestampLighterLiquidationSchema,
+  type TimestampLighterLiquidation,
+} from "./unions/timestamp-lighter-liquidation.js";
 
 /**
  * Native Lighter liquidation event. Raw ask/bid account fields are preserved instead of a derived
@@ -10,8 +14,14 @@ import type { JsonValue, Schema } from "../core/validation/schema.js";
 export type LighterLiquidation = {
   /** Trading pair symbol */
   symbol: string;
-  /** Liquidation timestamp in Unix epoch milliseconds */
-  timestamp: number;
+  /**
+   * Liquidation time. By default an integer, Unix milliseconds. With `0xArchive-Version:
+   * 2026-10-01` an RFC 3339 UTC string with millisecond precision, and the integer moves to
+   * `timestamp_ms`.
+   */
+  timestamp: TimestampLighterLiquidation;
+  /** With `0xArchive-Version: 2026-10-01` only: `timestamp` as Unix milliseconds. */
+  timestampMs?: number;
   /** Intra-block transaction time in microseconds */
   transactionTimeUs: number;
   /** Unique Lighter trade ID of the liquidation fill */
@@ -66,9 +76,15 @@ export type LighterLiquidation = {
   blockHeight: number;
   /** Lighter settlement transaction hash (fixed-width hex) */
   txHash: string;
-  /** Raw upstream payload as received from Lighter. */
+  /**
+   * Raw upstream payload as received from Lighter. Empty for rows backfilled from the venue's
+   * finalized export (`source: "bucket"`, Lighter on Robinhood Chain).
+   */
   rawJson: string;
-  /** Row provenance */
+  /**
+   * Row provenance: `ws` for live capture; `bucket` for rows backfilled from the venue's finalized
+   * export (Lighter on Robinhood Chain), which carry an empty `raw_json`.
+   */
   source: string;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
@@ -77,7 +93,8 @@ export type LighterLiquidation = {
 export const lighterLiquidationSchema: Schema<LighterLiquidation> = s.object<LighterLiquidation>(
   {
     symbol: s.string(),
-    timestamp: s.int(),
+    timestamp: timestampLighterLiquidationSchema,
+    timestampMs: s.optional(s.int()),
     transactionTimeUs: s.int(),
     tradeId: s.int(),
     liquidationType: s.string(),
@@ -108,6 +125,7 @@ export const lighterLiquidationSchema: Schema<LighterLiquidation> = s.object<Lig
     rawJson: s.string(),
     source: s.string(),
     _keysMap: {
+      timestampMs: "timestamp_ms",
       transactionTimeUs: "transaction_time_us",
       tradeId: "trade_id",
       liquidationType: "liquidation_type",

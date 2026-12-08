@@ -2,8 +2,8 @@ import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { liquidationLevelBucketSchema, type LiquidationLevelBucket } from "./liquidation-level-bucket.js";
 import {
-  source0XArchiveHip3LiquidationsApiSchema,
-  type Source0XArchiveHip3LiquidationsApi,
+  source0XarchiveHip3LiquidationsApiSchema,
+  type Source0XarchiveHip3LiquidationsApi,
 } from "./source0-xarchive-hip3-liquidations-api.js";
 
 /**
@@ -15,8 +15,15 @@ import {
 export type LiquidationLevelsData = {
   /** Mark price at the snapshot, center of the requested range. */
   midPrice: number;
-  /** UTC snapshot time the levels reflect. Treat snapshots older than 2 hours as stale. */
+  /**
+   * UTC snapshot time the levels reflect. Treat snapshots older than 2 hours as stale. By default a
+   * UTC string in `YYYY-MM-DD HH:MM:SS.mmm` form. With `0xArchive-Version: 2026-10-01` an RFC 3339
+   * UTC string with millisecond precision, and `snapshot_ts_ms` carries the instant as Unix
+   * milliseconds.
+   */
   snapshotTs: string;
+  /** With `0xArchive-Version: 2026-10-01` only: `snapshot_ts` as Unix milliseconds. */
+  snapshotTsMs?: number;
   /** Hyperliquid block height the snapshot reflects. */
   blockNumber: number;
   /** Total long notional at risk across the whole book, not only the returned window. */
@@ -32,7 +39,7 @@ export type LiquidationLevelsData = {
    * Snapshot storage form used to answer the request. raw means query-time bins over stored
    * fine-grained levels; histogram means proportional re-binning of a retained base histogram.
    */
-  source: Source0XArchiveHip3LiquidationsApi;
+  source: Source0XarchiveHip3LiquidationsApi;
   /** Stored source-bin width in price units. Present only when source is histogram. */
   sourceBinWidth?: number;
   levels: LiquidationLevelBucket[];
@@ -44,16 +51,18 @@ export const liquidationLevelsDataSchema: Schema<LiquidationLevelsData> = s.obje
   {
     midPrice: s.float64(),
     snapshotTs: s.string(),
+    snapshotTsMs: s.optional(s.int()),
     blockNumber: s.int(),
     totalLong: s.float64(),
     totalShort: s.float64(),
     flaggedNotional: s.float64(),
-    source: source0XArchiveHip3LiquidationsApiSchema,
+    source: source0XarchiveHip3LiquidationsApiSchema,
     sourceBinWidth: s.optional(s.float64()),
     levels: s.array(s.lazy(() => liquidationLevelBucketSchema)),
     _keysMap: {
       midPrice: "mid_price",
       snapshotTs: "snapshot_ts",
+      snapshotTsMs: "snapshot_ts_ms",
       blockNumber: "block_number",
       totalLong: "total_long",
       totalShort: "total_short",

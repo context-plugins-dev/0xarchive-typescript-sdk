@@ -1,7 +1,7 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 
-export type Meta0XArchiveHip3BuilderPerpsL4OrderBookApi = {
+export type Meta0XarchiveHip3BuilderPerpsL4OrderBookApi = {
   count?: number;
   nextCursor?: string;
   requestId?: string;
@@ -9,8 +9,8 @@ export type Meta0XArchiveHip3BuilderPerpsL4OrderBookApi = {
   additionalProperties?: Record<string, JsonValue>;
 };
 
-export const meta0XArchiveHip3BuilderPerpsL4OrderBookApiSchema: Schema<Meta0XArchiveHip3BuilderPerpsL4OrderBookApi> =
-  s.object<Meta0XArchiveHip3BuilderPerpsL4OrderBookApi>(
+export const meta0XarchiveHip3BuilderPerpsL4OrderBookApiSchema: Schema<Meta0XarchiveHip3BuilderPerpsL4OrderBookApi> =
+  s.object<Meta0XarchiveHip3BuilderPerpsL4OrderBookApi>(
     {
       count: s.optional(s.int()),
       nextCursor: s.optional(s.string()),

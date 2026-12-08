@@ -7,18 +7,15 @@ import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
 import {
-  apiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApiSchema,
-  type ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi,
-} from "../models/api-response-funding-rate-array0-xarchive-lighter-on-robinhood-chain-funding-api.js";
+  apiResponseFundingRateArraySchema,
+  type ApiResponseFundingRateArray,
+} from "../models/api-response-funding-rate-array.js";
 import {
-  apiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApiSchema,
-  type ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi,
-} from "../models/api-response-funding-rate0-xarchive-lighter-on-robinhood-chain-funding-api.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
-import {
-  interval0XArchiveHyperliquidBreadthApiSchema,
-  type Interval0XArchiveHyperliquidBreadthApi,
-} from "../models/interval0-xarchive-hyperliquid-breadth-api.js";
+  apiResponseFundingRateSchema,
+  type ApiResponseFundingRate,
+} from "../models/api-response-funding-rate.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
+import { intervalSchema, type Interval } from "../models/interval.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
@@ -57,10 +54,7 @@ export class LighterOnRobinhoodChainFunding {
   getCurrentRhLighterFunding(
     request: LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingRequest,
     options?: RequestOptions,
-  ): ApiPromise<
-    ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi,
-    LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingError
-  > {
+  ): ApiPromise<ApiResponseFundingRate, LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -78,10 +72,7 @@ export class LighterOnRobinhoodChainFunding {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApiSchema,
-        },
+        success: { kind: "json", schema: apiResponseFundingRateSchema },
         errorFactory: LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingError,
       },
       options,
@@ -108,10 +99,7 @@ export class LighterOnRobinhoodChainFunding {
   getRhLighterFundingHistory(
     request: LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryRequest,
     options?: RequestOptions,
-  ): ApiPromise<
-    ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi,
-    LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryError
-  > {
+  ): ApiPromise<ApiResponseFundingRateArray, LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryError> {
     return this.#rawClient.execute(
       {
         method: "GET",
@@ -123,11 +111,7 @@ export class LighterOnRobinhoodChainFunding {
           { name: "end", value: request.end, schema: s.optional(s.lazy(() => timeInputSchema)) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
-          {
-            name: "interval",
-            value: request.interval,
-            schema: s.optional(s.lazy(() => interval0XArchiveHyperliquidBreadthApiSchema)),
-          },
+          { name: "interval", value: request.interval, schema: s.optional(s.lazy(() => intervalSchema)) },
         ],
         headers: [
           {
@@ -139,10 +123,7 @@ export class LighterOnRobinhoodChainFunding {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApiSchema,
-        },
+        success: { kind: "json", schema: apiResponseFundingRateArraySchema },
         errorFactory: LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryError,
       },
       options,
@@ -193,10 +174,10 @@ export namespace LighterOnRobinhoodChainFunding {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetCurrentRhLighterFundingError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -224,7 +205,7 @@ export namespace LighterOnRobinhoodChainFunding {
     /** Maximum number of results (default: 100, max: 1000) @default 100 */
     limit?: number;
     /** Aggregation interval. When omitted, returns raw ~10 sec updates. */
-    interval?: Interval0XArchiveHyperliquidBreadthApi;
+    interval?: Interval;
     /**
      * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
      * selects the same shapes. Without the header every response keeps its existing shape. With it:
@@ -260,7 +241,7 @@ export namespace LighterOnRobinhoodChainFunding {
         end: s.optional(s.lazy(() => timeInputSchema)),
         cursor: s.optional(s.string()),
         limit: s.defaulted(s.int().check(s.lte(1000)), 100),
-        interval: s.optional(s.lazy(() => interval0XArchiveHyperliquidBreadthApiSchema)),
+        interval: s.optional(s.lazy(() => intervalSchema)),
         XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
       }),
     );
@@ -274,10 +255,10 @@ export namespace LighterOnRobinhoodChainFunding {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterFundingHistoryError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

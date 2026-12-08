@@ -2,7 +2,7 @@
 
 # Hip4OutcomesOrders — operations
 
-Accessor: `client.hip4OutcomesOrders` · Source: `src/resources/hip4-outcomes-orders.ts` · 3 operations · Request and error types: namespace `Hip4OutcomesOrders`
+Accessor: `client.hip4OutcomesOrders` · Source: `src/resources/hip4-outcomes-orders.ts` · 5 operations · Request and error types: namespace `Hip4OutcomesOrders`
 
 **Type sources**: every type an operation names, with the file that declares it and the schema value exported beside it. Import every name from `0xarchive`; the `Source` path is where to **read** the shape, never what to import. `ApiError`, the runtime error family and the file vocabulary are excluded — see sdk-map.md.
 
@@ -14,24 +14,29 @@ Accessor: `client.hip4OutcomesOrders` · Source: `src/resources/hip4-outcomes-or
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `V1HyperliquidHip4OrdersFlowResponse`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip4OutcomesOrders.GetHip4OrderFlowError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Hip4OutcomesOrders.GetHip4OrderFlowRequest` (6):
+**Fields** — `Hip4OutcomesOrders.GetHip4OrderFlowRequest` (8):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `cursor` | `query` | `string` | no | — |
-| `limit` | `query` | `number` | no | `1000` |
-| `granularity` | `query` | `Granularity` | no | — |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `1000` |
+| `interval` | `query` | — | `Interval0XarchiveHip3BuilderPerpsOrdersApi` | no | `Interval0XarchiveHip3BuilderPerpsOrdersApi._1M` |
+| `granularity` | `query` | — | `Granularity` | no | `Granularity._1M` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `Interval0XarchiveHip3BuilderPerpsOrdersApi` | `interval0XarchiveHip3BuilderPerpsOrdersApiSchema` | `src/models/interval0-xarchive-hip3-builder-perps-orders-api.ts` |
 | `Granularity` | `granularitySchema` | `src/models/granularity.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `V1HyperliquidHip4OrdersFlowResponse` | `v1HyperliquidHip4OrdersFlowResponseSchema` | `src/models/v1-hyperliquid-hip4-orders-flow-response.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHip4OrderHistory
 
@@ -41,28 +46,29 @@ Accessor: `client.hip4OutcomesOrders` · Source: `src/resources/hip4-outcomes-or
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `V1HyperliquidHip4OrdersHistoryResponse`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip4OutcomesOrders.GetHip4OrderHistoryError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Hip4OutcomesOrders.GetHip4OrderHistoryRequest` (9):
+**Fields** — `Hip4OutcomesOrders.GetHip4OrderHistoryRequest` (10):
 
 | Field | Channel | Wire | Type | Req | Default |
 | --- | --- | --- | --- | --- | --- |
 | `symbol` | `path` | — | `string` | yes | — |
-| `start` | `query` | — | `number` | no | — |
-| `end` | `query` | — | `number` | no | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
 | `cursor` | `query` | — | `string` | no | — |
 | `limit` | `query` | — | `number` | no | `1000` |
-| `status` | `query` | — | `Status0XArchiveHip3BuilderPerpsOrdersApi` | no | — |
-| `orderType` | `query` | `order_type` | `OrderType` | no | — |
+| `status` | `query` | — | `string` | no | — |
+| `orderType` | `query` | `order_type` | `string` | no | — |
 | `triggered` | `query` | — | `boolean` | no | — |
 | `user` | `query` | — | `string` | no | — |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Status0XArchiveHip3BuilderPerpsOrdersApi` | `status0XArchiveHip3BuilderPerpsOrdersApiSchema` | `src/models/status0-xarchive-hip3-builder-perps-orders-api.ts` |
-| `OrderType` | `orderTypeSchema` | `src/models/order-type.ts` |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `V1HyperliquidHip4OrdersHistoryResponse` | `v1HyperliquidHip4OrdersHistoryResponseSchema` | `src/models/v1-hyperliquid-hip4-orders-history-response.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getHip4Tpsl
 
@@ -72,21 +78,81 @@ Accessor: `client.hip4OutcomesOrders` · Source: `src/resources/hip4-outcomes-or
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `V1HyperliquidHip4OrdersTpslResponse`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip4OutcomesOrders.GetHip4TpslError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Hip4OutcomesOrders.GetHip4TpslRequest` (6):
+**Fields** — `Hip4OutcomesOrders.GetHip4TpslRequest` (8):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `cursor` | `query` | `string` | no | — |
-| `limit` | `query` | `number` | no | `1000` |
-| `user` | `query` | `string` | no | — |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `1000` |
+| `user` | `query` | — | `string` | no | — |
+| `triggered` | `query` | — | `boolean` | no | — |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `V1HyperliquidHip4OrdersTpslResponse` | `v1HyperliquidHip4OrdersTpslResponseSchema` | `src/models/v1-hyperliquid-hip4-orders-tpsl-response.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
+
+### getHip4Twap
+
+- **Signature**: `getHip4Twap(request: Hip4OutcomesOrders.GetHip4TwapRequest, options?: RequestOptions): ApiPromise<ApiResponseTwapArray, Hip4OutcomesOrders.GetHip4TwapError>`
+- **Wire**: `GET /v1/hyperliquid/hip4/twap/{symbol}`
+- **Auth**: `apiKeyAuth`
+- **Request body**: none — no `Content-Type` header is sent
+- **Returns**: `ApiResponseTwapArray`
+- **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip4OutcomesOrders.GetHip4TwapError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+
+**Fields** — `Hip4OutcomesOrders.GetHip4TwapRequest` (6):
+
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
+
+| Type | Schema value | Source |
+| --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
+| `ApiResponseTwapArray` | `apiResponseTwapArraySchema` | `src/models/api-response-twap-array.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
+
+### getHip4UserTwap
+
+- **Signature**: `getHip4UserTwap(request: Hip4OutcomesOrders.GetHip4UserTwapRequest, options?: RequestOptions): ApiPromise<ApiResponseTwapArray, Hip4OutcomesOrders.GetHip4UserTwapError>`
+- **Wire**: `GET /v1/hyperliquid/hip4/twap/user/{user}`
+- **Auth**: `apiKeyAuth`
+- **Request body**: none — no `Content-Type` header is sent
+- **Returns**: `ApiResponseTwapArray`
+- **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip4OutcomesOrders.GetHip4UserTwapError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+
+**Fields** — `Hip4OutcomesOrders.GetHip4UserTwapRequest` (6):
+
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `user` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
+
+| Type | Schema value | Source |
+| --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
+| `ApiResponseTwapArray` | `apiResponseTwapArraySchema` | `src/models/api-response-twap-array.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

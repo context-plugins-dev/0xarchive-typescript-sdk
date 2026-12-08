@@ -25,24 +25,24 @@ Accessor: `client.lighterOnRobinhoodChainLiquidations` · Source: `src/resources
 | `end` | `query` | — | `TimeInput` | no | — |
 | `cursor` | `query` | — | `string` | no | — |
 | `limit` | `query` | — | `number` | no | `100` |
-| `interval` | `query` | — | `Interval0XArchiveHyperliquidBreadthApi` | no | `Interval0XArchiveHyperliquidBreadthApi._1H` |
+| `interval` | `query` | — | `Interval` | no | `Interval._1H` |
 | `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
-| `Interval0XArchiveHyperliquidBreadthApi` | `interval0XArchiveHyperliquidBreadthApiSchema` | `src/models/interval0-xarchive-hyperliquid-breadth-api.ts` |
+| `Interval` | `intervalSchema` | `src/models/interval.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseLighterLiquidationVolumeArray` | `apiResponseLighterLiquidationVolumeArraySchema` | `src/models/api-response-lighter-liquidation-volume-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getRhLighterLiquidations
 
-- **Signature**: `getRhLighterLiquidations(request: LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsRequest, options?: RequestOptions): ApiPromise<ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi, LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsError>`
+- **Signature**: `getRhLighterLiquidations(request: LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsRequest, options?: RequestOptions): ApiPromise<ApiResponseLighterLiquidationArray, LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsError>`
 - **Wire**: `GET /v1/rh-lighter/liquidations/{symbol}`
 - **Auth**: `apiKeyAuth`
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi`
+- **Returns**: `ApiResponseLighterLiquidationArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -61,6 +61,6 @@ Accessor: `client.lighterOnRobinhoodChainLiquidations` · Source: `src/resources
 | --- | --- | --- |
 | `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
-| `ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi` | `apiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApiSchema` | `src/models/api-response-lighter-liquidation-array0-xarchive-lighter-on-robinhood-chain-liquidations-api.ts` |
+| `ApiResponseLighterLiquidationArray` | `apiResponseLighterLiquidationArraySchema` | `src/models/api-response-lighter-liquidation-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

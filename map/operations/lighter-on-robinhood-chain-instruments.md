@@ -8,11 +8,11 @@ Accessor: `client.lighterOnRobinhoodChainInstruments` · Source: `src/resources/
 
 ### getRhLighterInstrument
 
-- **Signature**: `getRhLighterInstrument(request: LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentRequest, options?: RequestOptions): ApiPromise<ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi, LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentError>`
+- **Signature**: `getRhLighterInstrument(request: LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentRequest, options?: RequestOptions): ApiPromise<ApiResponseLighterInstrument, LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentError>`
 - **Wire**: `GET /v1/rh-lighter/instruments/{symbol}`
 - **Auth**: `apiKeyAuth`
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi`
+- **Returns**: `ApiResponseLighterInstrument`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [404] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -26,16 +26,16 @@ Accessor: `client.lighterOnRobinhoodChainInstruments` · Source: `src/resources/
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
-| `ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi` | `apiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApiSchema` | `src/models/api-response-lighter-instrument0-xarchive-lighter-on-robinhood-chain-instruments-api.ts` |
+| `ApiResponseLighterInstrument` | `apiResponseLighterInstrumentSchema` | `src/models/api-response-lighter-instrument.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### listRhLighterInstruments
 
-- **Signature**: `listRhLighterInstruments(request?: LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsRequest, options?: RequestOptions): ApiPromise<ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi, LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsError>`
+- **Signature**: `listRhLighterInstruments(request?: LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsRequest, options?: RequestOptions): ApiPromise<ApiResponseLighterInstrumentArray, LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsError>`
 - **Wire**: `GET /v1/rh-lighter/instruments`
 - **Auth**: `apiKeyAuth`
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi`
+- **Returns**: `ApiResponseLighterInstrumentArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [401] `ErrorResponse` · `"errorResponse2"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -48,6 +48,6 @@ Accessor: `client.lighterOnRobinhoodChainInstruments` · Source: `src/resources/
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
-| `ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi` | `apiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApiSchema` | `src/models/api-response-lighter-instrument-array0-xarchive-lighter-on-robinhood-chain-instruments-api.ts` |
+| `ApiResponseLighterInstrumentArray` | `apiResponseLighterInstrumentArraySchema` | `src/models/api-response-lighter-instrument-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

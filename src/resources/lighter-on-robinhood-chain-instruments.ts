@@ -6,14 +6,14 @@ import type { RawClient } from "../core/raw-client.js";
 import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import {
-  apiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApiSchema,
-  type ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi,
-} from "../models/api-response-lighter-instrument-array0-xarchive-lighter-on-robinhood-chain-instruments-api.js";
+  apiResponseLighterInstrumentArraySchema,
+  type ApiResponseLighterInstrumentArray,
+} from "../models/api-response-lighter-instrument-array.js";
 import {
-  apiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApiSchema,
-  type ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi,
-} from "../models/api-response-lighter-instrument0-xarchive-lighter-on-robinhood-chain-instruments-api.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
+  apiResponseLighterInstrumentSchema,
+  type ApiResponseLighterInstrument,
+} from "../models/api-response-lighter-instrument.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
 
@@ -53,7 +53,7 @@ export class LighterOnRobinhoodChainInstruments {
     request: LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentRequest,
     options?: RequestOptions,
   ): ApiPromise<
-    ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi,
+    ApiResponseLighterInstrument,
     LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentError
   > {
     return this.#rawClient.execute(
@@ -73,10 +73,7 @@ export class LighterOnRobinhoodChainInstruments {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApiSchema,
-        },
+        success: { kind: "json", schema: apiResponseLighterInstrumentSchema },
         errorFactory: LighterOnRobinhoodChainInstruments.GetRhLighterInstrumentError,
       },
       options,
@@ -106,7 +103,7 @@ export class LighterOnRobinhoodChainInstruments {
     request: LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsRequest = {},
     options?: RequestOptions,
   ): ApiPromise<
-    ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi,
+    ApiResponseLighterInstrumentArray,
     LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsError
   > {
     return this.#rawClient.execute(
@@ -126,10 +123,7 @@ export class LighterOnRobinhoodChainInstruments {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApiSchema,
-        },
+        success: { kind: "json", schema: apiResponseLighterInstrumentArraySchema },
         errorFactory: LighterOnRobinhoodChainInstruments.ListRhLighterInstrumentsError,
       },
       options,
@@ -181,10 +175,10 @@ export namespace LighterOnRobinhoodChainInstruments {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterInstrumentError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -223,8 +217,8 @@ export namespace LighterOnRobinhoodChainInstruments {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<ListRhLighterInstrumentsError> = [
-      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 401, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

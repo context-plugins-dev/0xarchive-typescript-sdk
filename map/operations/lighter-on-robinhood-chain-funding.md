@@ -8,11 +8,11 @@ Accessor: `client.lighterOnRobinhoodChainFunding` · Source: `src/resources/ligh
 
 ### getCurrentRhLighterFunding
 
-- **Signature**: `getCurrentRhLighterFunding(request: LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingRequest, options?: RequestOptions): ApiPromise<ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi, LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingError>`
+- **Signature**: `getCurrentRhLighterFunding(request: LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingRequest, options?: RequestOptions): ApiPromise<ApiResponseFundingRate, LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingError>`
 - **Wire**: `GET /v1/rh-lighter/funding/{symbol}/current`
 - **Auth**: `apiKeyAuth`
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi`
+- **Returns**: `ApiResponseFundingRate`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `LighterOnRobinhoodChainFunding.GetCurrentRhLighterFundingError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [404] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -26,16 +26,16 @@ Accessor: `client.lighterOnRobinhoodChainFunding` · Source: `src/resources/ligh
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
-| `ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi` | `apiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApiSchema` | `src/models/api-response-funding-rate0-xarchive-lighter-on-robinhood-chain-funding-api.ts` |
+| `ApiResponseFundingRate` | `apiResponseFundingRateSchema` | `src/models/api-response-funding-rate.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getRhLighterFundingHistory
 
-- **Signature**: `getRhLighterFundingHistory(request: LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryRequest, options?: RequestOptions): ApiPromise<ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi, LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryError>`
+- **Signature**: `getRhLighterFundingHistory(request: LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryRequest, options?: RequestOptions): ApiPromise<ApiResponseFundingRateArray, LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryError>`
 - **Wire**: `GET /v1/rh-lighter/funding/{symbol}`
 - **Auth**: `apiKeyAuth`
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi`
+- **Returns**: `ApiResponseFundingRateArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `LighterOnRobinhoodChainFunding.GetRhLighterFundingHistoryError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -48,14 +48,14 @@ Accessor: `client.lighterOnRobinhoodChainFunding` · Source: `src/resources/ligh
 | `end` | `query` | — | `TimeInput` | no | — |
 | `cursor` | `query` | — | `string` | no | — |
 | `limit` | `query` | — | `number` | no | `100` |
-| `interval` | `query` | — | `Interval0XArchiveHyperliquidBreadthApi` | no | — |
+| `interval` | `query` | — | `Interval` | no | — |
 | `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
-| `Interval0XArchiveHyperliquidBreadthApi` | `interval0XArchiveHyperliquidBreadthApiSchema` | `src/models/interval0-xarchive-hyperliquid-breadth-api.ts` |
+| `Interval` | `intervalSchema` | `src/models/interval.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
-| `ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi` | `apiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApiSchema` | `src/models/api-response-funding-rate-array0-xarchive-lighter-on-robinhood-chain-funding-api.ts` |
+| `ApiResponseFundingRateArray` | `apiResponseFundingRateArraySchema` | `src/models/api-response-funding-rate-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

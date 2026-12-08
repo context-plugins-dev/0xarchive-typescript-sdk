@@ -8,11 +8,11 @@ Accessor: `client.lighterOnRobinhoodChainOpenInterest` · Source: `src/resources
 
 ### getCurrentRhLighterOpenInterest
 
-- **Signature**: `getCurrentRhLighterOpenInterest(request: LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestRequest, options?: RequestOptions): ApiPromise<ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi, LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestError>`
+- **Signature**: `getCurrentRhLighterOpenInterest(request: LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestRequest, options?: RequestOptions): ApiPromise<ApiResponseOpenInterest, LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestError>`
 - **Wire**: `GET /v1/rh-lighter/openinterest/{symbol}/current`
 - **Auth**: `apiKeyAuth`
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi`
+- **Returns**: `ApiResponseOpenInterest`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `LighterOnRobinhoodChainOpenInterest.GetCurrentRhLighterOpenInterestError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [404] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -26,16 +26,16 @@ Accessor: `client.lighterOnRobinhoodChainOpenInterest` · Source: `src/resources
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
-| `ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi` | `apiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApiSchema` | `src/models/api-response-open-interest0-xarchive-lighter-on-robinhood-chain-open-interest-api.ts` |
+| `ApiResponseOpenInterest` | `apiResponseOpenInterestSchema` | `src/models/api-response-open-interest.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getRhLighterOpenInterest
 
-- **Signature**: `getRhLighterOpenInterest(request: LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestRequest, options?: RequestOptions): ApiPromise<ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi, LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestError>`
+- **Signature**: `getRhLighterOpenInterest(request: LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestRequest, options?: RequestOptions): ApiPromise<ApiResponseOpenInterestArray, LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestError>`
 - **Wire**: `GET /v1/rh-lighter/openinterest/{symbol}`
 - **Auth**: `apiKeyAuth`
 - **Request body**: none — no `Content-Type` header is sent
-- **Returns**: `ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi`
+- **Returns**: `ApiResponseOpenInterestArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `LighterOnRobinhoodChainOpenInterest.GetRhLighterOpenInterestError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
@@ -48,14 +48,14 @@ Accessor: `client.lighterOnRobinhoodChainOpenInterest` · Source: `src/resources
 | `end` | `query` | — | `TimeInput` | no | — |
 | `cursor` | `query` | — | `string` | no | — |
 | `limit` | `query` | — | `number` | no | `100` |
-| `interval` | `query` | — | `Interval0XArchiveHyperliquidBreadthApi` | no | — |
+| `interval` | `query` | — | `Interval` | no | — |
 | `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
-| `Interval0XArchiveHyperliquidBreadthApi` | `interval0XArchiveHyperliquidBreadthApiSchema` | `src/models/interval0-xarchive-hyperliquid-breadth-api.ts` |
+| `Interval` | `intervalSchema` | `src/models/interval.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
-| `ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi` | `apiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApiSchema` | `src/models/api-response-open-interest-array0-xarchive-lighter-on-robinhood-chain-open-interest-api.ts` |
+| `ApiResponseOpenInterestArray` | `apiResponseOpenInterestArraySchema` | `src/models/api-response-open-interest-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

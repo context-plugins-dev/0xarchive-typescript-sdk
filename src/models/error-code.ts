@@ -12,7 +12,7 @@ import type { EnumSchema } from "../core/validation/schema.js";
  * | `invalid_symbol` | 400 | The symbol is not listed on this venue. |
  * | `invalid_interval` | 400 | The `interval` (bucket width) is not one this route accepts. |
  * | `invalid_cursor` | 400 | The `cursor` is malformed, stale, or was issued for other filters. Restart pagination without a cursor. Trades, liquidations, L2 and L4 diffs, order history and TP/SL routes currently return the first page for a malformed cursor instead. |
- * | `invalid_time_range` | 400 | `start` is after `end`, or a time value could not be parsed. |
+ * | `invalid_time_range` | 400 | `start` is after `end`, a time value could not be parsed, or an order-book `timestamp` is outside the supported range. |
  * | `range_before_coverage` | 400 | The whole requested range ends before the first instant this dataset is served from. |
  * | `historical_range_exceeded` | 403 | The requested span is longer than the plan allows in one request or replay. |
  * | `historical_depth_exceeded` | 403 | The request reaches further back than the plan's history window. |
@@ -20,7 +20,7 @@ import type { EnumSchema } from "../core/validation/schema.js";
  * | `route_not_found` | 404 | No route matches the path or method. `GET /v1/capabilities` lists the routes each venue serves. |
  * | `not_found` | 404 | The route exists but the requested resource (for example an incident, endpoint or outcome id) does not. |
  * | `unauthorized` | 401 | The API key is missing or invalid. |
- * | `forbidden` | 403 | The key is valid but not allowed to make this request. |
+ * | `forbidden` | 403 | The key is valid but not allowed to make this request, including a dataset its plan does not include: `datatype`, `required_plans` and `upgrade_url` name it. A refused request is not charged. |
  * | `insufficient_credits` | 429 | The monthly credit allowance is spent (402 on pay-per-request routes). |
  * | `rate_limited` | 429 | Too many requests or concurrent queries. Retry after the interval in the rate-limit headers. |
  * | `conflict` | 409 | The request conflicts with the current state of the resource. |

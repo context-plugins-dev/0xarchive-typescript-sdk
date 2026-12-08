@@ -14,31 +14,42 @@ Accessor: `client.hip4OutcomesInstruments` · Source: `src/resources/hip4-outcom
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseHip4Outcome`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip4OutcomesInstruments.GetHip4InstrumentError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [404] `Error` · `"error4"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [404] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `Hip4OutcomesInstruments.GetHip4InstrumentRequest` (1):
+**Fields** — `Hip4OutcomesInstruments.GetHip4InstrumentRequest` (2):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseHip4Outcome` | `apiResponseHip4OutcomeSchema` | `src/models/api-response-hip4-outcome.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### listHip4Instruments
 
-- **Signature**: `listHip4Instruments(options?: RequestOptions): ApiPromise<ApiResponseHip4OutcomeArray, Hip4OutcomesInstruments.ListHip4InstrumentsError>`
+- **Signature**: `listHip4Instruments(request?: Hip4OutcomesInstruments.ListHip4InstrumentsRequest, options?: RequestOptions): ApiPromise<ApiResponseHip4OutcomeArray, Hip4OutcomesInstruments.ListHip4InstrumentsError>`
 - **Wire**: `GET /v1/hyperliquid/hip4/instruments`
 - **Auth**: `apiKeyAuth`
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseHip4OutcomeArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `Hip4OutcomesInstruments.ListHip4InstrumentsError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [401] `Error` · `"error2"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [401] `ErrorResponse` · `"errorResponse2"` [403] `ErrorResponse` · `"errorResponse3"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+
+**Fields** — `Hip4OutcomesInstruments.ListHip4InstrumentsRequest` (3):
+
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseHip4OutcomeArray` | `apiResponseHip4OutcomeArraySchema` | `src/models/api-response-hip4-outcome-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

@@ -14,21 +14,24 @@ Accessor: `client.lighterL3OrderBook` · Source: `src/resources/lighter-l3-order
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseL3OrderBook`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `LighterL3OrderBook.GetLighterL3OrderbookError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
-**Fields** — `LighterL3OrderBook.GetLighterL3OrderbookRequest` (4):
+**Fields** — `LighterL3OrderBook.GetLighterL3OrderbookRequest` (5):
 
-| Field | Channel | Type | Req |
-| --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes |
-| `timestamp` | `query` | `number` | no |
-| `account` | `query` | `number` | no |
-| `depth` | `query` | `number` | no |
+| Field | Channel | Wire | Type | Req |
+| --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes |
+| `timestamp` | `query` | — | `TimeInput` | no |
+| `account` | `query` | — | `number` | no |
+| `depth` | `query` | — | `number` | no |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseL3OrderBook` | `apiResponseL3OrderBookSchema` | `src/models/api-response-l3-order-book.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 
 ### getLighterL3OrderbookHistory
 
@@ -38,23 +41,24 @@ Accessor: `client.lighterL3OrderBook` · Source: `src/resources/lighter-l3-order
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseL3OrderBookArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `LighterL3OrderBook.GetLighterL3OrderbookHistoryError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"error"` [400] `Error` · `"error2"` [401] `Error` · `"error3"` [429] `Error` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `LighterL3OrderBook.GetLighterL3OrderbookHistoryRequest` (7):
 
-| Field | Channel | Type | Req | Default |
-| --- | --- | --- | --- | --- |
-| `symbol` | `path` | `string` | yes | — |
-| `start` | `query` | `number` | no | — |
-| `end` | `query` | `number` | no | — |
-| `cursor` | `query` | `number` | no | — |
-| `limit` | `query` | `number` | no | `100` |
-| `granularity` | `query` | `Granularity0XArchiveLighterL3OrderBookApi` | no | `Granularity0XArchiveLighterL3OrderBookApi.Checkpoint` |
-| `account` | `query` | `number` | no | — |
+| Field | Channel | Wire | Type | Req | Default |
+| --- | --- | --- | --- | --- | --- |
+| `symbol` | `path` | — | `string` | yes | — |
+| `start` | `query` | — | `TimeInput` | no | — |
+| `end` | `query` | — | `TimeInput` | no | — |
+| `cursor` | `query` | — | `string` | no | — |
+| `limit` | `query` | — | `number` | no | `100` |
+| `account` | `query` | — | `number` | no | — |
+| `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Granularity0XArchiveLighterL3OrderBookApi` | `granularity0XArchiveLighterL3OrderBookApiSchema` | `src/models/granularity0-xarchive-lighter-l3-order-book-api.ts` |
+| `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
+| `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseL3OrderBookArray` | `apiResponseL3OrderBookArraySchema` | `src/models/api-response-l3-order-book-array.ts` |
-| `Error` | `errorSchema` | `src/models/error.ts` |
+| `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
 

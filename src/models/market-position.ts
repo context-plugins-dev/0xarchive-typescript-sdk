@@ -1,6 +1,9 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import { sideLongSchema, type SideLong } from "./side-long.js";
+import {
+  side0XarchiveHip3BuilderPerpsPositionsApiSchema,
+  type Side0XarchiveHip3BuilderPerpsPositionsApi,
+} from "./side0-xarchive-hip3-builder-perps-positions-api.js";
 
 /**
  * One open position in a market-wide listing (`/positions/{symbol}` and bulk `/positions`). A lean
@@ -23,7 +26,7 @@ export type MarketPosition = {
   dex?: string;
   /** Signed position size in base units. */
   size: string;
-  side: SideLong;
+  side: Side0XarchiveHip3BuilderPerpsPositionsApi;
   /** Average entry price. */
   entryPrice: string | null;
   /** Mark price. */
@@ -38,12 +41,13 @@ export type MarketPosition = {
   liquidationPrice: string | null;
   /**
    * Quality of this row. `complete`, `partial` (a mark or entry is missing, so value and PnL fields
-   * are null), or `degraded`. Lighter rows can also read `preliminary` (built from real-time trades
-   * not yet reconciled), `unreconciled` (a market with no reconciled trades), or `incomplete`. No
-   * row reads `complete` when its own data is not complete, or when its snapshot has a problem that
-   * could not be pinned to specific rows. A small number of Hyperliquid positions around three
-   * short windows in June and July 2025, where Hyperliquid's published fill data has gaps, read
-   * `partial`.
+   * are null; or, on Hyperliquid and HIP-3, the position opened after the clearinghouse snapshot
+   * the row was built from, so `leverage_type` is `unknown` and `liquidation_price` is null), or
+   * `degraded`. Lighter rows can also read `preliminary` (built from real-time trades not yet
+   * reconciled), `unreconciled` (a market with no reconciled trades), or `incomplete`. No row reads
+   * `complete` when its own data is not complete, or when its snapshot has a problem that could not
+   * be pinned to specific rows. A small number of Hyperliquid positions around three short windows
+   * in June and July 2025, where Hyperliquid's published fill data has gaps, read `partial`.
    */
   quality: string;
   /** Properties the service sent or accepts beyond those declared. */
@@ -60,7 +64,7 @@ export const marketPositionSchema: Schema<MarketPosition> = s.object<MarketPosit
     coin: s.string(),
     dex: s.optional(s.string()),
     size: s.string(),
-    side: sideLongSchema,
+    side: side0XarchiveHip3BuilderPerpsPositionsApiSchema,
     entryPrice: s.nullable(s.string()),
     markPrice: s.nullable(s.string()),
     positionValue: s.nullable(s.string()),

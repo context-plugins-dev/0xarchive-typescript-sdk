@@ -2,6 +2,7 @@ import * as s from "../core/validation/index.js";
 import type { EnumSchema } from "../core/validation/schema.js";
 
 export const Interval = {
+  _1M: "1m",
   _5M: "5m",
   _15M: "15m",
   _30M: "30m",

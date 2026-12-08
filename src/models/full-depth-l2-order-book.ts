@@ -2,6 +2,7 @@ import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { priceLevelSchema, type PriceLevel } from "./price-level.js";
 
+/** 0xArchive full-depth aggregated L2 order book snapshot derived from L4 data */
 export type FullDepthL2OrderBook = {
   /** Trading pair symbol */
   symbol: string;
@@ -11,8 +12,13 @@ export type FullDepthL2OrderBook = {
    * @deprecated
    */
   coin: string;
-  /** Snapshot timestamp (UTC) */
-  timestamp: Date;
+  /**
+   * Time of the book (UTC, RFC 3339): the block time of the last block applied to it. The latest
+   * book, read without `timestamp`, is `null` while that block time is not known. Checkpoints read
+   * with `timestamp` or from `/l2/history` that were stored before the 2026-11-14 release can carry
+   * the time they were written instead.
+   */
+  timestamp: Date | null;
   /** Bid price levels (best bid first) */
   bids: PriceLevel[];
   /** Ask price levels (best ask first) */
@@ -39,7 +45,7 @@ export const fullDepthL2OrderBookSchema: Schema<FullDepthL2OrderBook> = s.object
   {
     symbol: s.string(),
     coin: s.string(),
-    timestamp: s.dateTime(),
+    timestamp: s.nullable(s.dateTime()),
     bids: s.array(s.lazy(() => priceLevelSchema)),
     asks: s.array(s.lazy(() => priceLevelSchema)),
     midPrice: s.optional(s.string()),

@@ -7,18 +7,15 @@ import type { ErrorDecoders } from "../core/response-decoder.js";
 import * as s from "../core/validation/index.js";
 import type { Schema } from "../core/validation/schema.js";
 import {
-  apiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApiSchema,
-  type ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi,
-} from "../models/api-response-lighter-liquidation-array0-xarchive-lighter-on-robinhood-chain-liquidations-api.js";
+  apiResponseLighterLiquidationArraySchema,
+  type ApiResponseLighterLiquidationArray,
+} from "../models/api-response-lighter-liquidation-array.js";
 import {
   apiResponseLighterLiquidationVolumeArraySchema,
   type ApiResponseLighterLiquidationVolumeArray,
 } from "../models/api-response-lighter-liquidation-volume-array.js";
-import { errorResponseSchema, type ErrorResponse } from "../models/error-response.js";
-import {
-  Interval0XArchiveHyperliquidBreadthApi,
-  interval0XArchiveHyperliquidBreadthApiSchema,
-} from "../models/interval0-xarchive-hyperliquid-breadth-api.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
+import { Interval, intervalSchema } from "../models/interval.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
@@ -76,14 +73,7 @@ export class LighterOnRobinhoodChainLiquidations {
           { name: "end", value: request.end, schema: s.optional(s.lazy(() => timeInputSchema)) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
-          {
-            name: "interval",
-            value: request.interval,
-            schema: s.defaulted(
-              interval0XArchiveHyperliquidBreadthApiSchema,
-              Interval0XArchiveHyperliquidBreadthApi._1H,
-            ),
-          },
+          { name: "interval", value: request.interval, schema: s.defaulted(intervalSchema, Interval._1H) },
         ],
         headers: [
           {
@@ -125,7 +115,7 @@ export class LighterOnRobinhoodChainLiquidations {
     request: LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsRequest,
     options?: RequestOptions,
   ): ApiPromise<
-    ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi,
+    ApiResponseLighterLiquidationArray,
     LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsError
   > {
     return this.#rawClient.execute(
@@ -150,10 +140,7 @@ export class LighterOnRobinhoodChainLiquidations {
         body: { kind: "empty" },
       },
       {
-        success: {
-          kind: "json",
-          schema: apiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApiSchema,
-        },
+        success: { kind: "json", schema: apiResponseLighterLiquidationArraySchema },
         errorFactory: LighterOnRobinhoodChainLiquidations.GetRhLighterLiquidationsError,
       },
       options,
@@ -185,8 +172,8 @@ export namespace LighterOnRobinhoodChainLiquidations {
     cursor?: string;
     /** Maximum number of results (default: 100, max: 1000) @default 100 */
     limit?: number;
-    /** Aggregation interval. Defaults to 1h. @default Interval0XArchiveHyperliquidBreadthApi._1H */
-    interval?: Interval0XArchiveHyperliquidBreadthApi;
+    /** Aggregation interval. Defaults to 1h. @default Interval._1H */
+    interval?: Interval;
     /**
      * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
      * selects the same shapes. Without the header every response keeps its existing shape. With it:
@@ -222,10 +209,7 @@ export namespace LighterOnRobinhoodChainLiquidations {
         end: s.optional(s.lazy(() => timeInputSchema)),
         cursor: s.optional(s.string()),
         limit: s.defaulted(s.int().check(s.lte(1000)), 100),
-        interval: s.defaulted(
-          interval0XArchiveHyperliquidBreadthApiSchema,
-          Interval0XArchiveHyperliquidBreadthApi._1H,
-        ),
+        interval: s.defaulted(intervalSchema, Interval._1H),
         XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
       }),
     );
@@ -239,10 +223,10 @@ export namespace LighterOnRobinhoodChainLiquidations {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterLiquidationVolumeError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -317,10 +301,10 @@ export namespace LighterOnRobinhoodChainLiquidations {
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRhLighterLiquidationsError> = [
-      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

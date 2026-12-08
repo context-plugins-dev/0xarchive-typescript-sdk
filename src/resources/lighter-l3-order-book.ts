@@ -14,11 +14,9 @@ import {
   apiResponseL3OrderBookSchema,
   type ApiResponseL3OrderBook,
 } from "../models/api-response-l3-order-book.js";
-import { errorSchema, type Error } from "../models/error.js";
-import {
-  Granularity0XArchiveLighterL3OrderBookApi,
-  granularity0XArchiveLighterL3OrderBookApiSchema,
-} from "../models/granularity0-xarchive-lighter-l3-order-book-api.js";
+import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
+import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
+import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
 
 /**
@@ -62,11 +60,17 @@ export class LighterL3OrderBook {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
-          { name: "timestamp", value: request.timestamp, schema: s.optional(s.int()) },
+          { name: "timestamp", value: request.timestamp, schema: s.optional(s.lazy(() => timeInputSchema)) },
           { name: "account", value: request.account, schema: s.optional(s.int()) },
           { name: "depth", value: request.depth, schema: s.optional(s.int()) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -83,9 +87,8 @@ export class LighterL3OrderBook {
    * @remarks
    * Get historical Lighter L3 order-level snapshots with price, remaining size, order_index, and
    * owner_account_index. The public checkpoint-history response is an array of snapshots; each
-   * snapshot returns up to 250 resting orders per side. Optional `granularity` selects checkpoint,
-   * 30s, 10s, 1s, or tick resolution (checkpoint default); optional `account` filters by numeric
-   * account index. Data available from March 2026.
+   * snapshot returns up to 250 resting orders per side. Snapshots are checkpoints; optional
+   * `account` filters by numeric account index. Data available from March 2026.
    *
    * @returns Typed historical L3 orderbook snapshot array
    *
@@ -107,21 +110,19 @@ export class LighterL3OrderBook {
         auth: this.#auth.apiKeyAuth,
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
-          { name: "start", value: request.start, schema: s.optional(s.int()) },
-          { name: "end", value: request.end, schema: s.optional(s.int()) },
-          { name: "cursor", value: request.cursor, schema: s.optional(s.int()) },
+          { name: "start", value: request.start, schema: s.optional(s.lazy(() => timeInputSchema)) },
+          { name: "end", value: request.end, schema: s.optional(s.lazy(() => timeInputSchema)) },
+          { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
-          {
-            name: "granularity",
-            value: request.granularity,
-            schema: s.defaulted(
-              granularity0XArchiveLighterL3OrderBookApiSchema,
-              Granularity0XArchiveLighterL3OrderBookApi.Checkpoint,
-            ),
-          },
           { name: "account", value: request.account, schema: s.optional(s.int()) },
         ],
-        headers: [],
+        headers: [
+          {
+            name: "0xArchive-Version",
+            value: request.XArchiveVersion0,
+            schema: s.optional(s.lazy(() => xArchiveVersion0Schema)),
+          },
+        ],
         body: { kind: "empty" },
       },
       {
@@ -138,10 +139,10 @@ export namespace LighterL3OrderBook {
     /** Trading pair symbol (e.g., BTC, ETH, SOL) */
     symbol: string;
     /**
-     * Unix timestamp in milliseconds for the requested Lighter snapshot. If omitted, returns the
-     * latest snapshot. ISO 8601 strings are rejected.
+     * Instant of the requested Lighter snapshot. If omitted, returns the latest snapshot. Accepts
+     * Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`.
      */
-    timestamp?: number;
+    timestamp?: TimeInput;
     /** Optional numeric Lighter account index filter. */
     account?: number;
     /**
@@ -149,19 +150,46 @@ export namespace LighterL3OrderBook {
      * ingestion cap.
      */
     depth?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export class GetLighterL3OrderbookError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetLighterL3OrderbookError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -169,14 +197,20 @@ export namespace LighterL3OrderBook {
     /** Trading pair symbol (e.g., BTC, ETH, SOL) */
     symbol: string;
     /**
-     * Start timestamp in Unix milliseconds. Defaults to 24 hours before the request. ISO 8601
-     * strings are rejected.
+     * Start timestamp. Defaults to 24 hours before the request. Accepts Unix milliseconds or an RFC
+     * 3339 UTC string such as `2026-01-01T00:00:00Z`.
      */
-    start?: number;
-    /** End timestamp in Unix milliseconds. Defaults to now. ISO 8601 strings are rejected. */
-    end?: number;
-    /** Timestamp cursor in Unix milliseconds from the previous response metadata. */
-    cursor?: number;
+    start?: TimeInput;
+    /**
+     * End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+     * `2026-01-01T00:00:00Z`.
+     */
+    end?: TimeInput;
+    /**
+     * Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the
+     * same filters. Omit it for the first page.
+     */
+    cursor?: string;
     /**
      * Maximum number of snapshots per response; effective values are clamped to 1–1000 (default:
      * 100).
@@ -184,44 +218,61 @@ export namespace LighterL3OrderBook {
      * @default 100
      */
     limit?: number;
-    /**
-     * Optional history resolution. Canonical values are checkpoint (default), 30s, 10s, 1s, and
-     * tick.
-     *
-     * @default Granularity0XArchiveLighterL3OrderBookApi.Checkpoint
-     */
-    granularity?: Granularity0XArchiveLighterL3OrderBookApi;
     /** Optional numeric Lighter account index filter. */
     account?: number;
+    /**
+     * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
+     * selects the same shapes. Without the header every response keeps its existing shape. With it:
+     *
+     * - The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard
+     *   `{success, data, meta}` envelope.
+     * - Record times that are integer milliseconds by default become RFC 3339 UTC strings with
+     *   millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order
+     *   `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on
+     *   Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels
+     *   `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.
+     * - Error bodies carry the contract `error_code` names: `invalid_parameter` instead of
+     *   `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of
+     *   `history_window_exceeded`, and `historical_range_exceeded` instead of
+     *   `request_range_exceeded`; a malformed cursor that fails to parse answers 400
+     *   `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`,
+     *   malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and
+     *   order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route
+     *   families treat a malformed cursor as no cursor and return the first page; order flow
+     *   answers 400 `invalid_query_params`. Malformed trade time inputs answer 400
+     *   `invalid_time_range` with the header and 400 `invalid_query_params` without it.
+     *
+     * The response echoes the selected version in its own `0xArchive-Version` header.
+     */
+    XArchiveVersion0?: XArchiveVersion0;
   };
 
   export const getLighterL3OrderbookHistoryRequestSchema: Schema<GetLighterL3OrderbookHistoryRequest> =
     s.lazySchema(() =>
       s.object<GetLighterL3OrderbookHistoryRequest>({
         symbol: s.string(),
-        start: s.optional(s.int()),
-        end: s.optional(s.int()),
-        cursor: s.optional(s.int()),
+        start: s.optional(s.lazy(() => timeInputSchema)),
+        end: s.optional(s.lazy(() => timeInputSchema)),
+        cursor: s.optional(s.string()),
         limit: s.defaulted(s.int().check(s.lte(1000)), 100),
-        granularity: s.defaulted(
-          granularity0XArchiveLighterL3OrderBookApiSchema,
-          Granularity0XArchiveLighterL3OrderBookApi.Checkpoint,
-        ),
         account: s.optional(s.int()),
+        XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
       }),
     );
 
   export class GetLighterL3OrderbookHistoryError extends ApiError {
     declare readonly payload:
-      | Declared<"error", Error>
-      | Declared<"error2", Error>
-      | Declared<"error3", Error>
+      | Declared<"errorResponse", ErrorResponse>
+      | Declared<"errorResponse2", ErrorResponse>
+      | Declared<"errorResponse3", ErrorResponse>
+      | Declared<"errorResponse4", ErrorResponse>
       | Undeclared;
 
     static readonly errors: ErrorDecoders<GetLighterL3OrderbookHistoryError> = [
-      { on: 400, kind: "error", decode: { kind: "json", schema: errorSchema } },
-      { on: 401, kind: "error2", decode: { kind: "json", schema: errorSchema } },
-      { on: 429, kind: "error3", decode: { kind: "json", schema: errorSchema } },
+      { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

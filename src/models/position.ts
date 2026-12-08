@@ -75,12 +75,15 @@ export type Position = {
   snapshotAsOf: Date | null;
   /**
    * Quality of this row. `complete`, `partial` (a mark or entry is missing, so value and PnL fields
-   * are null), or `degraded`. Lighter rows can also read `preliminary` (built from real-time trades
-   * not yet reconciled), `unreconciled` (a market with no reconciled trades), or `incomplete`. No
-   * row reads `complete` when its own data is not complete, or when its snapshot has a problem that
-   * could not be pinned to specific rows. A small number of Hyperliquid positions around three
-   * short windows in June and July 2025, where Hyperliquid's published fill data has gaps, read
-   * `partial`.
+   * are null; or, on a Hyperliquid or HIP-3 snapshot, the position opened after `snapshot_as_of`,
+   * so `leverage.type` is `unknown` and the leverage value, `margin_used`, `return_on_equity`, and
+   * liquidation price are null), or `degraded`. Hyperliquid and HIP-3 reconstructions never carry
+   * leverage, so it does not affect their quality. Lighter rows can also read `preliminary` (built
+   * from real-time trades not yet reconciled), `unreconciled` (a market with no reconciled trades),
+   * or `incomplete`. No row reads `complete` when its own data is not complete, or when its
+   * snapshot has a problem that could not be pinned to specific rows. A small number of Hyperliquid
+   * positions around three short windows in June and July 2025, where Hyperliquid's published fill
+   * data has gaps, read `partial`.
    */
   quality: string;
   /** Lighter only: initial margin fraction at the last trade, as a decimal ratio. */

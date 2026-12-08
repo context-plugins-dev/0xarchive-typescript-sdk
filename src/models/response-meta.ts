@@ -52,9 +52,16 @@ export type ResponseMeta = {
   clampedTo?: Date | null;
   /**
    * Number of preliminary rows in this response, on routes that intentionally serve preliminary
-   * data (Lighter `/recent`).
+   * data (Lighter `/recent`, trade intent).
    */
   preliminaryRowCount?: number | null;
+  /**
+   * Trade intent: how far the series is built. A second without a record had no trades up to this
+   * instant; after it nothing is known yet.
+   */
+  builtThrough?: Date;
+  /** Positioning: the 5-minute close the records describe, equal to each record's `window_end`. */
+  asOf?: Date;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -73,6 +80,8 @@ export const responseMetaSchema: Schema<ResponseMeta> = s.object<ResponseMeta>(
     requestedEnd: s.optionalNullable(s.dateTime()),
     clampedTo: s.optionalNullable(s.dateTime()),
     preliminaryRowCount: s.optionalNullable(s.int()),
+    builtThrough: s.optional(s.dateTime()),
+    asOf: s.optional(s.dateTime()),
     _keysMap: {
       hasMore: "has_more",
       nextCursor: "next_cursor",
@@ -82,6 +91,8 @@ export const responseMetaSchema: Schema<ResponseMeta> = s.object<ResponseMeta>(
       requestedEnd: "requested_end",
       clampedTo: "clamped_to",
       preliminaryRowCount: "preliminary_row_count",
+      builtThrough: "built_through",
+      asOf: "as_of",
     },
   },
   { additionalProperties: s.json() },
