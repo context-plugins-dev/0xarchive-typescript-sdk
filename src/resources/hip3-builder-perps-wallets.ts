@@ -287,9 +287,9 @@ export namespace Hip3BuilderPerpsWallets {
     static readonly errors: ErrorDecoders<GetHip3WalletProfileError> = [
       { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
       { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
-      { on: 404, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
-      { on: 429, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 404, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse5", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

@@ -12,8 +12,8 @@ import {
 } from "../models/api-response-candle-array.js";
 import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import {
-  Interval0XarchiveHip3BuilderPerpsCandlesApi,
-  interval0XarchiveHip3BuilderPerpsCandlesApiSchema,
+  Interval0XArchiveHip3BuilderPerpsCandlesApi,
+  interval0XArchiveHip3BuilderPerpsCandlesApiSchema,
 } from "../models/interval0-xarchive-hip3-builder-perps-candles-api.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
@@ -37,7 +37,19 @@ export class HyperliquidCandles {
    * Get Hyperliquid OHLCV candles
    *
    * @remarks
-   * Get historical OHLCV candle data. Data available from March 2025.
+   * Get Hyperliquid core perp OHLCV candles. Bars built from trades are served from 2025-03-22
+   * 12:00 UTC at every interval. On REST, the `1d` and `4h` intervals also serve earlier bars taken
+   * from Hyperliquid's own candle history: `1d` from each coin's first traded day (2023-02-26 for
+   * BTC and ETH), and `4h` from the oldest bar Hyperliquid still kept when the history was imported
+   * on 2026-12-10, since it keeps only the latest 5,000 `4h` bars per coin (2024-08-29 16:00 UTC
+   * for BTC and ETH; coins delisted earlier, such as MATIC, from as early as 2023-02-26 16:00 UTC).
+   * In those earlier bars `trade_count` is Hyperliquid's count and `quote_volume` is an estimate,
+   * `volume * (high + low + close) / 3`. WebSocket `candles` replay starts at 2025-03-22 12:00 UTC.
+   *
+   * A `1d` or `4h` window that ends before a coin's first bar returns 200 with empty `data`; when
+   * that bar is known, `meta.coverage_from` and `meta.notice` name it. At other intervals, a window
+   * that ends before 2025-03-22 12:00 UTC returns 400 `range_before_coverage`. Plan history limits
+   * apply: Free reaches the most recent 30 days.
    *
    * **Available Intervals:** 1m, 5m, 15m, 30m, 1h, 4h, 1d, 1w
    *
@@ -70,8 +82,8 @@ export class HyperliquidCandles {
             name: "interval",
             value: request.interval,
             schema: s.defaulted(
-              interval0XarchiveHip3BuilderPerpsCandlesApiSchema,
-              Interval0XarchiveHip3BuilderPerpsCandlesApi._1H,
+              interval0XArchiveHip3BuilderPerpsCandlesApiSchema,
+              Interval0XArchiveHip3BuilderPerpsCandlesApi._1H,
             ),
           },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
@@ -109,8 +121,8 @@ export namespace HyperliquidCandles {
      * `2026-01-01T00:00:00Z`.
      */
     end?: TimeInput;
-    /** Candle interval (default: 1h) @default Interval0XarchiveHip3BuilderPerpsCandlesApi._1H */
-    interval?: Interval0XarchiveHip3BuilderPerpsCandlesApi;
+    /** Candle interval (default: 1h) @default Interval0XArchiveHip3BuilderPerpsCandlesApi._1H */
+    interval?: Interval0XArchiveHip3BuilderPerpsCandlesApi;
     /**
      * Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the
      * same filters. Omit it for the first page.
@@ -151,8 +163,8 @@ export namespace HyperliquidCandles {
       start: s.optional(s.lazy(() => timeInputSchema)),
       end: s.optional(s.lazy(() => timeInputSchema)),
       interval: s.defaulted(
-        interval0XarchiveHip3BuilderPerpsCandlesApiSchema,
-        Interval0XarchiveHip3BuilderPerpsCandlesApi._1H,
+        interval0XArchiveHip3BuilderPerpsCandlesApiSchema,
+        Interval0XArchiveHip3BuilderPerpsCandlesApi._1H,
       ),
       cursor: s.optional(s.string()),
       limit: s.defaulted(s.int().check(s.gte(1), s.lte(10000)), 100),

@@ -1,5 +1,6 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { captureGapSchema, type CaptureGap } from "./capture-gap.js";
 
 /** All Of ResponseMeta, ApiMeta. */
 export type ApiMeta = {
@@ -54,8 +55,21 @@ export type ApiMeta = {
    * instant; after it nothing is known yet.
    */
   builtThrough?: Date;
-  /** Positioning: the 5-minute close the records describe, equal to each record's `window_end`. */
+  /**
+   * Positioning: the 5-minute close the records describe, equal to each record's `window_end`. SEC
+   * facts: the `as_of` the answer was read at.
+   */
   asOf?: Date;
+  /**
+   * Order book responses affected by periods when updates were not recorded. Present only when
+   * there is at least one such period, together with `notice`. Hyperliquid, Spot, HIP-3 and HIP-4
+   * REST L4 order book snapshots: present when the book could not be brought up to the requested
+   * time because Hyperliquid L4 order book updates were not recorded before it, so it may be out of
+   * date. L4 diffs and L4 history do not carry it. Lighter order book: the windows of this market
+   * that contain the requested `timestamp`. Lighter order book history: the windows that the page
+   * overlaps, oldest first. Not sent for Lighter on Robinhood Chain.
+   */
+  captureGaps?: CaptureGap[];
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -76,6 +90,7 @@ export const apiMetaSchema: Schema<ApiMeta> = s.object<ApiMeta>(
     preliminaryRowCount: s.optionalNullable(s.int()),
     builtThrough: s.optional(s.dateTime()),
     asOf: s.optional(s.dateTime()),
+    captureGaps: s.optional(s.array(s.lazy(() => captureGapSchema))),
     _keysMap: {
       hasMore: "has_more",
       nextCursor: "next_cursor",
@@ -87,6 +102,7 @@ export const apiMetaSchema: Schema<ApiMeta> = s.object<ApiMeta>(
       preliminaryRowCount: "preliminary_row_count",
       builtThrough: "built_through",
       asOf: "as_of",
+      captureGaps: "capture_gaps",
     },
   },
   { additionalProperties: s.json() },

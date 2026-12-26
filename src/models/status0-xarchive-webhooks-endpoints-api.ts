@@ -5,14 +5,14 @@ import type { EnumSchema } from "../core/validation/schema.js";
  * `active` is serving. `auto_disabled` means a long run of failed deliveries switched it off; bring
  * it back with the enable route, which also resets the failure count. `disabled` is reserved.
  */
-export const Status0XarchiveWebhooksEndpointsApi = {
+export const Status0XArchiveWebhooksEndpointsApi = {
   Active: "active",
   Disabled: "disabled",
   AutoDisabled: "auto_disabled",
 } as const;
-export type Status0XarchiveWebhooksEndpointsApi =
-  | (typeof Status0XarchiveWebhooksEndpointsApi)[keyof typeof Status0XarchiveWebhooksEndpointsApi]
+export type Status0XArchiveWebhooksEndpointsApi =
+  | (typeof Status0XArchiveWebhooksEndpointsApi)[keyof typeof Status0XArchiveWebhooksEndpointsApi]
   | (string & {});
 
-export const status0XarchiveWebhooksEndpointsApiSchema: EnumSchema<Status0XarchiveWebhooksEndpointsApi> =
-  s.enumOf<Status0XarchiveWebhooksEndpointsApi>(Status0XarchiveWebhooksEndpointsApi);
+export const status0XArchiveWebhooksEndpointsApiSchema: EnumSchema<Status0XArchiveWebhooksEndpointsApi> =
+  s.enumOf<Status0XArchiveWebhooksEndpointsApi>(Status0XArchiveWebhooksEndpointsApi);

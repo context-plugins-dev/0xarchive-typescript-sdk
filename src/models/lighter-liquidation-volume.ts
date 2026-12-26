@@ -1,6 +1,9 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import { timestampSchema, type Timestamp } from "./unions/timestamp.js";
+import {
+  timestampLighterLiquidationVolumeSchema,
+  type TimestampLighterLiquidationVolume,
+} from "./unions/timestamp-lighter-liquidation-volume.js";
 
 /**
  * One Lighter liquidation volume bucket. Lighter and Lighter on Robinhood Chain report the total
@@ -13,7 +16,7 @@ export type LighterLiquidationVolume = {
    * 2026-10-01` an RFC 3339 UTC string with millisecond precision, and the integer moves to
    * `timestamp_ms`.
    */
-  timestamp: Timestamp;
+  timestamp: TimestampLighterLiquidationVolume;
   /** With `0xArchive-Version: 2026-10-01` only: `timestamp` as Unix milliseconds. */
   timestampMs?: number;
   /** Liquidated notional in the bucket, USD. */
@@ -28,7 +31,7 @@ export const lighterLiquidationVolumeSchema: Schema<LighterLiquidationVolume> =
   s.object<LighterLiquidationVolume>(
     {
       symbol: s.string(),
-      timestamp: timestampSchema,
+      timestamp: timestampLighterLiquidationVolumeSchema,
       timestampMs: s.optional(s.int()),
       totalUsd: s.float64(),
       count: s.int(),

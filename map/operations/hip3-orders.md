@@ -23,12 +23,12 @@ Accessor: `client.hip3Orders` · Source: `src/resources/hip3-orders.ts` · 2 ope
 | `symbol` | `path` | — | `string` | yes | — |
 | `rangePct` | `query` | `range_pct` | `number` | no | `10` |
 | `buckets` | `query` | — | `number` | no | `50` |
-| `side` | `query` | — | `Side0XarchiveHip3LiquidationsApi` | no | — |
+| `side` | `query` | — | `Side0XArchiveHip3LiquidationsApi` | no | — |
 | `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Side0XarchiveHip3LiquidationsApi` | `side0XarchiveHip3LiquidationsApiSchema` | `src/models/side0-xarchive-hip3-liquidations-api.ts` |
+| `Side0XArchiveHip3LiquidationsApi` | `side0XArchiveHip3LiquidationsApiSchema` | `src/models/side0-xarchive-hip3-liquidations-api.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseTriggerLevels` | `apiResponseTriggerLevelsSchema` | `src/models/api-response-trigger-levels.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
@@ -55,13 +55,13 @@ Accessor: `client.hip3Orders` · Source: `src/resources/hip3-orders.ts` · 2 ope
 | `summary` | `query` | — | `boolean` | no | `false` |
 | `rangePct` | `query` | `range_pct` | `number` | no | `10` |
 | `buckets` | `query` | — | `number` | no | `50` |
-| `side` | `query` | — | `Side0XarchiveHip3LiquidationsApi` | no | — |
+| `side` | `query` | — | `Side0XArchiveHip3LiquidationsApi` | no | — |
 | `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
-| `Side0XarchiveHip3LiquidationsApi` | `side0XarchiveHip3LiquidationsApiSchema` | `src/models/side0-xarchive-hip3-liquidations-api.ts` |
+| `Side0XArchiveHip3LiquidationsApi` | `side0XArchiveHip3LiquidationsApiSchema` | `src/models/side0-xarchive-hip3-liquidations-api.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseTriggerLevelsHistory` | `apiResponseTriggerLevelsHistorySchema` | `src/models/api-response-trigger-levels-history.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |

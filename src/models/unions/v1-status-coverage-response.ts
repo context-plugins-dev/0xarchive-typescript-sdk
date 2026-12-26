@@ -5,16 +5,16 @@ import {
   type DefaultShapeGetDataQualityCoverage,
 } from "../default-shape-get-data-quality-coverage.js";
 import {
-  version202610010XarchiveSystemApiSchema,
-  type Version202610010XarchiveSystemApi,
+  version202610010XArchiveSystemApiSchema,
+  type Version202610010XArchiveSystemApi,
 } from "../version202610010-xarchive-system-api.js";
 
-export type V1StatusCoverageResponse = Version202610010XarchiveSystemApi | DefaultShapeGetDataQualityCoverage;
+export type V1StatusCoverageResponse = Version202610010XArchiveSystemApi | DefaultShapeGetDataQualityCoverage;
 
 export const v1StatusCoverageResponseSchema: Schema<V1StatusCoverageResponse> =
   s.of<V1StatusCoverageResponse>(
     s.union([
-      s.lazy(() => version202610010XarchiveSystemApiSchema),
+      s.lazy(() => version202610010XArchiveSystemApiSchema),
       s.lazy(() => defaultShapeGetDataQualityCoverageSchema),
     ]),
   );

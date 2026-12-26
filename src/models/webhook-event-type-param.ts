@@ -1,6 +1,9 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
-import { typeSchema, type Type } from "./type.js";
+import {
+  typeWebhookEventTypeParamSchema,
+  type TypeWebhookEventTypeParam,
+} from "./type-webhook-event-type-param.js";
 
 /**
  * A tunable parameter declared by an event type. Values sent under `params` are validated against
@@ -8,7 +11,7 @@ import { typeSchema, type Type } from "./type.js";
  */
 export type WebhookEventTypeParam = {
   /** Value type the parameter accepts. */
-  type?: Type;
+  type?: TypeWebhookEventTypeParam;
   /** Unit the value is expressed in, when it has one. */
   unit?: string;
   /** Value used when the parameter is not supplied. */
@@ -27,7 +30,7 @@ export type WebhookEventTypeParam = {
 
 export const webhookEventTypeParamSchema: Schema<WebhookEventTypeParam> = s.object<WebhookEventTypeParam>(
   {
-    type: s.optional(s.lazy(() => typeSchema)),
+    type: s.optional(s.lazy(() => typeWebhookEventTypeParamSchema)),
     unit: s.optional(s.string()),
     default: s.optional(s.unknown()),
     min: s.optional(s.float64()),

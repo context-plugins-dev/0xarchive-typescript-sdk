@@ -5,6 +5,7 @@ import { RawClient } from "./core/raw-client.js";
 import * as host from "./core/runtime-environment.js";
 import * as s from "./core/validation/index.js";
 import { DataQuality } from "./resources/data-quality.js";
+import { Feedback } from "./resources/feedback.js";
 import { Hip3BuilderPerpsBreadth } from "./resources/hip3-builder-perps-breadth.js";
 import { Hip3BuilderPerpsCandles } from "./resources/hip3-builder-perps-candles.js";
 import { Hip3BuilderPerpsConvenience } from "./resources/hip3-builder-perps-convenience.js";
@@ -17,7 +18,9 @@ import { Hip3BuilderPerpsOpenInterest } from "./resources/hip3-builder-perps-ope
 import { Hip3BuilderPerpsOracle } from "./resources/hip3-builder-perps-oracle.js";
 import { Hip3BuilderPerpsOrderBook } from "./resources/hip3-builder-perps-order-book.js";
 import { Hip3BuilderPerpsOrders } from "./resources/hip3-builder-perps-orders.js";
+import { Hip3BuilderPerpsPositioning } from "./resources/hip3-builder-perps-positioning.js";
 import { Hip3BuilderPerpsPositions } from "./resources/hip3-builder-perps-positions.js";
+import { Hip3BuilderPerpsTradeIntent } from "./resources/hip3-builder-perps-trade-intent.js";
 import { Hip3BuilderPerpsTrades } from "./resources/hip3-builder-perps-trades.js";
 import { Hip3BuilderPerpsWallets } from "./resources/hip3-builder-perps-wallets.js";
 import { Hip3Liquidations } from "./resources/hip3-liquidations.js";
@@ -34,6 +37,7 @@ import { Hip4OutcomesTrades } from "./resources/hip4-outcomes-trades.js";
 import { HyperliquidBreadth } from "./resources/hyperliquid-breadth.js";
 import { HyperliquidCandles } from "./resources/hyperliquid-candles.js";
 import { HyperliquidConvenience } from "./resources/hyperliquid-convenience.js";
+import { HyperliquidFactors } from "./resources/hyperliquid-factors.js";
 import { HyperliquidFullDepthL2OrderBook } from "./resources/hyperliquid-full-depth-l2-order-book.js";
 import { HyperliquidFunding } from "./resources/hyperliquid-funding.js";
 import { HyperliquidInstruments } from "./resources/hyperliquid-instruments.js";
@@ -42,11 +46,14 @@ import { HyperliquidLiquidations } from "./resources/hyperliquid-liquidations.js
 import { HyperliquidOpenInterest } from "./resources/hyperliquid-open-interest.js";
 import { HyperliquidOrderBook } from "./resources/hyperliquid-order-book.js";
 import { HyperliquidOrders } from "./resources/hyperliquid-orders.js";
+import { HyperliquidPositioning } from "./resources/hyperliquid-positioning.js";
 import { HyperliquidPositions } from "./resources/hyperliquid-positions.js";
 import { HyperliquidSpotCandles } from "./resources/hyperliquid-spot-candles.js";
 import { HyperliquidSpotOrderBook } from "./resources/hyperliquid-spot-order-book.js";
 import { HyperliquidSpot } from "./resources/hyperliquid-spot.js";
+import { HyperliquidTradeIntent } from "./resources/hyperliquid-trade-intent.js";
 import { HyperliquidTrades } from "./resources/hyperliquid-trades.js";
+import { HyperliquidUsdcFlows } from "./resources/hyperliquid-usdc-flows.js";
 import { HyperliquidWallets } from "./resources/hyperliquid-wallets.js";
 import { Legacy } from "./resources/legacy.js";
 import { LighterCandles } from "./resources/lighter-candles.js";
@@ -68,6 +75,7 @@ import { LighterOpenInterest } from "./resources/lighter-open-interest.js";
 import { LighterOrderBook } from "./resources/lighter-order-book.js";
 import { LighterPositions } from "./resources/lighter-positions.js";
 import { LighterTrades } from "./resources/lighter-trades.js";
+import { SportsOddsApi } from "./resources/sports-odds-api.js";
 import { System } from "./resources/system.js";
 import { Web3Authentication } from "./resources/web3-authentication.js";
 import { WebhooksCatalogAndLimits } from "./resources/webhooks-catalog-and-limits.js";
@@ -79,15 +87,19 @@ import { WebhooksWatchedAddresses } from "./resources/webhooks-watched-addresses
 import { buildServers, type Servers } from "./servers.js";
 
 /**
- * Operations tagged Data Quality across 2 of this provider's published API definitions:
- * 0xarchive-openapi_2.json, 0xarchive-openapi.json. Each path carries the servers of the definition
- * it was published in.
+ * REST API for current and historical market data from Hyperliquid and Lighter. Hyperliquid
+ * coverage includes core perpetuals, Spot, HIP-3 builder perpetuals, and HIP-4 outcome markets.
+ * Lighter coverage includes two deployments: Lighter mainnet under /v1/lighter and Lighter on
+ * Robinhood Chain under /v1/rh-lighter. Account positions are available for Hyperliquid core,
+ * HIP-3, and both Lighter deployments. Coverage and access requirements vary by route. See
+ * https://docs.0xarchive.io/ for authentication, limits, and examples.
  */
 export class Xarchive0Client {
   readonly #rawClient: RawClient;
   readonly #servers: Servers;
   readonly #auth: AuthSchemes;
   #dataQuality?: DataQuality;
+  #feedback?: Feedback;
   #hip3BuilderPerpsBreadth?: Hip3BuilderPerpsBreadth;
   #hip3BuilderPerpsCandles?: Hip3BuilderPerpsCandles;
   #hip3BuilderPerpsConvenience?: Hip3BuilderPerpsConvenience;
@@ -100,7 +112,9 @@ export class Xarchive0Client {
   #hip3BuilderPerpsOracle?: Hip3BuilderPerpsOracle;
   #hip3BuilderPerpsOrderBook?: Hip3BuilderPerpsOrderBook;
   #hip3BuilderPerpsOrders?: Hip3BuilderPerpsOrders;
+  #hip3BuilderPerpsPositioning?: Hip3BuilderPerpsPositioning;
   #hip3BuilderPerpsPositions?: Hip3BuilderPerpsPositions;
+  #hip3BuilderPerpsTradeIntent?: Hip3BuilderPerpsTradeIntent;
   #hip3BuilderPerpsTrades?: Hip3BuilderPerpsTrades;
   #hip3BuilderPerpsWallets?: Hip3BuilderPerpsWallets;
   #hip3Liquidations?: Hip3Liquidations;
@@ -117,6 +131,7 @@ export class Xarchive0Client {
   #hyperliquidBreadth?: HyperliquidBreadth;
   #hyperliquidCandles?: HyperliquidCandles;
   #hyperliquidConvenience?: HyperliquidConvenience;
+  #hyperliquidFactors?: HyperliquidFactors;
   #hyperliquidFullDepthL2OrderBook?: HyperliquidFullDepthL2OrderBook;
   #hyperliquidFunding?: HyperliquidFunding;
   #hyperliquidInstruments?: HyperliquidInstruments;
@@ -125,11 +140,14 @@ export class Xarchive0Client {
   #hyperliquidOpenInterest?: HyperliquidOpenInterest;
   #hyperliquidOrderBook?: HyperliquidOrderBook;
   #hyperliquidOrders?: HyperliquidOrders;
+  #hyperliquidPositioning?: HyperliquidPositioning;
   #hyperliquidPositions?: HyperliquidPositions;
   #hyperliquidSpot?: HyperliquidSpot;
   #hyperliquidSpotCandles?: HyperliquidSpotCandles;
   #hyperliquidSpotOrderBook?: HyperliquidSpotOrderBook;
+  #hyperliquidTradeIntent?: HyperliquidTradeIntent;
   #hyperliquidTrades?: HyperliquidTrades;
+  #hyperliquidUsdcFlows?: HyperliquidUsdcFlows;
   #hyperliquidWallets?: HyperliquidWallets;
   #legacy?: Legacy;
   #lighterCandles?: LighterCandles;
@@ -151,6 +169,7 @@ export class Xarchive0Client {
   #lighterOrderBook?: LighterOrderBook;
   #lighterPositions?: LighterPositions;
   #lighterTrades?: LighterTrades;
+  #sportsOddsApi?: SportsOddsApi;
   #system?: System;
   #web3Authentication?: Web3Authentication;
   #webhooksCatalogAndLimits?: WebhooksCatalogAndLimits;
@@ -164,9 +183,9 @@ export class Xarchive0Client {
     this.#rawClient = new RawClient({
       ...buildCoreClientOptions(options, "XARCHIVE0_LOG"),
       defaultHeaders: [
-        { name: "User-Agent", value: "Xarchive0Client/1.16.0 TypeScript", schema: s.string() },
+        { name: "User-Agent", value: "Xarchive0Client/1.19.0 TypeScript", schema: s.string() },
         { name: "X-APIMatic-Lang", value: "TypeScript", schema: s.string() },
-        { name: "X-APIMatic-Package-Version", value: "1.16.0", schema: s.string() },
+        { name: "X-APIMatic-Package-Version", value: "1.19.0", schema: s.string() },
         { name: "X-APIMatic-Gen-Version", value: "4.0.0", schema: s.string() },
         { name: "X-APIMatic-OS", value: host.operatingSystem(), schema: s.optional(s.string()) },
         { name: "X-APIMatic-Runtime", value: host.runtimeDescription(), schema: s.optional(s.string()) },
@@ -186,6 +205,13 @@ export class Xarchive0Client {
    */
   get dataQuality(): DataQuality {
     return (this.#dataQuality ??= new DataQuality(this.#rawClient, this.#servers, this.#auth));
+  }
+
+  /**
+   * Anonymous and signed-in product feedback submissions.
+   */
+  get feedback(): Feedback {
+    return (this.#feedback ??= new Feedback(this.#rawClient, this.#servers, this.#auth));
   }
 
   /**
@@ -327,6 +353,18 @@ export class Xarchive0Client {
   }
 
   /**
+   * Every active HIP-3 perp over a trailing window in one response: open interest change, taker
+   * flow, liquidations and typical moves. Build, Pro, Scale and Enterprise plans.
+   */
+  get hip3BuilderPerpsPositioning(): Hip3BuilderPerpsPositioning {
+    return (this.#hip3BuilderPerpsPositioning ??= new Hip3BuilderPerpsPositioning(
+      this.#rawClient,
+      this.#servers,
+      this.#auth,
+    ));
+  }
+
+  /**
    * HIP-3 builder perpetual positions by wallet address, optionally scoped to one dex: current and
    * as-of positions, account summaries per dex, hourly history, the position change log, the
    * funding each position paid or received, and market-wide listings. Change log from October 13,
@@ -335,6 +373,19 @@ export class Xarchive0Client {
    */
   get hip3BuilderPerpsPositions(): Hip3BuilderPerpsPositions {
     return (this.#hip3BuilderPerpsPositions ??= new Hip3BuilderPerpsPositions(
+      this.#rawClient,
+      this.#servers,
+      this.#auth,
+    ));
+  }
+
+  /**
+   * Why a HIP-3 market traded, per interval: volume by intent (opens, profit taken, stops, flips),
+   * market-maker volume, and the aggregate position and flow of the market's winners and losers.
+   * Build, Pro, Scale and Enterprise plans.
+   */
+  get hip3BuilderPerpsTradeIntent(): Hip3BuilderPerpsTradeIntent {
+    return (this.#hip3BuilderPerpsTradeIntent ??= new Hip3BuilderPerpsTradeIntent(
       this.#rawClient,
       this.#servers,
       this.#auth,
@@ -496,6 +547,14 @@ export class Xarchive0Client {
   }
 
   /**
+   * Hyperliquid core perpetual factors: every perp's momentum score at an hour, and the hourly
+   * returns of the long-short momentum factor. Build, Pro, Scale and Enterprise plans.
+   */
+  get hyperliquidFactors(): HyperliquidFactors {
+    return (this.#hyperliquidFactors ??= new HyperliquidFactors(this.#rawClient, this.#servers, this.#auth));
+  }
+
+  /**
    * Full-depth aggregated L2 order book snapshots, checkpoint history, and diffs for Hyperliquid
    * perpetuals derived from L4 data. Full-depth checkpoints and diffs where available.
    */
@@ -582,6 +641,18 @@ export class Xarchive0Client {
   }
 
   /**
+   * Every listed Hyperliquid core perp over a trailing window in one response: open interest
+   * change, taker flow, liquidations and typical moves. Build, Pro, Scale and Enterprise plans.
+   */
+  get hyperliquidPositioning(): HyperliquidPositioning {
+    return (this.#hyperliquidPositioning ??= new HyperliquidPositioning(
+      this.#rawClient,
+      this.#servers,
+      this.#auth,
+    ));
+  }
+
+  /**
    * Hyperliquid core perpetual positions by wallet address: current and as-of positions, account
    * summaries, hourly history, the position change log, the funding each position paid or received,
    * and market-wide listings. Change log from May 25, 2025 15:00 UTC; hourly history from June 7,
@@ -623,10 +694,37 @@ export class Xarchive0Client {
   }
 
   /**
-   * Hyperliquid historical trade/fill data with full execution details. Data from April 2023.
+   * Why a Hyperliquid core market traded, per interval: volume by intent (opens, profit taken,
+   * stops, flips), market-maker volume, and the aggregate position and flow of the market's winners
+   * and losers. Build, Pro, Scale and Enterprise plans.
+   */
+  get hyperliquidTradeIntent(): HyperliquidTradeIntent {
+    return (this.#hyperliquidTradeIntent ??= new HyperliquidTradeIntent(
+      this.#rawClient,
+      this.#servers,
+      this.#auth,
+    ));
+  }
+
+  /**
+   * Hyperliquid historical trade/fill data with full execution details. Every core trade from
+   * 2025-03-22 10:48 UTC; earlier trades back to 2023-04-15 are capped per wallet.
    */
   get hyperliquidTrades(): HyperliquidTrades {
     return (this.#hyperliquidTrades ??= new HyperliquidTrades(this.#rawClient, this.#servers, this.#auth));
+  }
+
+  /**
+   * USDC entering and leaving HyperCore: Arbitrum bridge deposits and withdrawals, and transfers to
+   * and from HyperEVM, as events and as totals per interval. Build, Pro, Scale and Enterprise
+   * plans.
+   */
+  get hyperliquidUsdcFlows(): HyperliquidUsdcFlows {
+    return (this.#hyperliquidUsdcFlows ??= new HyperliquidUsdcFlows(
+      this.#rawClient,
+      this.#servers,
+      this.#auth,
+    ));
   }
 
   /**
@@ -728,9 +826,9 @@ export class Xarchive0Client {
   }
 
   /**
-   * Lighter on Robinhood Chain is the second Lighter deployment: 84 USDG-quoted markets, 57
-   * perpetuals and 27 spot. Perpetual symbols are uppercase (BTC); spot pairs are dashed
-   * (AAPL-USDG). Symbols can match Lighter mainnet symbols but name different markets.
+   * Lighter on Robinhood Chain is the second Lighter deployment. Perpetual symbols are uppercase
+   * (BTC); spot pairs are dashed (AAPL-USDG). Symbols can match Lighter mainnet symbols but name
+   * different markets.
    */
   get lighterOnRobinhoodChainInstruments(): LighterOnRobinhoodChainInstruments {
     return (this.#lighterOnRobinhoodChainInstruments ??= new LighterOnRobinhoodChainInstruments(
@@ -837,6 +935,16 @@ export class Xarchive0Client {
    */
   get lighterTrades(): LighterTrades {
     return (this.#lighterTrades ??= new LighterTrades(this.#rawClient, this.#servers, this.#auth));
+  }
+
+  /**
+   * Main-line sports odds (moneyline, spread and total) for canonical events matched across venues,
+   * with each venue's own price, its implied probability, decimal and American odds, and the
+   * fee-adjusted price. Current state, the state at an instant, and every recorded change over a
+   * window. Every plan, Free included.
+   */
+  get sportsOddsApi(): SportsOddsApi {
+    return (this.#sportsOddsApi ??= new SportsOddsApi(this.#rawClient, this.#servers, this.#auth));
   }
 
   /**

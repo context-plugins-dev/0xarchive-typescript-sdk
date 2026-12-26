@@ -12,8 +12,8 @@ import {
 } from "../models/api-response-capability-array.js";
 import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import {
-  exchange0XarchiveSystemApiSchema,
-  type Exchange0XarchiveSystemApi,
+  exchange0XArchiveSystemApiSchema,
+  type Exchange0XArchiveSystemApi,
 } from "../models/exchange0-xarchive-system-api.js";
 import { healthResponseSchema, type HealthResponse } from "../models/health-response.js";
 import { statsResponseSchema, type StatsResponse } from "../models/stats-response.js";
@@ -349,7 +349,7 @@ export class System {
           {
             name: "exchange",
             value: request.exchange,
-            schema: s.optional(s.array(s.lazy(() => exchange0XarchiveSystemApiSchema))),
+            schema: s.optional(s.array(s.lazy(() => exchange0XArchiveSystemApiSchema))),
             style: "csv",
           },
         ],
@@ -590,7 +590,7 @@ export namespace System {
      * (`exchange=hip3,spot`) or by repeating the parameter. Omit it, or leave it empty, for every
      * venue. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`.
      */
-    exchange?: Exchange0XarchiveSystemApi[];
+    exchange?: Exchange0XArchiveSystemApi[];
     /**
      * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
      * selects the same shapes. Without the header every response keeps its existing shape. With it:

@@ -1,6 +1,7 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { availableOnSchema, type AvailableOn } from "./available-on.js";
+import { buildReachSchema, type BuildReach } from "./build-reach.js";
 import { errorCodeSchema, type ErrorCode } from "./error-code.js";
 import { paymentSchema, type Payment } from "./payment.js";
 import { suggestionSchema, type Suggestion } from "./suggestion.js";
@@ -23,7 +24,7 @@ export type V1Web3Subscribe402Error = {
    * | `invalid_cursor` | 400 | The `cursor` is malformed, stale, or was issued for other filters. Restart pagination without a cursor. Trades, liquidations, L2 and L4 diffs, order history and TP/SL routes currently return the first page for a malformed cursor instead. |
    * | `invalid_time_range` | 400 | `start` is after `end`, a time value could not be parsed, or an order-book `timestamp` is outside the supported range. |
    * | `range_before_coverage` | 400 | The whole requested range ends before the first instant this dataset is served from. |
-   * | `historical_range_exceeded` | 403 | The requested span is longer than the plan allows in one request or replay. |
+   * | `historical_range_exceeded` | 403 | The requested span is longer than the plan allows in one request or replay. The SEC filings routes answer it with HTTP 400. |
    * | `historical_depth_exceeded` | 403 | The request reaches further back than the plan's history window. |
    * | `unsupported_for_venue` | 404 | The venue does not offer this datatype. The message, `datatype` and `available_on` name where it is served. |
    * | `route_not_found` | 404 | No route matches the path or method. `GET /v1/capabilities` lists the routes each venue serves. |
@@ -31,7 +32,7 @@ export type V1Web3Subscribe402Error = {
    * | `unauthorized` | 401 | The API key is missing or invalid. |
    * | `forbidden` | 403 | The key is valid but not allowed to make this request, including a dataset its plan does not include: `datatype`, `required_plans` and `upgrade_url` name it. A refused request is not charged. |
    * | `insufficient_credits` | 429 | The monthly credit allowance is spent (402 on pay-per-request routes). |
-   * | `rate_limited` | 429 | Too many requests or concurrent queries. Retry after the interval in the rate-limit headers. |
+   * | `rate_limited` | 429 | For request-rate limits, wait the number of seconds in `retry_after`. If all slots for the plan are in use, the API waits up to 5 seconds for a slot before returning 429. For a concurrency 429, wait `Retry-After` (or `retry_after`) seconds before retrying and keep in-flight requests at or below `max_concurrent`. The concurrency retry delay is 2 seconds. |
    * | `conflict` | 409 | The request conflicts with the current state of the resource. |
    * | `upstream_unavailable` | 503 | A dependency is unavailable or saturated. Retry shortly; the response carries `Retry-After`. |
    * | `internal_error` | 500 | An unexpected server error. Quote `request_id` when contacting support. |
@@ -67,7 +68,7 @@ export type V1Web3Subscribe402Error = {
    * | `invalid_query_params` | 400 | Legacy name of `invalid_parameter` (query parameter), or of `invalid_cursor` when the parameter is `cursor`, sent without the version header. |
    * | `invalid_path_params` | 400 | Legacy name of `invalid_parameter` (path parameter), sent without the version header. |
    * | `history_window_exceeded` | 403 | Legacy name of `historical_depth_exceeded`, sent without the version header. |
-   * | `request_range_exceeded` | 403 | Legacy name of `historical_range_exceeded`, sent without the version header. |
+   * | `request_range_exceeded` | 403 | Legacy name of `historical_range_exceeded`, sent without the version header (HTTP 400 on the SEC filings routes). |
    *
    * Treat any value not listed here as a generic error of the HTTP status.
    */
@@ -95,12 +96,17 @@ export type V1Web3Subscribe402Error = {
   creditsLimit?: number;
   /** `rate_limited` concurrency refusals only: simultaneous queries the plan allows. */
   maxConcurrent?: number;
+  /** Seconds to wait before retrying a `rate_limited` response, when provided. */
+  retryAfter?: number;
+  /** Whether the request can be retried, when provided. Always `true` on a concurrency 429. */
+  retryable?: boolean;
   /** Present when the symbol exists on another venue: where to request it instead. */
   suggestion?: Suggestion;
   /** Plan refusals (`forbidden`) only: the plans that include the datatype. */
   requiredPlans?: string[];
   /** Plan refusals (`forbidden`) only: where to change plan. */
   upgradeUrl?: string;
+  buildReach?: BuildReach;
   payment?: Payment;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
@@ -120,9 +126,12 @@ const v1Web3Subscribe402ErrorProperties: s.Shape<V1Web3Subscribe402Error> = {
   creditsUsed: s.optional(s.int()),
   creditsLimit: s.optional(s.int()),
   maxConcurrent: s.optional(s.int()),
+  retryAfter: s.optional(s.int()),
+  retryable: s.optional(s.boolean()),
   suggestion: s.optional(s.lazy(() => suggestionSchema)),
   requiredPlans: s.optional(s.array(s.string())),
   upgradeUrl: s.optional(s.string()),
+  buildReach: s.optional(s.lazy(() => buildReachSchema)),
   payment: s.optional(s.lazy(() => paymentSchema)),
   _keysMap: {
     errorCode: "error_code",
@@ -132,8 +141,10 @@ const v1Web3Subscribe402ErrorProperties: s.Shape<V1Web3Subscribe402Error> = {
     creditsUsed: "credits_used",
     creditsLimit: "credits_limit",
     maxConcurrent: "max_concurrent",
+    retryAfter: "retry_after",
     requiredPlans: "required_plans",
     upgradeUrl: "upgrade_url",
+    buildReach: "build_reach",
   },
 };
 

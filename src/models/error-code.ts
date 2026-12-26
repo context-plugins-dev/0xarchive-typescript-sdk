@@ -14,7 +14,7 @@ import type { EnumSchema } from "../core/validation/schema.js";
  * | `invalid_cursor` | 400 | The `cursor` is malformed, stale, or was issued for other filters. Restart pagination without a cursor. Trades, liquidations, L2 and L4 diffs, order history and TP/SL routes currently return the first page for a malformed cursor instead. |
  * | `invalid_time_range` | 400 | `start` is after `end`, a time value could not be parsed, or an order-book `timestamp` is outside the supported range. |
  * | `range_before_coverage` | 400 | The whole requested range ends before the first instant this dataset is served from. |
- * | `historical_range_exceeded` | 403 | The requested span is longer than the plan allows in one request or replay. |
+ * | `historical_range_exceeded` | 403 | The requested span is longer than the plan allows in one request or replay. The SEC filings routes answer it with HTTP 400. |
  * | `historical_depth_exceeded` | 403 | The request reaches further back than the plan's history window. |
  * | `unsupported_for_venue` | 404 | The venue does not offer this datatype. The message, `datatype` and `available_on` name where it is served. |
  * | `route_not_found` | 404 | No route matches the path or method. `GET /v1/capabilities` lists the routes each venue serves. |
@@ -22,7 +22,7 @@ import type { EnumSchema } from "../core/validation/schema.js";
  * | `unauthorized` | 401 | The API key is missing or invalid. |
  * | `forbidden` | 403 | The key is valid but not allowed to make this request, including a dataset its plan does not include: `datatype`, `required_plans` and `upgrade_url` name it. A refused request is not charged. |
  * | `insufficient_credits` | 429 | The monthly credit allowance is spent (402 on pay-per-request routes). |
- * | `rate_limited` | 429 | Too many requests or concurrent queries. Retry after the interval in the rate-limit headers. |
+ * | `rate_limited` | 429 | For request-rate limits, wait the number of seconds in `retry_after`. If all slots for the plan are in use, the API waits up to 5 seconds for a slot before returning 429. For a concurrency 429, wait `Retry-After` (or `retry_after`) seconds before retrying and keep in-flight requests at or below `max_concurrent`. The concurrency retry delay is 2 seconds. |
  * | `conflict` | 409 | The request conflicts with the current state of the resource. |
  * | `upstream_unavailable` | 503 | A dependency is unavailable or saturated. Retry shortly; the response carries `Retry-After`. |
  * | `internal_error` | 500 | An unexpected server error. Quote `request_id` when contacting support. |
@@ -58,7 +58,7 @@ import type { EnumSchema } from "../core/validation/schema.js";
  * | `invalid_query_params` | 400 | Legacy name of `invalid_parameter` (query parameter), or of `invalid_cursor` when the parameter is `cursor`, sent without the version header. |
  * | `invalid_path_params` | 400 | Legacy name of `invalid_parameter` (path parameter), sent without the version header. |
  * | `history_window_exceeded` | 403 | Legacy name of `historical_depth_exceeded`, sent without the version header. |
- * | `request_range_exceeded` | 403 | Legacy name of `historical_range_exceeded`, sent without the version header. |
+ * | `request_range_exceeded` | 403 | Legacy name of `historical_range_exceeded`, sent without the version header (HTTP 400 on the SEC filings routes). |
  *
  * Treat any value not listed here as a generic error of the HTTP status.
  */

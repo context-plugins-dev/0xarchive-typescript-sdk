@@ -1,0 +1,51 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { sideL4OrderSchema, type SideL4Order } from "./side-l4-order.js";
+import {
+  timestamp0XArchiveHip3BuilderPerpsL4OrderBookApiSchema,
+  type Timestamp0XArchiveHip3BuilderPerpsL4OrderBookApi,
+} from "./unions/timestamp0-xarchive-hip3-builder-perps-l4-order-book-api.js";
+
+/** Individual resting order in a Hyperliquid-family L4 snapshot. */
+export type L4Order0XArchiveHyperliquidSpotApi = {
+  /** Hyperliquid order identifier. */
+  oid: number;
+  /** Address attributed to the resting order. */
+  userAddress: string;
+  /** Book side: B for bid or A for ask. */
+  side: SideL4Order;
+  /** Venue-native resting order price. */
+  price: number;
+  /** Venue-native remaining order size. */
+  size: number;
+  /**
+   * Queue-join time: when the order joined the queue at its price. By default an integer, Unix
+   * milliseconds. `0` when unknown. With `0xArchive-Version: 2026-10-01` an RFC 3339 UTC string
+   * with millisecond precision (`null` when unknown), and the integer moves to `timestamp_ms`.
+   */
+  timestamp: Timestamp0XArchiveHip3BuilderPerpsL4OrderBookApi;
+  /**
+   * With `0xArchive-Version: 2026-10-01` only: `timestamp` as Unix milliseconds. `0` means unknown.
+   */
+  timestampMs?: number;
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+export const l4Order0XArchiveHyperliquidSpotApiSchema: Schema<L4Order0XArchiveHyperliquidSpotApi> =
+  s.object<L4Order0XArchiveHyperliquidSpotApi>(
+    {
+      oid: s.int(),
+      userAddress: s.string(),
+      side: sideL4OrderSchema,
+      price: s.float64(),
+      size: s.float64(),
+      timestamp: timestamp0XArchiveHip3BuilderPerpsL4OrderBookApiSchema,
+      timestampMs: s.optional(s.int()),
+      _keysMap: {
+        userAddress: "user_address",
+        timestampMs: "timestamp_ms",
+      },
+    },
+    { additionalProperties: s.json() },
+  );

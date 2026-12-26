@@ -23,7 +23,7 @@ Accessor: `client.lighterOnRobinhoodChainCandles` · Source: `src/resources/ligh
 | `symbol` | `path` | — | `string` | yes | — |
 | `start` | `query` | — | `TimeInput` | no | — |
 | `end` | `query` | — | `TimeInput` | no | — |
-| `interval` | `query` | — | `Interval0XarchiveHip3BuilderPerpsCandlesApi` | no | `Interval0XarchiveHip3BuilderPerpsCandlesApi._1H` |
+| `interval` | `query` | — | `Interval0XArchiveHip3BuilderPerpsCandlesApi` | no | `Interval0XArchiveHip3BuilderPerpsCandlesApi._1H` |
 | `cursor` | `query` | — | `string` | no | — |
 | `limit` | `query` | — | `number` | no | `100` |
 | `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
@@ -31,7 +31,7 @@ Accessor: `client.lighterOnRobinhoodChainCandles` · Source: `src/resources/ligh
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
-| `Interval0XarchiveHip3BuilderPerpsCandlesApi` | `interval0XarchiveHip3BuilderPerpsCandlesApiSchema` | `src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts` |
+| `Interval0XArchiveHip3BuilderPerpsCandlesApi` | `interval0XArchiveHip3BuilderPerpsCandlesApiSchema` | `src/models/interval0-xarchive-hip3-builder-perps-candles-api.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseCandleArray` | `apiResponseCandleArraySchema` | `src/models/api-response-candle-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |

@@ -1,12 +1,12 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import {
-  side0XarchiveLighterOnRobinhoodChainTradesApiSchema,
-  type Side0XarchiveLighterOnRobinhoodChainTradesApi,
+  side0XArchiveLighterOnRobinhoodChainTradesApiSchema,
+  type Side0XArchiveLighterOnRobinhoodChainTradesApi,
 } from "./side0-xarchive-lighter-on-robinhood-chain-trades-api.js";
 import {
-  source0XarchiveLighterOnRobinhoodChainTradesApiSchema,
-  type Source0XarchiveLighterOnRobinhoodChainTradesApi,
+  source0XArchiveLighterOnRobinhoodChainTradesApiSchema,
+  type Source0XArchiveLighterOnRobinhoodChainTradesApi,
 } from "./source0-xarchive-lighter-on-robinhood-chain-trades-api.js";
 
 /**
@@ -27,7 +27,7 @@ export type LighterTrade = {
   /** Trading pair symbol */
   symbol: string;
   /** Trade side of the account this row belongs to: 'B' (buy) or 'A' (sell/ask) */
-  side: Side0XarchiveLighterOnRobinhoodChainTradesApi;
+  side: Side0XArchiveLighterOnRobinhoodChainTradesApi;
   /** Execution price */
   price: string;
   /** Trade size in base units */
@@ -52,7 +52,7 @@ export type LighterTrade = {
    * Row provenance: 'bucket' = canonical (finalized by the daily reconcile of the deployment's
    * published trade history), 'ws' = preliminary real-time capture
    */
-  source: Source0XarchiveLighterOnRobinhoodChainTradesApi;
+  source: Source0XArchiveLighterOnRobinhoodChainTradesApi;
   /** This account's signed position size before the fill (long positive, short negative) */
   positionSizeBefore?: number | null;
   /** Signed position size after the fill (derived: position_size_before plus/minus size by side) */
@@ -95,7 +95,7 @@ export const lighterTradeSchema: Schema<LighterTrade> = s.object<LighterTrade>(
   {
     coin: s.string(),
     symbol: s.string(),
-    side: side0XarchiveLighterOnRobinhoodChainTradesApiSchema,
+    side: side0XArchiveLighterOnRobinhoodChainTradesApiSchema,
     price: s.string(),
     size: s.string(),
     timestamp: s.dateTime(),
@@ -105,7 +105,7 @@ export const lighterTradeSchema: Schema<LighterTrade> = s.object<LighterTrade>(
     crossed: s.boolean(),
     fee: s.optionalNullable(s.string()),
     accountIndex: s.optional(s.string()),
-    source: source0XarchiveLighterOnRobinhoodChainTradesApiSchema,
+    source: source0XArchiveLighterOnRobinhoodChainTradesApiSchema,
     positionSizeBefore: s.optionalNullable(s.float64()),
     positionSizeAfter: s.optionalNullable(s.float64()),
     entryQuoteBefore: s.optionalNullable(s.float64()),

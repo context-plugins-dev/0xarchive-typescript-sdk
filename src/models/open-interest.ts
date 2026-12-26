@@ -29,6 +29,12 @@ export type OpenInterest = {
   impactBidPrice?: string | null;
   /** Impact ask price for liquidations */
   impactAskPrice?: string | null;
+  /**
+   * Lighter's ID for the market. Present only on Lighter and Lighter on Robinhood Chain rows. A
+   * market relisted under the same symbol gets a new ID. When an `interval` bucket spans a
+   * relisting, the row covers the newer market.
+   */
+  marketId?: number;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -46,6 +52,7 @@ export const openInterestSchema: Schema<OpenInterest> = s.object<OpenInterest>(
     midPrice: s.optionalNullable(s.string()),
     impactBidPrice: s.optionalNullable(s.string()),
     impactAskPrice: s.optionalNullable(s.string()),
+    marketId: s.optional(s.int()),
     _keysMap: {
       openInterest: "open_interest",
       markPrice: "mark_price",
@@ -55,6 +62,7 @@ export const openInterestSchema: Schema<OpenInterest> = s.object<OpenInterest>(
       midPrice: "mid_price",
       impactBidPrice: "impact_bid_price",
       impactAskPrice: "impact_ask_price",
+      marketId: "market_id",
     },
   },
   { additionalProperties: s.json() },

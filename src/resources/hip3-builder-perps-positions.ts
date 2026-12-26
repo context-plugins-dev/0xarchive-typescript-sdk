@@ -36,10 +36,7 @@ import {
 } from "../models/api-response-wallet-positions.js";
 import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import { formatSchema, type Format } from "../models/format.js";
-import {
-  side0XarchiveHip3BuilderPerpsPositionsApiSchema,
-  type Side0XarchiveHip3BuilderPerpsPositionsApi,
-} from "../models/side0-xarchive-hip3-builder-perps-positions-api.js";
+import { sideVariantIqdjioSchema, type SideVariantIqdjio } from "../models/side-variant-iqdjio.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
 import type { Servers } from "../servers.js";
@@ -142,11 +139,7 @@ export class Hip3BuilderPerpsPositions {
         pathParams: [{ name: "symbol", value: request.symbol, schema: s.string() }],
         query: [
           { name: "hour", value: request.hour, schema: s.optional(s.int()) },
-          {
-            name: "side",
-            value: request.side,
-            schema: s.optional(s.lazy(() => side0XarchiveHip3BuilderPerpsPositionsApiSchema)),
-          },
+          { name: "side", value: request.side, schema: s.optional(s.lazy(() => sideVariantIqdjioSchema)) },
           { name: "min_value", value: request.minValue, schema: s.optional(s.float64()) },
           { name: "limit", value: request.limit, schema: s.defaulted(s.int(), 100) },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
@@ -625,7 +618,7 @@ export namespace Hip3BuilderPerpsPositions {
      */
     hour?: number;
     /** Only long or only short positions. */
-    side?: Side0XarchiveHip3BuilderPerpsPositionsApi;
+    side?: SideVariantIqdjio;
     /** Only positions worth at least this much in USD. */
     minValue?: number;
     /** Maximum rows per page (default 100, max 2000). @default 100 */
@@ -666,7 +659,7 @@ export namespace Hip3BuilderPerpsPositions {
     s.object<GetHip3MarketPositionsRequest>({
       symbol: s.string(),
       hour: s.optional(s.int()),
-      side: s.optional(s.lazy(() => side0XarchiveHip3BuilderPerpsPositionsApiSchema)),
+      side: s.optional(s.lazy(() => sideVariantIqdjioSchema)),
       minValue: s.optional(s.float64().check(s.gte(0))),
       limit: s.defaulted(s.int().check(s.gte(1), s.lte(2000)), 100),
       cursor: s.optional(s.string()),

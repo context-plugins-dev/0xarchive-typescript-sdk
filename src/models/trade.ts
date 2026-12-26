@@ -1,8 +1,8 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import {
-  side0XarchiveHip3BuilderPerpsTradesApiSchema,
-  type Side0XarchiveHip3BuilderPerpsTradesApi,
+  side0XArchiveHip3BuilderPerpsTradesApiSchema,
+  type Side0XArchiveHip3BuilderPerpsTradesApi,
 } from "./side0-xarchive-hip3-builder-perps-trades-api.js";
 
 /** Trade/fill record with full execution details */
@@ -16,7 +16,7 @@ export type Trade = {
    */
   coin: string;
   /** Trade side: 'B' (buy) or 'A' (sell/ask) */
-  side: Side0XarchiveHip3BuilderPerpsTradesApi;
+  side: Side0XArchiveHip3BuilderPerpsTradesApi;
   /** Execution price */
   price: string;
   /** Trade size */
@@ -80,7 +80,7 @@ export const tradeSchema: Schema<Trade> = s.object<Trade>(
   {
     symbol: s.string(),
     coin: s.string(),
-    side: side0XarchiveHip3BuilderPerpsTradesApiSchema,
+    side: side0XArchiveHip3BuilderPerpsTradesApiSchema,
     price: s.string(),
     size: s.string(),
     timestamp: s.dateTime(),

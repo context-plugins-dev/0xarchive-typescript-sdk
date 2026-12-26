@@ -20,7 +20,8 @@ import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchiv
 import type { Servers } from "../servers.js";
 
 /**
- * Hyperliquid historical trade/fill data with full execution details. Data from April 2023.
+ * Hyperliquid historical trade/fill data with full execution details. Every core trade from
+ * 2025-03-22 10:48 UTC; earlier trades back to 2023-04-15 are capped per wallet.
  */
 export class HyperliquidTrades {
   readonly #rawClient: RawClient;

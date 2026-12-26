@@ -53,13 +53,13 @@ Accessor: `client.lighterOrderBook` · Source: `src/resources/lighter-order-book
 | `cursorSeq` | `query` | `cursor_seq` | `number` | no | — |
 | `limit` | `query` | — | `number` | no | `100` |
 | `depth` | `query` | — | `number` | no | — |
-| `granularity` | `query` | — | `Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi` | no | `Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi.Checkpoint` |
+| `granularity` | `query` | — | `Granularity0XArchiveLighterOnRobinhoodChainOrderBookApi` | no | `Granularity0XArchiveLighterOnRobinhoodChainOrderBookApi.Checkpoint` |
 | `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
-| `Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi` | `granularity0XarchiveLighterOnRobinhoodChainOrderBookApiSchema` | `src/models/granularity0-xarchive-lighter-on-robinhood-chain-order-book-api.ts` |
+| `Granularity0XArchiveLighterOnRobinhoodChainOrderBookApi` | `granularity0XArchiveLighterOnRobinhoodChainOrderBookApiSchema` | `src/models/granularity0-xarchive-lighter-on-robinhood-chain-order-book-api.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseOrderBookArray` | `apiResponseOrderBookArraySchema` | `src/models/api-response-order-book-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |

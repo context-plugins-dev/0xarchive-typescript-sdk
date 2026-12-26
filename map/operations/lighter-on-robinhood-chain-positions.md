@@ -187,7 +187,7 @@ Accessor: `client.lighterOnRobinhoodChainPositions` · Source: `src/resources/li
 | --- | --- | --- | --- | --- | --- |
 | `symbol` | `path` | — | `string` | yes | — |
 | `hour` | `query` | — | `number` | no | — |
-| `side` | `query` | — | `Side0XarchiveHip3BuilderPerpsPositionsApi` | no | — |
+| `side` | `query` | — | `SideVariantIqdjio` | no | — |
 | `minValue` | `query` | `min_value` | `number` | no | — |
 | `includeSystem` | `query` | `include_system` | `boolean` | no | `false` |
 | `limit` | `query` | — | `number` | no | `100` |
@@ -196,7 +196,7 @@ Accessor: `client.lighterOnRobinhoodChainPositions` · Source: `src/resources/li
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Side0XarchiveHip3BuilderPerpsPositionsApi` | `side0XarchiveHip3BuilderPerpsPositionsApiSchema` | `src/models/side0-xarchive-hip3-builder-perps-positions-api.ts` |
+| `SideVariantIqdjio` | `sideVariantIqdjioSchema` | `src/models/side-variant-iqdjio.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseMarketPositionArray` | `apiResponseMarketPositionArraySchema` | `src/models/api-response-market-position-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |

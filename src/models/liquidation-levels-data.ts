@@ -2,8 +2,8 @@ import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { liquidationLevelBucketSchema, type LiquidationLevelBucket } from "./liquidation-level-bucket.js";
 import {
-  source0XarchiveHip3LiquidationsApiSchema,
-  type Source0XarchiveHip3LiquidationsApi,
+  source0XArchiveHip3LiquidationsApiSchema,
+  type Source0XArchiveHip3LiquidationsApi,
 } from "./source0-xarchive-hip3-liquidations-api.js";
 
 /**
@@ -39,7 +39,7 @@ export type LiquidationLevelsData = {
    * Snapshot storage form used to answer the request. raw means query-time bins over stored
    * fine-grained levels; histogram means proportional re-binning of a retained base histogram.
    */
-  source: Source0XarchiveHip3LiquidationsApi;
+  source: Source0XArchiveHip3LiquidationsApi;
   /** Stored source-bin width in price units. Present only when source is histogram. */
   sourceBinWidth?: number;
   levels: LiquidationLevelBucket[];
@@ -56,7 +56,7 @@ export const liquidationLevelsDataSchema: Schema<LiquidationLevelsData> = s.obje
     totalLong: s.float64(),
     totalShort: s.float64(),
     flaggedNotional: s.float64(),
-    source: source0XarchiveHip3LiquidationsApiSchema,
+    source: source0XArchiveHip3LiquidationsApiSchema,
     sourceBinWidth: s.optional(s.float64()),
     levels: s.array(s.lazy(() => liquidationLevelBucketSchema)),
     _keysMap: {

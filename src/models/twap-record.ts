@@ -1,8 +1,8 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import {
-  side0XarchiveHip3BuilderPerpsOrdersApiSchema,
-  type Side0XarchiveHip3BuilderPerpsOrdersApi,
+  side0XArchiveHip3BuilderPerpsOrdersApiSchema,
+  type Side0XArchiveHip3BuilderPerpsOrdersApi,
 } from "./side0-xarchive-hip3-builder-perps-orders-api.js";
 
 /** One TWAP order status event. */
@@ -22,7 +22,7 @@ export type TwapRecord = {
   /** Wallet that placed the TWAP, lowercase. */
   userAddress: string;
   /** `B` (buy) or `A` (sell). */
-  side: Side0XarchiveHip3BuilderPerpsOrdersApi;
+  side: Side0XArchiveHip3BuilderPerpsOrdersApi;
   /** Total TWAP size, in base units. */
   size: number;
   /** Size filled so far, in base units. */
@@ -61,7 +61,7 @@ export const twapRecordSchema: Schema<TwapRecord> = s.object<TwapRecord>(
     status: s.string(),
     coin: s.string(),
     userAddress: s.string(),
-    side: side0XarchiveHip3BuilderPerpsOrdersApiSchema,
+    side: side0XArchiveHip3BuilderPerpsOrdersApiSchema,
     size: s.float64(),
     executedSize: s.float64(),
     executedNotional: s.float64(),

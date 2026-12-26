@@ -1,12 +1,12 @@
 import * as s from "../core/validation/index.js";
 import type { EnumSchema } from "../core/validation/schema.js";
 
-/** Value type the parameter accepts. */
+/** Feedback type. Security reports use type=other with category=security. */
 export const Type = {
-  Integer: "integer",
-  Number: "number",
-  String: "string",
-  ArrayOfNumber: "array_of_number",
+  Bug: "bug",
+  Feature: "feature",
+  Question: "question",
+  Other: "other",
 } as const;
 export type Type = (typeof Type)[keyof typeof Type] | (string & {});
 

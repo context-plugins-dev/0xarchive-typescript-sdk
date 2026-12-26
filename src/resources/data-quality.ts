@@ -392,7 +392,7 @@ export class DataQuality {
    * @remarks
    * Get data coverage for a specific symbol on an exchange, including gap detection showing periods
    * where data may be missing. Supports optional `from`/`to` query params (Unix ms) to bound the
-   * gap detection window (default: last 30 days). Returns empirical data cadence when sufficient
+   * gap detection window (default: last 7 days). Returns empirical data cadence when sufficient
    * data is available. Historical coverage uses hour-level granularity. Note: May take 30-60
    * seconds on first request (gap detection results are cached server-side for 1 hour). Without
    * `0xArchive-Version` the body is the route's own object plus `success` and `meta.request_id`;
@@ -781,7 +781,7 @@ export namespace DataQuality {
     exchange: Exchange;
     /** Symbol name (e.g., BTC, ETH) */
     symbol: string;
-    /** Start of gap detection window (Unix milliseconds). Default: now - 30 days. */
+    /** Start of gap detection window (Unix milliseconds). Default: now - 7 days. */
     from?: number;
     /** End of gap detection window (Unix milliseconds). Default: now. */
     to?: number;

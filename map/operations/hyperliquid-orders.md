@@ -25,14 +25,14 @@ Accessor: `client.hyperliquidOrders` · Source: `src/resources/hyperliquid-order
 | `end` | `query` | — | `TimeInput` | no | — |
 | `cursor` | `query` | — | `string` | no | — |
 | `limit` | `query` | — | `number` | no | `1000` |
-| `interval` | `query` | — | `Interval0XarchiveHip3BuilderPerpsOrdersApi` | no | `Interval0XarchiveHip3BuilderPerpsOrdersApi._1M` |
+| `interval` | `query` | — | `Interval0XArchiveHip3BuilderPerpsOrdersApi` | no | `Interval0XArchiveHip3BuilderPerpsOrdersApi._1M` |
 | `granularity` | `query` | — | `Granularity` | no | `Granularity._1M` |
 | `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `TimeInput` | `timeInputSchema` | `src/models/unions/time-input.ts` |
-| `Interval0XarchiveHip3BuilderPerpsOrdersApi` | `interval0XarchiveHip3BuilderPerpsOrdersApiSchema` | `src/models/interval0-xarchive-hip3-builder-perps-orders-api.ts` |
+| `Interval0XArchiveHip3BuilderPerpsOrdersApi` | `interval0XArchiveHip3BuilderPerpsOrdersApiSchema` | `src/models/interval0-xarchive-hip3-builder-perps-orders-api.ts` |
 | `Granularity` | `granularitySchema` | `src/models/granularity.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `V1HyperliquidOrdersFlowResponse` | `v1HyperliquidOrdersFlowResponseSchema` | `src/models/v1-hyperliquid-orders-flow-response.ts` |
@@ -168,7 +168,7 @@ Accessor: `client.hyperliquidOrders` · Source: `src/resources/hyperliquid-order
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseTwapArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidOrders.GetHyperliquidTwapError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [429] `ErrorResponse` · `"errorResponse4"` [403] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `HyperliquidOrders.GetHyperliquidTwapRequest` (6):
 
@@ -196,7 +196,7 @@ Accessor: `client.hyperliquidOrders` · Source: `src/resources/hyperliquid-order
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseTwapArray`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidOrders.GetHyperliquidUserTwapError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [429] `ErrorResponse` · `"errorResponse4"` [403] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `HyperliquidOrders.GetHyperliquidUserTwapRequest` (6):
 

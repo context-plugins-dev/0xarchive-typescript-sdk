@@ -13,8 +13,8 @@ import {
 import { apiResponseOrderBookSchema, type ApiResponseOrderBook } from "../models/api-response-order-book.js";
 import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import {
-  Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi,
-  granularity0XarchiveLighterOnRobinhoodChainOrderBookApiSchema,
+  Granularity0XArchiveLighterOnRobinhoodChainOrderBookApi,
+  granularity0XArchiveLighterOnRobinhoodChainOrderBookApiSchema,
 } from "../models/granularity0-xarchive-lighter-on-robinhood-chain-order-book-api.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
@@ -136,8 +136,8 @@ export class LighterOnRobinhoodChainOrderBook {
             name: "granularity",
             value: request.granularity,
             schema: s.defaulted(
-              granularity0XarchiveLighterOnRobinhoodChainOrderBookApiSchema,
-              Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi.Checkpoint,
+              granularity0XArchiveLighterOnRobinhoodChainOrderBookApiSchema,
+              Granularity0XArchiveLighterOnRobinhoodChainOrderBookApi.Checkpoint,
             ),
           },
         ],
@@ -258,9 +258,9 @@ export namespace LighterOnRobinhoodChainOrderBook {
      * a `data` array. `60s` and `1m` are accepted for `checkpoint`, and `delta` and `deltas` for
      * `tick`. An unrecognised value is currently served as `checkpoint`.
      *
-     * @default Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi.Checkpoint
+     * @default Granularity0XArchiveLighterOnRobinhoodChainOrderBookApi.Checkpoint
      */
-    granularity?: Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi;
+    granularity?: Granularity0XArchiveLighterOnRobinhoodChainOrderBookApi;
     /**
      * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
      * selects the same shapes. Without the header every response keeps its existing shape. With it:
@@ -299,8 +299,8 @@ export namespace LighterOnRobinhoodChainOrderBook {
         limit: s.defaulted(s.int().check(s.lte(1000)), 100),
         depth: s.optional(s.int()),
         granularity: s.defaulted(
-          granularity0XarchiveLighterOnRobinhoodChainOrderBookApiSchema,
-          Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi.Checkpoint,
+          granularity0XArchiveLighterOnRobinhoodChainOrderBookApiSchema,
+          Granularity0XArchiveLighterOnRobinhoodChainOrderBookApi.Checkpoint,
         ),
         XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
       }),

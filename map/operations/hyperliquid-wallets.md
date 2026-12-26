@@ -49,7 +49,7 @@ Accessor: `client.hyperliquidWallets` · Source: `src/resources/hyperliquid-wall
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `ApiResponseWalletProfile`
 - **Error**: `Xarchive0Error` with `kind: "api"`, an instance of `HyperliquidWallets.GetHyperliquidWalletProfileError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [403] `ErrorResponse` · `"errorResponse4"` [404] `ErrorResponse` · `"errorResponse5"` [429] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"errorResponse"` [400] `ErrorResponse` · `"errorResponse2"` [401] `ErrorResponse` · `"errorResponse3"` [404] `ErrorResponse` · `"errorResponse4"` [429] `ErrorResponse` · `"errorResponse5"` [403] `ErrorResponse` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `HyperliquidWallets.GetHyperliquidWalletProfileRequest` (4):
 

@@ -12,8 +12,8 @@ import {
 } from "../models/api-response-candle-array.js";
 import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import {
-  Interval0XarchiveHip3BuilderPerpsCandlesApi,
-  interval0XarchiveHip3BuilderPerpsCandlesApiSchema,
+  Interval0XArchiveHip3BuilderPerpsCandlesApi,
+  interval0XArchiveHip3BuilderPerpsCandlesApiSchema,
 } from "../models/interval0-xarchive-hip3-builder-perps-candles-api.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
@@ -71,8 +71,8 @@ export class LighterCandles {
             name: "interval",
             value: request.interval,
             schema: s.defaulted(
-              interval0XarchiveHip3BuilderPerpsCandlesApiSchema,
-              Interval0XarchiveHip3BuilderPerpsCandlesApi._1H,
+              interval0XArchiveHip3BuilderPerpsCandlesApiSchema,
+              Interval0XArchiveHip3BuilderPerpsCandlesApi._1H,
             ),
           },
           { name: "cursor", value: request.cursor, schema: s.optional(s.string()) },
@@ -110,8 +110,8 @@ export namespace LighterCandles {
      * `2026-01-01T00:00:00Z`.
      */
     end?: TimeInput;
-    /** Candle interval (default: 1h) @default Interval0XarchiveHip3BuilderPerpsCandlesApi._1H */
-    interval?: Interval0XarchiveHip3BuilderPerpsCandlesApi;
+    /** Candle interval (default: 1h) @default Interval0XArchiveHip3BuilderPerpsCandlesApi._1H */
+    interval?: Interval0XArchiveHip3BuilderPerpsCandlesApi;
     /**
      * Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the
      * same filters. Omit it for the first page.
@@ -152,8 +152,8 @@ export namespace LighterCandles {
       start: s.optional(s.lazy(() => timeInputSchema)),
       end: s.optional(s.lazy(() => timeInputSchema)),
       interval: s.defaulted(
-        interval0XarchiveHip3BuilderPerpsCandlesApiSchema,
-        Interval0XarchiveHip3BuilderPerpsCandlesApi._1H,
+        interval0XArchiveHip3BuilderPerpsCandlesApiSchema,
+        Interval0XArchiveHip3BuilderPerpsCandlesApi._1H,
       ),
       cursor: s.optional(s.string()),
       limit: s.defaulted(s.int().check(s.gte(1), s.lte(10000)), 100),

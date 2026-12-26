@@ -18,9 +18,9 @@ import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchiv
 import type { Servers } from "../servers.js";
 
 /**
- * Lighter on Robinhood Chain is the second Lighter deployment: 84 USDG-quoted markets, 57
- * perpetuals and 27 spot. Perpetual symbols are uppercase (BTC); spot pairs are dashed (AAPL-USDG).
- * Symbols can match Lighter mainnet symbols but name different markets.
+ * Lighter on Robinhood Chain is the second Lighter deployment. Perpetual symbols are uppercase
+ * (BTC); spot pairs are dashed (AAPL-USDG). Symbols can match Lighter mainnet symbols but name
+ * different markets.
  */
 export class LighterOnRobinhoodChainInstruments {
   readonly #rawClient: RawClient;
@@ -84,11 +84,11 @@ export class LighterOnRobinhoodChainInstruments {
    * List Lighter on Robinhood Chain instruments
    *
    * @remarks
-   * List every Lighter on Robinhood Chain market with its specification: 84 USDG-quoted markets, 57
-   * perpetuals (`market_type: perp`, uppercase symbols such as BTC) and 27 spot pairs
-   * (`market_type: spot`, dashed symbols such as AAPL-USDG). Returns `LighterInstrument` objects
-   * with fees, market IDs, and minimum order amounts. Symbols can match Lighter mainnet symbols but
-   * name different markets.
+   * List every Lighter on Robinhood Chain market with its specification: USDG-quoted markets,
+   * perpetuals (`market_type: perp`, uppercase symbols such as BTC) and spot pairs (`market_type:
+   * spot`, dashed symbols such as AAPL-USDG). Returns `LighterInstrument` objects with fees, market
+   * IDs, and minimum order amounts. Symbols can match Lighter mainnet symbols but name different
+   * markets.
    *
    * @returns List of Lighter instruments
    *

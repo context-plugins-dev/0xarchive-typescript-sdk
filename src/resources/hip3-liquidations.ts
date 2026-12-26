@@ -16,8 +16,8 @@ import {
 } from "../models/api-response-liquidation-levels.js";
 import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import {
-  side0XarchiveHip3LiquidationsApiSchema,
-  type Side0XarchiveHip3LiquidationsApi,
+  side0XArchiveHip3LiquidationsApiSchema,
+  type Side0XArchiveHip3LiquidationsApi,
 } from "../models/side0-xarchive-hip3-liquidations-api.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
 import { xArchiveVersion0Schema, type XArchiveVersion0 } from "../models/xarchive-version0.js";
@@ -72,7 +72,7 @@ export class Hip3Liquidations {
           {
             name: "side",
             value: request.side,
-            schema: s.optional(s.lazy(() => side0XarchiveHip3LiquidationsApiSchema)),
+            schema: s.optional(s.lazy(() => side0XArchiveHip3LiquidationsApiSchema)),
           },
           { name: "at", value: request.at, schema: s.optional(s.lazy(() => timeInputSchema)) },
         ],
@@ -133,7 +133,7 @@ export class Hip3Liquidations {
           {
             name: "side",
             value: request.side,
-            schema: s.optional(s.lazy(() => side0XarchiveHip3LiquidationsApiSchema)),
+            schema: s.optional(s.lazy(() => side0XArchiveHip3LiquidationsApiSchema)),
           },
         ],
         headers: [
@@ -170,7 +170,7 @@ export namespace Hip3Liquidations {
      * Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or
      * ask) side; the other side is zeroed.
      */
-    side?: Side0XarchiveHip3LiquidationsApi;
+    side?: Side0XArchiveHip3LiquidationsApi;
     /**
      * Point-in-time read. Serves the newest snapshot at or before this instant. Omit for the latest
      * snapshot. History begins 2026-07-27; earlier instants return 404. Accepts Unix milliseconds
@@ -210,7 +210,7 @@ export namespace Hip3Liquidations {
         symbol: s.string(),
         rangePct: s.defaulted(s.float64().check(s.gte(1), s.lte(50)), 10),
         buckets: s.defaulted(s.int().check(s.gte(10), s.lte(200)), 50),
-        side: s.optional(s.lazy(() => side0XarchiveHip3LiquidationsApiSchema)),
+        side: s.optional(s.lazy(() => side0XArchiveHip3LiquidationsApiSchema)),
         at: s.optional(s.lazy(() => timeInputSchema)),
         XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
       }),
@@ -277,7 +277,7 @@ export namespace Hip3Liquidations {
      * Optional side filter. bid/buy/B keeps the long (or bid) side, ask/sell/A keeps the short (or
      * ask) side; the other side is zeroed.
      */
-    side?: Side0XarchiveHip3LiquidationsApi;
+    side?: Side0XArchiveHip3LiquidationsApi;
     /**
      * Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it
      * selects the same shapes. Without the header every response keeps its existing shape. With it:
@@ -316,7 +316,7 @@ export namespace Hip3Liquidations {
         summary: s.defaulted(s.boolean(), false),
         rangePct: s.defaulted(s.float64().check(s.gte(1), s.lte(50)), 10),
         buckets: s.defaulted(s.int().check(s.gte(10), s.lte(200)), 50),
-        side: s.optional(s.lazy(() => side0XarchiveHip3LiquidationsApiSchema)),
+        side: s.optional(s.lazy(() => side0XArchiveHip3LiquidationsApiSchema)),
         XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
       }),
     );

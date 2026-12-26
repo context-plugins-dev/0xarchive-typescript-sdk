@@ -4,6 +4,7 @@ export type { ClientOptions } from "./client-options.js";
 export type { SecretProvider } from "./core/auth/credentials.js";
 
 export { DataQuality } from "./resources/data-quality.js";
+export { Feedback } from "./resources/feedback.js";
 export { Hip3BuilderPerpsBreadth } from "./resources/hip3-builder-perps-breadth.js";
 export { Hip3BuilderPerpsCandles } from "./resources/hip3-builder-perps-candles.js";
 export { Hip3BuilderPerpsConvenience } from "./resources/hip3-builder-perps-convenience.js";
@@ -16,7 +17,9 @@ export { Hip3BuilderPerpsOpenInterest } from "./resources/hip3-builder-perps-ope
 export { Hip3BuilderPerpsOracle } from "./resources/hip3-builder-perps-oracle.js";
 export { Hip3BuilderPerpsOrderBook } from "./resources/hip3-builder-perps-order-book.js";
 export { Hip3BuilderPerpsOrders } from "./resources/hip3-builder-perps-orders.js";
+export { Hip3BuilderPerpsPositioning } from "./resources/hip3-builder-perps-positioning.js";
 export { Hip3BuilderPerpsPositions } from "./resources/hip3-builder-perps-positions.js";
+export { Hip3BuilderPerpsTradeIntent } from "./resources/hip3-builder-perps-trade-intent.js";
 export { Hip3BuilderPerpsTrades } from "./resources/hip3-builder-perps-trades.js";
 export { Hip3BuilderPerpsWallets } from "./resources/hip3-builder-perps-wallets.js";
 export { Hip3Liquidations } from "./resources/hip3-liquidations.js";
@@ -33,6 +36,7 @@ export { Hip4OutcomesTrades } from "./resources/hip4-outcomes-trades.js";
 export { HyperliquidBreadth } from "./resources/hyperliquid-breadth.js";
 export { HyperliquidCandles } from "./resources/hyperliquid-candles.js";
 export { HyperliquidConvenience } from "./resources/hyperliquid-convenience.js";
+export { HyperliquidFactors } from "./resources/hyperliquid-factors.js";
 export { HyperliquidFullDepthL2OrderBook } from "./resources/hyperliquid-full-depth-l2-order-book.js";
 export { HyperliquidFunding } from "./resources/hyperliquid-funding.js";
 export { HyperliquidInstruments } from "./resources/hyperliquid-instruments.js";
@@ -41,11 +45,14 @@ export { HyperliquidLiquidations } from "./resources/hyperliquid-liquidations.js
 export { HyperliquidOpenInterest } from "./resources/hyperliquid-open-interest.js";
 export { HyperliquidOrderBook } from "./resources/hyperliquid-order-book.js";
 export { HyperliquidOrders } from "./resources/hyperliquid-orders.js";
+export { HyperliquidPositioning } from "./resources/hyperliquid-positioning.js";
 export { HyperliquidPositions } from "./resources/hyperliquid-positions.js";
 export { HyperliquidSpot } from "./resources/hyperliquid-spot.js";
 export { HyperliquidSpotCandles } from "./resources/hyperliquid-spot-candles.js";
 export { HyperliquidSpotOrderBook } from "./resources/hyperliquid-spot-order-book.js";
+export { HyperliquidTradeIntent } from "./resources/hyperliquid-trade-intent.js";
 export { HyperliquidTrades } from "./resources/hyperliquid-trades.js";
+export { HyperliquidUsdcFlows } from "./resources/hyperliquid-usdc-flows.js";
 export { HyperliquidWallets } from "./resources/hyperliquid-wallets.js";
 export { Legacy } from "./resources/legacy.js";
 export { LighterCandles } from "./resources/lighter-candles.js";
@@ -67,6 +74,7 @@ export { LighterOpenInterest } from "./resources/lighter-open-interest.js";
 export { LighterOrderBook } from "./resources/lighter-order-book.js";
 export { LighterPositions } from "./resources/lighter-positions.js";
 export { LighterTrades } from "./resources/lighter-trades.js";
+export { SportsOddsApi } from "./resources/sports-odds-api.js";
 export { System } from "./resources/system.js";
 export { Web3Authentication } from "./resources/web3-authentication.js";
 export { WebhooksCatalogAndLimits } from "./resources/webhooks-catalog-and-limits.js";
@@ -263,6 +271,14 @@ export {
   type ApiResponseMarketPositionsSummaryArray,
 } from "./models/api-response-market-positions-summary-array.js";
 export {
+  apiResponseMomentumReturnArraySchema,
+  type ApiResponseMomentumReturnArray,
+} from "./models/api-response-momentum-return-array.js";
+export {
+  apiResponseMomentumScoreArraySchema,
+  type ApiResponseMomentumScoreArray,
+} from "./models/api-response-momentum-score-array.js";
+export {
   apiResponseOpenInterestSchema,
   type ApiResponseOpenInterest,
 } from "./models/api-response-open-interest.js";
@@ -283,6 +299,10 @@ export {
   apiResponsePositionChangeArraySchema,
   type ApiResponsePositionChangeArray,
 } from "./models/api-response-position-change-array.js";
+export {
+  apiResponsePositioningArraySchema,
+  type ApiResponsePositioningArray,
+} from "./models/api-response-positioning-array.js";
 export {
   apiResponsePositionsFreshnessArraySchema,
   type ApiResponsePositionsFreshnessArray,
@@ -309,6 +329,10 @@ export {
   type ApiResponseTradeArray,
 } from "./models/api-response-trade-array.js";
 export {
+  apiResponseTradeIntentBucketArraySchema,
+  type ApiResponseTradeIntentBucketArray,
+} from "./models/api-response-trade-intent-bucket-array.js";
+export {
   apiResponseTriggerLevelsSchema,
   type ApiResponseTriggerLevels,
 } from "./models/api-response-trigger-levels.js";
@@ -317,6 +341,14 @@ export {
   type ApiResponseTriggerLevelsHistory,
 } from "./models/api-response-trigger-levels-history.js";
 export { apiResponseTwapArraySchema, type ApiResponseTwapArray } from "./models/api-response-twap-array.js";
+export {
+  apiResponseUsdcFlowEventArraySchema,
+  type ApiResponseUsdcFlowEventArray,
+} from "./models/api-response-usdc-flow-event-array.js";
+export {
+  apiResponseUsdcFlowVolumeArraySchema,
+  type ApiResponseUsdcFlowVolumeArray,
+} from "./models/api-response-usdc-flow-volume-array.js";
 export {
   apiResponseWalletClassifyDataSchema,
   type ApiResponseWalletClassifyData,
@@ -398,16 +430,21 @@ export {
   type ApiResponseWebhookWatchedAddressArray,
 } from "./models/api-response-webhook-watched-address-array.js";
 export { availableOnSchema, type AvailableOn } from "./models/available-on.js";
+export { Basis, basisSchema } from "./models/basis.js";
 export { breadthCountsSchema, type BreadthCounts } from "./models/breadth-counts.js";
 export {
   breadthNamespaceCountsSchema,
   type BreadthNamespaceCounts,
 } from "./models/breadth-namespace-counts.js";
 export { breadthSnapshotSchema, type BreadthSnapshot } from "./models/breadth-snapshot.js";
+export { buildReachSchema, type BuildReach } from "./models/build-reach.js";
 export { Cadence, cadenceSchema } from "./models/cadence.js";
 export { candleSchema, type Candle } from "./models/candle.js";
 export { capabilitySchema, type Capability } from "./models/capability.js";
+export { captureGapSchema, type CaptureGap } from "./models/capture-gap.js";
+export { Category, categorySchema } from "./models/category.js";
 export { classifiedWalletSchema, type ClassifiedWallet } from "./models/classified-wallet.js";
+export { Clock, clockSchema } from "./models/clock.js";
 export { coinFreshnessSchema, type CoinFreshness } from "./models/coin-freshness.js";
 export { coinSummarySchema, type CoinSummary } from "./models/coin-summary.js";
 export { completenessMetricsSchema, type CompletenessMetrics } from "./models/completeness-metrics.js";
@@ -417,6 +454,7 @@ export { costFloorSchema, type CostFloor } from "./models/cost-floor.js";
 export { coverageGapSchema, type CoverageGap } from "./models/coverage-gap.js";
 export { coverageResponseSchema, type CoverageResponse } from "./models/coverage-response.js";
 export { cvdBucketSchema, type CvdBucket } from "./models/cvd-bucket.js";
+export { dataSchema, type Data } from "./models/data.js";
 export { dataCadenceSchema, type DataCadence } from "./models/data-cadence.js";
 export { dataFreshnessSchema, type DataFreshness } from "./models/data-freshness.js";
 export { dataTypeCoverageSchema, type DataTypeCoverage } from "./models/data-type-coverage.js";
@@ -463,11 +501,23 @@ export {
 } from "./models/exchange-coverage-response.js";
 export { exchangeLatencySchema, type ExchangeLatency } from "./models/exchange-latency.js";
 export { exchangeStatusSchema, type ExchangeStatus } from "./models/exchange-status.js";
+export { feeScheduleSchema, type FeeSchedule } from "./models/fee-schedule.js";
 export {
-  Format0XarchiveWebhooksEndpointsApi,
-  format0XarchiveWebhooksEndpointsApiSchema,
+  feedbackSubmissionRequestSchema,
+  type FeedbackSubmissionRequest,
+} from "./models/feedback-submission-request.js";
+export {
+  feedbackSubmissionResponseSchema,
+  type FeedbackSubmissionResponse,
+} from "./models/feedback-submission-response.js";
+export {
+  Format0XArchiveWebhooksEndpointsApi,
+  format0XArchiveWebhooksEndpointsApiSchema,
 } from "./models/format0-xarchive-webhooks-endpoints-api.js";
-export { FormatTelegram, formatTelegramSchema } from "./models/format-telegram.js";
+export {
+  FormatWebhookEndpointCreateRequest,
+  formatWebhookEndpointCreateRequestSchema,
+} from "./models/format-webhook-endpoint-create-request.js";
 export { fullDepthL2OrderBookSchema, type FullDepthL2OrderBook } from "./models/full-depth-l2-order-book.js";
 export { fundingPaymentSchema, type FundingPayment } from "./models/funding-payment.js";
 export { fundingRateSchema, type FundingRate } from "./models/funding-rate.js";
@@ -494,11 +544,21 @@ export { incidentSchema, type Incident } from "./models/incident.js";
 export { incidentsResponseSchema, type IncidentsResponse } from "./models/incidents-response.js";
 export { instrumentSchema, type Instrument } from "./models/instrument.js";
 export { InstrumentType, instrumentTypeSchema } from "./models/instrument-type.js";
+export { Kind, kindSchema } from "./models/kind.js";
+export {
+  Kind0XArchiveSportsOddsApi,
+  kind0XArchiveSportsOddsApiSchema,
+} from "./models/kind0-xarchive-sports-odds-api.js";
+export { KindSportsVenue, kindSportsVenueSchema } from "./models/kind-sports-venue.js";
 export { l2OrderBookDiffSchema, type L2OrderBookDiff } from "./models/l2-order-book-diff.js";
 export { l3OrderSchema, type L3Order } from "./models/l3-order.js";
 export { l3OrderBookSnapshotSchema, type L3OrderBookSnapshot } from "./models/l3-order-book-snapshot.js";
 export { l4OrderSchema, type L4Order } from "./models/l4-order.js";
 export { l4OrderBookSnapshotSchema, type L4OrderBookSnapshot } from "./models/l4-order-book-snapshot.js";
+export {
+  l4Order0XArchiveHyperliquidSpotApiSchema,
+  type L4Order0XArchiveHyperliquidSpotApi,
+} from "./models/l4-order0-xarchive-hyperliquid-spot-api.js";
 export { LatencyClass, latencyClassSchema } from "./models/latency-class.js";
 export { latencyResponseSchema, type LatencyResponse } from "./models/latency-response.js";
 export { LatencyStatus, latencyStatusSchema } from "./models/latency-status.js";
@@ -522,6 +582,7 @@ export {
   type LiquidationLevelsHistoryItem,
 } from "./models/liquidation-levels-history-item.js";
 export { liquidationVolumeSchema, type LiquidationVolume } from "./models/liquidation-volume.js";
+export { Lookback, lookbackSchema } from "./models/lookback.js";
 export { maBreadthCountsSchema, type MaBreadthCounts } from "./models/ma-breadth-counts.js";
 export { maBreadthDistanceSchema, type MaBreadthDistance } from "./models/ma-breadth-distance.js";
 export { maBreadthReadingSchema, type MaBreadthReading } from "./models/ma-breadth-reading.js";
@@ -531,19 +592,39 @@ export {
   type MarketPositionsSummary,
 } from "./models/market-positions-summary.js";
 export { MarketType, marketTypeSchema } from "./models/market-type.js";
+export {
+  MarketType0XArchiveSportsOddsApi,
+  marketType0XArchiveSportsOddsApiSchema,
+} from "./models/market-type0-xarchive-sports-odds-api.js";
 export { metaSchema, type Meta } from "./models/meta.js";
 export {
-  meta0XarchiveHip3BuilderPerpsL4OrderBookApiSchema,
-  type Meta0XarchiveHip3BuilderPerpsL4OrderBookApi,
+  meta0XArchiveHip3BuilderPerpsL4OrderBookApiSchema,
+  type Meta0XArchiveHip3BuilderPerpsL4OrderBookApi,
 } from "./models/meta0-xarchive-hip3-builder-perps-l4-order-book-api.js";
+export {
+  meta0XArchiveSportsOddsApiSchema,
+  type Meta0XArchiveSportsOddsApi,
+} from "./models/meta0-xarchive-sports-odds-api.js";
+export {
+  metaSportsOddsHistoryResponseSchema,
+  type MetaSportsOddsHistoryResponse,
+} from "./models/meta-sports-odds-history-response.js";
+export { metaWithEventIdSchema, type MetaWithEventId } from "./models/meta-with-event-id.js";
+export { Method, methodSchema } from "./models/method.js";
 export { Mode, modeSchema } from "./models/mode.js";
+export { momentumHoldingSchema, type MomentumHolding } from "./models/momentum-holding.js";
+export { momentumReturnSchema, type MomentumReturn } from "./models/momentum-return.js";
+export { momentumScoreSchema, type MomentumScore } from "./models/momentum-score.js";
 export { N, nSchema } from "./models/n.js";
+export { oddsSchema, type Odds } from "./models/odds.js";
 export { Op, opSchema } from "./models/op.js";
 export { openInterestSchema, type OpenInterest } from "./models/open-interest.js";
 export { orderBookSchema, type OrderBook } from "./models/order-book.js";
+export { otherOutcomeSchema, type OtherOutcome } from "./models/other-outcome.js";
 export { outlierEnvelopeKeysSchema, type OutlierEnvelopeKeys } from "./models/outlier-envelope-keys.js";
 export { paginationSchema, type Pagination } from "./models/pagination.js";
 export { paymentSchema, type Payment } from "./models/payment.js";
+export { Phase, phaseSchema } from "./models/phase.js";
 export { positionSchema, type Position } from "./models/position.js";
 export { positionChangeSchema, type PositionChange } from "./models/position-change.js";
 export {
@@ -551,85 +632,133 @@ export {
   type PositionCumulativeFunding,
 } from "./models/position-cumulative-funding.js";
 export { positionLeverageSchema, type PositionLeverage } from "./models/position-leverage.js";
+export { positioningRecordSchema, type PositioningRecord } from "./models/positioning-record.js";
 export { positionsFreshnessSchema, type PositionsFreshness } from "./models/positions-freshness.js";
 export { positionsMetaSchema, type PositionsMeta } from "./models/positions-meta.js";
+export { PriceFormat, priceFormatSchema } from "./models/price-format.js";
+export { PriceFormatSportsVenue, priceFormatSportsVenueSchema } from "./models/price-format-sports-venue.js";
 export { priceLevelSchema, type PriceLevel } from "./models/price-level.js";
 export { priceSnapshotSchema, type PriceSnapshot } from "./models/price-snapshot.js";
+export { PriceSource, priceSourceSchema } from "./models/price-source.js";
+export { Quality, qualitySchema } from "./models/quality.js";
+export { Reason, reasonSchema } from "./models/reason.js";
 export { ReferenceSource, referenceSourceSchema } from "./models/reference-source.js";
 export { replayWindowSchema, type ReplayWindow } from "./models/replay-window.js";
 export { responseMetaSchema, type ResponseMeta } from "./models/response-meta.js";
 export {
-  responseMeta0XarchiveSystemApiSchema,
-  type ResponseMeta0XarchiveSystemApi,
+  responseMeta0XArchiveSystemApiSchema,
+  type ResponseMeta0XArchiveSystemApi,
 } from "./models/response-meta0-xarchive-system-api.js";
 export { Scope, scopeSchema } from "./models/scope.js";
 export { Severity, severitySchema } from "./models/severity.js";
 export { Side, sideSchema } from "./models/side.js";
 export {
-  Side0XarchiveHip3BuilderPerpsL4OrderBookApi,
-  side0XarchiveHip3BuilderPerpsL4OrderBookApiSchema,
+  Side0XArchiveHip3BuilderPerpsL4OrderBookApi,
+  side0XArchiveHip3BuilderPerpsL4OrderBookApiSchema,
 } from "./models/side0-xarchive-hip3-builder-perps-l4-order-book-api.js";
 export {
-  Side0XarchiveHip3BuilderPerpsOrdersApi,
-  side0XarchiveHip3BuilderPerpsOrdersApiSchema,
+  Side0XArchiveHip3BuilderPerpsOrdersApi,
+  side0XArchiveHip3BuilderPerpsOrdersApiSchema,
 } from "./models/side0-xarchive-hip3-builder-perps-orders-api.js";
 export {
-  Side0XarchiveHip3BuilderPerpsPositionsApi,
-  side0XarchiveHip3BuilderPerpsPositionsApiSchema,
+  Side0XArchiveHip3BuilderPerpsPositionsApi,
+  side0XArchiveHip3BuilderPerpsPositionsApiSchema,
 } from "./models/side0-xarchive-hip3-builder-perps-positions-api.js";
 export {
-  Side0XarchiveHip3BuilderPerpsTradesApi,
-  side0XarchiveHip3BuilderPerpsTradesApiSchema,
+  Side0XArchiveHip3BuilderPerpsTradesApi,
+  side0XArchiveHip3BuilderPerpsTradesApiSchema,
 } from "./models/side0-xarchive-hip3-builder-perps-trades-api.js";
 export {
-  Side0XarchiveHip4OutcomesInstrumentsApi,
-  side0XarchiveHip4OutcomesInstrumentsApiSchema,
+  Side0XArchiveHip4OutcomesInstrumentsApi,
+  side0XArchiveHip4OutcomesInstrumentsApiSchema,
 } from "./models/side0-xarchive-hip4-outcomes-instruments-api.js";
 export {
-  Side0XarchiveLighterL3OrderBookApi,
-  side0XarchiveLighterL3OrderBookApiSchema,
+  Side0XArchiveLighterL3OrderBookApi,
+  side0XArchiveLighterL3OrderBookApiSchema,
 } from "./models/side0-xarchive-lighter-l3-order-book-api.js";
 export {
-  Side0XarchiveLighterOnRobinhoodChainTradesApi,
-  side0XarchiveLighterOnRobinhoodChainTradesApiSchema,
+  Side0XArchiveLighterOnRobinhoodChainTradesApi,
+  side0XArchiveLighterOnRobinhoodChainTradesApiSchema,
 } from "./models/side0-xarchive-lighter-on-robinhood-chain-trades-api.js";
+export {
+  Side0XArchiveSportsOddsApi,
+  side0XArchiveSportsOddsApiSchema,
+} from "./models/side0-xarchive-sports-odds-api.js";
 export { SideDatum, sideDatumSchema } from "./models/side-datum.js";
-export { SidePosition, sidePositionSchema } from "./models/side-position.js";
+export { SideL4Order, sideL4OrderSchema } from "./models/side-l4-order.js";
 export { SidePositionChange, sidePositionChangeSchema } from "./models/side-position-change.js";
-export { SideTrade, sideTradeSchema } from "./models/side-trade.js";
+export { SideVariantIqdjio, sideVariantIqdjioSchema } from "./models/side-variant-iqdjio.js";
 export { slaActualSchema, type SlaActual } from "./models/sla-actual.js";
 export { slaResponseSchema, type SlaResponse } from "./models/sla-response.js";
 export { slaTargetsSchema, type SlaTargets } from "./models/sla-targets.js";
 export { Source, sourceSchema } from "./models/source.js";
 export {
-  Source0XarchiveHip3LiquidationsApi,
-  source0XarchiveHip3LiquidationsApiSchema,
+  Source0XArchiveHip3LiquidationsApi,
+  source0XArchiveHip3LiquidationsApiSchema,
 } from "./models/source0-xarchive-hip3-liquidations-api.js";
 export {
-  Source0XarchiveLighterOnRobinhoodChainTradesApi,
-  source0XarchiveLighterOnRobinhoodChainTradesApiSchema,
+  Source0XArchiveLighterOnRobinhoodChainTradesApi,
+  source0XArchiveLighterOnRobinhoodChainTradesApiSchema,
 } from "./models/source0-xarchive-lighter-on-robinhood-chain-trades-api.js";
+export {
+  sportsCoverageResponseSchema,
+  type SportsCoverageResponse,
+} from "./models/sports-coverage-response.js";
+export { sportsEventSchema, type SportsEvent } from "./models/sports-event.js";
+export { sportsEventDetailSchema, type SportsEventDetail } from "./models/sports-event-detail.js";
+export { sportsEventResponseSchema, type SportsEventResponse } from "./models/sports-event-response.js";
+export { sportsEventsResponseSchema, type SportsEventsResponse } from "./models/sports-events-response.js";
+export { sportsFeeAdjustedSchema, type SportsFeeAdjusted } from "./models/sports-fee-adjusted.js";
+export { sportsGapSchema, type SportsGap } from "./models/sports-gap.js";
+export { sportsHistoryRowSchema, type SportsHistoryRow } from "./models/sports-history-row.js";
+export { sportsLeagueSchema, type SportsLeague } from "./models/sports-league.js";
+export { sportsLeaguesResponseSchema, type SportsLeaguesResponse } from "./models/sports-leagues-response.js";
+export { sportsMarketSchema, type SportsMarket } from "./models/sports-market.js";
+export { sportsOddsSchema, type SportsOdds } from "./models/sports-odds.js";
+export {
+  sportsOddsHistoryResponseSchema,
+  type SportsOddsHistoryResponse,
+} from "./models/sports-odds-history-response.js";
+export { sportsOddsResponseSchema, type SportsOddsResponse } from "./models/sports-odds-response.js";
+export { sportsOutcomeSchema, type SportsOutcome } from "./models/sports-outcome.js";
+export { sportsTeamSchema, type SportsTeam } from "./models/sports-team.js";
+export { sportsVenueSchema, type SportsVenue } from "./models/sports-venue.js";
+export { sportsVenueCoverageSchema, type SportsVenueCoverage } from "./models/sports-venue-coverage.js";
+export { sportsVenueEventSchema, type SportsVenueEvent } from "./models/sports-venue-event.js";
+export { sportsVenueOddsSchema, type SportsVenueOdds } from "./models/sports-venue-odds.js";
+export { sportsVenueRefSchema, type SportsVenueRef } from "./models/sports-venue-ref.js";
+export { sportsVenuesResponseSchema, type SportsVenuesResponse } from "./models/sports-venues-response.js";
 export { spotFreshnessSchema, type SpotFreshness } from "./models/spot-freshness.js";
 export { spotFreshnessBucketSchema, type SpotFreshnessBucket } from "./models/spot-freshness-bucket.js";
 export { spotPairSchema, type SpotPair } from "./models/spot-pair.js";
+export { StartPrecision, startPrecisionSchema } from "./models/start-precision.js";
 export { State, stateSchema } from "./models/state.js";
 export { statsResponseSchema, type StatsResponse } from "./models/stats-response.js";
 export { Status, statusSchema } from "./models/status.js";
 export { statusResponseSchema, type StatusResponse } from "./models/status-response.js";
 export {
-  Status0XarchiveLighterInstrumentsApi,
-  status0XarchiveLighterInstrumentsApiSchema,
+  Status0XArchiveLighterInstrumentsApi,
+  status0XArchiveLighterInstrumentsApiSchema,
 } from "./models/status0-xarchive-lighter-instruments-api.js";
 export {
-  Status0XarchiveWebhooksEndpointsApi,
-  status0XarchiveWebhooksEndpointsApiSchema,
+  Status0XArchiveSportsOddsApi,
+  status0XArchiveSportsOddsApiSchema,
+} from "./models/status0-xarchive-sports-odds-api.js";
+export {
+  Status0XArchiveWebhooksEndpointsApi,
+  status0XArchiveWebhooksEndpointsApiSchema,
 } from "./models/status0-xarchive-webhooks-endpoints-api.js";
 export {
-  Status0XarchiveWebhooksSubscriptionsApi,
-  status0XarchiveWebhooksSubscriptionsApiSchema,
+  Status0XArchiveWebhooksSubscriptionsApi,
+  status0XArchiveWebhooksSubscriptionsApiSchema,
 } from "./models/status0-xarchive-webhooks-subscriptions-api.js";
 export { StatusOpen, statusOpenSchema } from "./models/status-open.js";
+export {
+  StatusOpen0XArchiveSportsOddsApi,
+  statusOpen0XArchiveSportsOddsApiSchema,
+} from "./models/status-open0-xarchive-sports-odds-api.js";
 export { StatusVariantTklmja, statusVariantTklmjaSchema } from "./models/status-variant-tklmja.js";
+export { StatusWithoutUnknown, statusWithoutUnknownSchema } from "./models/status-without-unknown.js";
 export { suggestionSchema, type Suggestion } from "./models/suggestion.js";
 export {
   symbolCoverageResponseSchema,
@@ -646,18 +775,15 @@ export { Tier, tierSchema } from "./models/tier.js";
 export { timeInputSchema, type TimeInput } from "./models/unions/time-input.js";
 export { timestampSchema, type Timestamp } from "./models/unions/timestamp.js";
 export {
-  timestamp0XarchiveHip3BuilderPerpsL4OrderBookApiSchema,
-  type Timestamp0XarchiveHip3BuilderPerpsL4OrderBookApi,
+  timestamp0XArchiveHip3BuilderPerpsL4OrderBookApiSchema,
+  type Timestamp0XArchiveHip3BuilderPerpsL4OrderBookApi,
 } from "./models/unions/timestamp0-xarchive-hip3-builder-perps-l4-order-book-api.js";
 export {
-  timestampLighterLiquidationSchema,
-  type TimestampLighterLiquidation,
-} from "./models/unions/timestamp-lighter-liquidation.js";
+  timestampLighterLiquidationVolumeSchema,
+  type TimestampLighterLiquidationVolume,
+} from "./models/unions/timestamp-lighter-liquidation-volume.js";
 export { tradeSchema, type Trade } from "./models/trade.js";
-export {
-  trade0XarchiveHyperliquidSpotApiSchema,
-  type Trade0XarchiveHyperliquidSpotApi,
-} from "./models/trade0-xarchive-hyperliquid-spot-api.js";
+export { tradeIntentBucketSchema, type TradeIntentBucket } from "./models/trade-intent-bucket.js";
 export { triggerLevelSchema, type TriggerLevel } from "./models/trigger-level.js";
 export { triggerLevelsDataSchema, type TriggerLevelsData } from "./models/trigger-levels-data.js";
 export {
@@ -667,10 +793,17 @@ export {
 export { twapRecordSchema, type TwapRecord } from "./models/twap-record.js";
 export { Type, typeSchema } from "./models/type.js";
 export {
-  TypeWebhookEventTypeMetric,
-  typeWebhookEventTypeMetricSchema,
-} from "./models/type-webhook-event-type-metric.js";
+  Type0XArchiveWebhooksCatalogAndLimitsApi,
+  type0XArchiveWebhooksCatalogAndLimitsApiSchema,
+} from "./models/type0-xarchive-webhooks-catalog-and-limits-api.js";
+export {
+  TypeWebhookEventTypeParam,
+  typeWebhookEventTypeParamSchema,
+} from "./models/type-webhook-event-type-param.js";
+export { Universe, universeSchema } from "./models/universe.js";
 export { UptimeStatus, uptimeStatusSchema } from "./models/uptime-status.js";
+export { usdcFlowEventSchema, type UsdcFlowEvent } from "./models/usdc-flow-event.js";
+export { usdcFlowVolumeBucketSchema, type UsdcFlowVolumeBucket } from "./models/usdc-flow-volume-bucket.js";
 export {
   v1DataQualityCoverageResponseSchema,
   type V1DataQualityCoverageResponse,
@@ -782,18 +915,18 @@ export {
 } from "./models/v1-web3-subscribe402-error-web3-subscribe.js";
 export { Venue, venueSchema } from "./models/venue.js";
 export {
-  Venue0XarchiveSystemApi,
-  venue0XarchiveSystemApiSchema,
+  Venue0XArchiveSystemApi,
+  venue0XArchiveSystemApiSchema,
 } from "./models/venue0-xarchive-system-api.js";
 export {
-  venue0XarchiveWebhooksPreviewsApiSchema,
-  type Venue0XarchiveWebhooksPreviewsApi,
+  venue0XArchiveWebhooksPreviewsApiSchema,
+  type Venue0XArchiveWebhooksPreviewsApi,
 } from "./models/unions/venue0-xarchive-webhooks-previews-api.js";
 export { VenueResponseMeta, venueResponseMetaSchema } from "./models/venue-response-meta.js";
 export { version20261001Schema, type Version20261001 } from "./models/version20261001.js";
 export {
-  version202610010XarchiveSystemApiSchema,
-  type Version202610010XarchiveSystemApi,
+  version202610010XArchiveSystemApiSchema,
+  type Version202610010XArchiveSystemApi,
 } from "./models/version202610010-xarchive-system-api.js";
 export {
   version20261001GetDataQualityCoverageSchema,
@@ -919,36 +1052,50 @@ export {
   webhookWatchedAddressCreateRequestSchema,
   type WebhookWatchedAddressCreateRequest,
 } from "./models/webhook-watched-address-create-request.js";
+export { Window, windowSchema } from "./models/window.js";
 export { Exchange, exchangeSchema } from "./models/exchange.js";
 export {
-  Exchange0XarchiveSystemApi,
-  exchange0XarchiveSystemApiSchema,
+  Exchange0XArchiveSystemApi,
+  exchange0XArchiveSystemApiSchema,
 } from "./models/exchange0-xarchive-system-api.js";
 export { Format, formatSchema } from "./models/format.js";
 export { Granularity, granularitySchema } from "./models/granularity.js";
 export {
-  Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi,
-  granularity0XarchiveLighterOnRobinhoodChainOrderBookApiSchema,
+  Granularity0XArchiveLighterOnRobinhoodChainOrderBookApi,
+  granularity0XArchiveLighterOnRobinhoodChainOrderBookApiSchema,
 } from "./models/granularity0-xarchive-lighter-on-robinhood-chain-order-book-api.js";
 export { Interval, intervalSchema } from "./models/interval.js";
 export {
-  Interval0XarchiveHip3BuilderPerpsCandlesApi,
-  interval0XarchiveHip3BuilderPerpsCandlesApiSchema,
+  Interval0XArchiveHip3BuilderPerpsCandlesApi,
+  interval0XArchiveHip3BuilderPerpsCandlesApiSchema,
 } from "./models/interval0-xarchive-hip3-builder-perps-candles-api.js";
 export {
-  Interval0XarchiveHip3BuilderPerpsOrdersApi,
-  interval0XarchiveHip3BuilderPerpsOrdersApiSchema,
+  Interval0XArchiveHip3BuilderPerpsOrdersApi,
+  interval0XArchiveHip3BuilderPerpsOrdersApiSchema,
 } from "./models/interval0-xarchive-hip3-builder-perps-orders-api.js";
+export {
+  Interval0XArchiveHip3BuilderPerpsTradeIntentApi,
+  interval0XArchiveHip3BuilderPerpsTradeIntentApiSchema,
+} from "./models/interval0-xarchive-hip3-builder-perps-trade-intent-api.js";
+export {
+  Interval0XArchiveHyperliquidFactorsApi,
+  interval0XArchiveHyperliquidFactorsApiSchema,
+} from "./models/interval0-xarchive-hyperliquid-factors-api.js";
 export { IntervalGetHip3Cvd, intervalGetHip3CvdSchema } from "./models/interval-get-hip3-cvd.js";
 export {
   IntervalGetHyperliquidCvd,
   intervalGetHyperliquidCvdSchema,
 } from "./models/interval-get-hyperliquid-cvd.js";
+export { KindGetUsdcFlows, kindGetUsdcFlowsSchema } from "./models/kind-get-usdc-flows.js";
+export { Lines, linesSchema } from "./models/lines.js";
+export { LookbackVariantGkpseh, lookbackVariantGkpsehSchema } from "./models/lookback-variant-gkpseh.js";
+export { Market, marketSchema } from "./models/market.js";
 export { NVariantBhuskm, nVariantBhuskmSchema } from "./models/nvariant-bhuskm.js";
 export { Order, orderSchema } from "./models/order.js";
+export { Outcomes, outcomesSchema } from "./models/outcomes.js";
 export {
-  Side0XarchiveHip3LiquidationsApi,
-  side0XarchiveHip3LiquidationsApiSchema,
+  Side0XArchiveHip3LiquidationsApi,
+  side0XArchiveHip3LiquidationsApiSchema,
 } from "./models/side0-xarchive-hip3-liquidations-api.js";
 export { SideBid, sideBidSchema } from "./models/side-bid.js";
 export { SideBuy, sideBuySchema } from "./models/side-buy.js";
@@ -957,6 +1104,15 @@ export {
   sideGetHyperliquidTradesSchema,
 } from "./models/side-get-hyperliquid-trades.js";
 export { Sort, sortSchema } from "./models/sort.js";
+export {
+  UniverseGetMomentumReturns,
+  universeGetMomentumReturnsSchema,
+} from "./models/universe-get-momentum-returns.js";
+export {
+  WindowGetHip3Positioning,
+  windowGetHip3PositioningSchema,
+} from "./models/window-get-hip3-positioning.js";
+export { WindowGetPositioning, windowGetPositioningSchema } from "./models/window-get-positioning.js";
 
 export {
   CoreError as Xarchive0Error,

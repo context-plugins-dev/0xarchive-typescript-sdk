@@ -17,6 +17,12 @@ export type FundingRate = {
   fundingRate: string;
   /** Premium component of funding rate */
   premium?: string | null;
+  /**
+   * Lighter's ID for the market. Present only on Lighter and Lighter on Robinhood Chain rows. A
+   * market relisted under the same symbol gets a new ID. When an `interval` bucket spans a
+   * relisting, the row covers the newer market.
+   */
+  marketId?: number;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -28,8 +34,10 @@ export const fundingRateSchema: Schema<FundingRate> = s.object<FundingRate>(
     timestamp: s.dateTime(),
     fundingRate: s.string(),
     premium: s.optionalNullable(s.string()),
+    marketId: s.optional(s.int()),
     _keysMap: {
       fundingRate: "funding_rate",
+      marketId: "market_id",
     },
   },
   { additionalProperties: s.json() },

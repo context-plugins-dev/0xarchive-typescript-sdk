@@ -2,8 +2,8 @@ import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { incidentSchema, type Incident } from "./incident.js";
 import {
-  responseMeta0XarchiveSystemApiSchema,
-  type ResponseMeta0XarchiveSystemApi,
+  responseMeta0XArchiveSystemApiSchema,
+  type ResponseMeta0XArchiveSystemApi,
 } from "./response-meta0-xarchive-system-api.js";
 
 export type V1StatusIncidentsResponseGetPublicIncident = {
@@ -16,7 +16,7 @@ export type V1StatusIncidentsResponseGetPublicIncident = {
    * `count`; cursor-paged routes add `has_more` and, when another page follows, `next_cursor`;
    * per-symbol routes add `symbol` and `venue`. Fields that do not apply to a route are omitted.
    */
-  meta: ResponseMeta0XarchiveSystemApi;
+  meta: ResponseMeta0XArchiveSystemApi;
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
@@ -26,7 +26,7 @@ export const v1StatusIncidentsResponseGetPublicIncidentSchema: Schema<V1StatusIn
     {
       success: s.defaulted(s.literal(true), true),
       data: incidentSchema,
-      meta: responseMeta0XarchiveSystemApiSchema,
+      meta: responseMeta0XArchiveSystemApiSchema,
     },
     { additionalProperties: s.json() },
   );

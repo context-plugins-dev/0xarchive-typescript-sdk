@@ -1,5 +1,6 @@
 import * as s from "../core/validation/index.js";
 import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { captureGapSchema, type CaptureGap } from "./capture-gap.js";
 import { venueResponseMetaSchema, type VenueResponseMeta } from "./venue-response-meta.js";
 
 /**
@@ -7,7 +8,7 @@ import { venueResponseMetaSchema, type VenueResponseMeta } from "./venue-respons
  * cursor-paged routes add `has_more` and, when another page follows, `next_cursor`; per-symbol
  * routes add `symbol` and `venue`. Fields that do not apply to a route are omitted.
  */
-export type ResponseMeta0XarchiveSystemApi = {
+export type ResponseMeta0XArchiveSystemApi = {
   /** Number of records returned */
   count?: number;
   /**
@@ -37,7 +38,8 @@ export type ResponseMeta0XarchiveSystemApi = {
   coverageFrom?: Date;
   /**
    * Human-readable advisory about the response. Used when the requested window ends before coverage
-   * begins for the symbol, and on CVD responses that are one page of several; may carry other
+   * begins for the symbol, on CVD responses that are one page of several, and on order book
+   * responses affected by a known capture gap (listed in `capture_gaps`); may carry other
    * advisories in future.
    */
   notice?: string;
@@ -60,14 +62,27 @@ export type ResponseMeta0XarchiveSystemApi = {
    * instant; after it nothing is known yet.
    */
   builtThrough?: Date;
-  /** Positioning: the 5-minute close the records describe, equal to each record's `window_end`. */
+  /**
+   * Positioning: the 5-minute close the records describe, equal to each record's `window_end`. SEC
+   * facts: the `as_of` the answer was read at.
+   */
   asOf?: Date;
+  /**
+   * Order book responses affected by periods when updates were not recorded. Present only when
+   * there is at least one such period, together with `notice`. Hyperliquid, Spot, HIP-3 and HIP-4
+   * REST L4 order book snapshots: present when the book could not be brought up to the requested
+   * time because Hyperliquid L4 order book updates were not recorded before it, so it may be out of
+   * date. L4 diffs and L4 history do not carry it. Lighter order book: the windows of this market
+   * that contain the requested `timestamp`. Lighter order book history: the windows that the page
+   * overlaps, oldest first. Not sent for Lighter on Robinhood Chain.
+   */
+  captureGaps?: CaptureGap[];
   /** Properties the service sent or accepts beyond those declared. */
   additionalProperties?: Record<string, JsonValue>;
 };
 
-export const responseMeta0XarchiveSystemApiSchema: Schema<ResponseMeta0XarchiveSystemApi> =
-  s.object<ResponseMeta0XarchiveSystemApi>(
+export const responseMeta0XArchiveSystemApiSchema: Schema<ResponseMeta0XArchiveSystemApi> =
+  s.object<ResponseMeta0XArchiveSystemApi>(
     {
       count: s.optional(s.int()),
       hasMore: s.optional(s.boolean()),
@@ -83,6 +98,7 @@ export const responseMeta0XarchiveSystemApiSchema: Schema<ResponseMeta0XarchiveS
       preliminaryRowCount: s.optionalNullable(s.int()),
       builtThrough: s.optional(s.dateTime()),
       asOf: s.optional(s.dateTime()),
+      captureGaps: s.optional(s.array(s.lazy(() => captureGapSchema))),
       _keysMap: {
         hasMore: "has_more",
         nextCursor: "next_cursor",
@@ -94,6 +110,7 @@ export const responseMeta0XarchiveSystemApiSchema: Schema<ResponseMeta0XarchiveS
         preliminaryRowCount: "preliminary_row_count",
         builtThrough: "built_through",
         asOf: "as_of",
+        captureGaps: "capture_gaps",
       },
     },
     { additionalProperties: s.json() },

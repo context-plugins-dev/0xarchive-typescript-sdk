@@ -18,8 +18,8 @@ import { apiResponseTwapArraySchema, type ApiResponseTwapArray } from "../models
 import { errorResponseInternalSchema, type ErrorResponse } from "../models/error-response.js";
 import { Granularity, granularitySchema } from "../models/granularity.js";
 import {
-  Interval0XarchiveHip3BuilderPerpsOrdersApi,
-  interval0XarchiveHip3BuilderPerpsOrdersApiSchema,
+  Interval0XArchiveHip3BuilderPerpsOrdersApi,
+  interval0XArchiveHip3BuilderPerpsOrdersApiSchema,
 } from "../models/interval0-xarchive-hip3-builder-perps-orders-api.js";
 import { sideBidSchema, type SideBid } from "../models/side-bid.js";
 import { timeInputSchema, type TimeInput } from "../models/unions/time-input.js";
@@ -97,8 +97,8 @@ export class HyperliquidOrders {
             name: "interval",
             value: request.interval,
             schema: s.defaulted(
-              interval0XarchiveHip3BuilderPerpsOrdersApiSchema,
-              Interval0XarchiveHip3BuilderPerpsOrdersApi._1M,
+              interval0XArchiveHip3BuilderPerpsOrdersApiSchema,
+              Interval0XArchiveHip3BuilderPerpsOrdersApi._1M,
             ),
           },
           {
@@ -468,9 +468,9 @@ export namespace HyperliquidOrders {
      * Bucket width: `1m` (default), `5m`, `15m` or `1h`. Case-sensitive. Any other value answers
      * 400.
      *
-     * @default Interval0XarchiveHip3BuilderPerpsOrdersApi._1M
+     * @default Interval0XArchiveHip3BuilderPerpsOrdersApi._1M
      */
-    interval?: Interval0XarchiveHip3BuilderPerpsOrdersApi;
+    interval?: Interval0XArchiveHip3BuilderPerpsOrdersApi;
     /**
      * Deprecated alias of `interval`. `interval` wins when both are sent.
      *
@@ -515,8 +515,8 @@ export namespace HyperliquidOrders {
         cursor: s.optional(s.string()),
         limit: s.defaulted(s.int().check(s.lte(10000)), 1000),
         interval: s.defaulted(
-          interval0XarchiveHip3BuilderPerpsOrdersApiSchema,
-          Interval0XarchiveHip3BuilderPerpsOrdersApi._1M,
+          interval0XArchiveHip3BuilderPerpsOrdersApiSchema,
+          Interval0XArchiveHip3BuilderPerpsOrdersApi._1M,
         ),
         granularity: s.defaulted(granularitySchema, Granularity._1M),
         XArchiveVersion0: s.optional(s.lazy(() => xArchiveVersion0Schema)),
@@ -962,8 +962,8 @@ export namespace HyperliquidOrders {
     static readonly errors: ErrorDecoders<GetHyperliquidTwapError> = [
       { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
       { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 
@@ -1034,8 +1034,8 @@ export namespace HyperliquidOrders {
     static readonly errors: ErrorDecoders<GetHyperliquidUserTwapError> = [
       { on: 400, kind: "errorResponse", decode: { kind: "json", schema: errorResponseInternalSchema } },
       { on: 401, kind: "errorResponse2", decode: { kind: "json", schema: errorResponseInternalSchema } },
-      { on: 403, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
-      { on: 429, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 429, kind: "errorResponse3", decode: { kind: "json", schema: errorResponseInternalSchema } },
+      { on: 403, kind: "errorResponse4", decode: { kind: "json", schema: errorResponseInternalSchema } },
     ];
   }
 }

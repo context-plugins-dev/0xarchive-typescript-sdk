@@ -49,7 +49,7 @@ Accessor: `client.hyperliquidPositions` · Source: `src/resources/hyperliquid-po
 | --- | --- | --- | --- | --- | --- |
 | `symbol` | `path` | — | `string` | yes | — |
 | `hour` | `query` | — | `number` | no | — |
-| `side` | `query` | — | `Side0XarchiveHip3BuilderPerpsPositionsApi` | no | — |
+| `side` | `query` | — | `SideVariantIqdjio` | no | — |
 | `minValue` | `query` | `min_value` | `number` | no | — |
 | `limit` | `query` | — | `number` | no | `100` |
 | `cursor` | `query` | — | `string` | no | — |
@@ -57,7 +57,7 @@ Accessor: `client.hyperliquidPositions` · Source: `src/resources/hyperliquid-po
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Side0XarchiveHip3BuilderPerpsPositionsApi` | `side0XarchiveHip3BuilderPerpsPositionsApiSchema` | `src/models/side0-xarchive-hip3-builder-perps-positions-api.ts` |
+| `SideVariantIqdjio` | `sideVariantIqdjioSchema` | `src/models/side-variant-iqdjio.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `ApiResponseMarketPositionArray` | `apiResponseMarketPositionArraySchema` | `src/models/api-response-market-position-array.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |

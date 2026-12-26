@@ -147,12 +147,12 @@ Accessor: `client.system` · Source: `src/resources/system.ts` · 7 operations �
 
 | Field | Channel | Wire | Type | Req | Style |
 | --- | --- | --- | --- | --- | --- |
-| `exchange` | `query` | — | `Exchange0XarchiveSystemApi[]` | no | `csv` |
+| `exchange` | `query` | — | `Exchange0XArchiveSystemApi[]` | no | `csv` |
 | `XArchiveVersion0` | `header` | `0xArchive-Version` | `XArchiveVersion0` | no | — |
 
 | Type | Schema value | Source |
 | --- | --- | --- |
-| `Exchange0XarchiveSystemApi` | `exchange0XarchiveSystemApiSchema` | `src/models/exchange0-xarchive-system-api.ts` |
+| `Exchange0XArchiveSystemApi` | `exchange0XArchiveSystemApiSchema` | `src/models/exchange0-xarchive-system-api.ts` |
 | `XArchiveVersion0` | `xArchiveVersion0Schema` | `src/models/xarchive-version0.ts` |
 | `V1SymbolsResponse` | `v1SymbolsResponseSchema` | `src/models/unions/v1-symbols-response.ts` |
 | `ErrorResponse` | `errorResponseSchema` | `src/models/error-response.ts` |
